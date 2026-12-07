@@ -16,9 +16,8 @@ sh arkhe/install.sh            # Linux, macOS, WSL ou Git Bash no Windows
 O instalador (idempotente, sem commit/push):
 
 - adiciona `arkhe/` ao `.gitignore` do projeto;
-- cria (ou atualiza com um bloco delimitado) o `AGENTS.md` da raiz, com o mínimo para o agente usar o Arkhe;
-- cria `docs/` na raiz, **fora** do Arkhe, e aponta o Arkhe para ele;
-- com `--adapters`, cria também `CLAUDE.md` e `GEMINI.md` apontando para `AGENTS.md`.
+- pergunta qual IA você vai usar (ou aceita `--ai agents,claude,gemini,cursor,all` / `arquivo:<caminho.md>`) e cria/atualiza o arquivo de entrada correspondente (`AGENTS.md`, `CLAUDE.md` + `.claude/skills/`, `GEMINI.md`, `.cursor/rules/arkhe.mdc`, etc.);
+- cria `docs/` na raiz, **fora** do Arkhe, e aponta o Arkhe para ele.
 
 Depois, **abra `arkhe/painel.html`** no navegador (duplo clique, offline), escolha o que quer fazer na tela **Início** e cole o prompt gerado no seu agente. Ou fale direto com o agente: ele lê o `AGENTS.md` da raiz.
 

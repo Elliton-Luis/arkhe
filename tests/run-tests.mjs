@@ -220,17 +220,20 @@ test("nenhum segredo óbvio em .arkhe/", () => {
   walk(join(root, ".arkhe"));
 });
 
-test("install.sh: gitignore, AGENTS.md mínimo, docs fora do Arkhe e idempotência", () => {
+test("install.sh: gitignore, escolha de IA (--ai / --adapters), docs fora do Arkhe e idempotência", () => {
   const tmp = mkdtempSync(join(tmpdir(), "arkhe-"));
   const dir = join(tmp, "arkhe");
   mkdirSync(join(dir, ".arkhe"), { recursive: true });
+  mkdirSync(join(dir, ".agents/skills/arkhe"), { recursive: true });
   copyFileSync(join(root, "install.sh"), join(dir, "install.sh"));
   copyFileSync(join(root, ".arkhe/config.json"), join(dir, ".arkhe/config.json"));
+  copyFileSync(join(root, ".agents/skills/arkhe/SKILL.md"), join(dir, ".agents/skills/arkhe/SKILL.md"));
   writeFileSync(join(tmp, "AGENTS.md"), "# Meu projeto\nregra minha\n");
   writeFileSync(join(tmp, ".gitignore"), "node_modules");
-  const run = () => spawnSync("sh", [join(dir, "install.sh"), "--adapters", "--yes"], { encoding: "utf8" });
+  const run = (extra = ["--adapters"]) => spawnSync("sh", [join(dir, "install.sh"), ...extra, "--yes"], { encoding: "utf8" });
   assert.equal(run().status, 0);
   assert.equal(run().status, 0);
+  assert.equal(run(["--ai", "all,arquivo:.github/copilot-instructions.md"]).status, 0);
   const gi = readFileSync(join(tmp, ".gitignore"), "utf8").split("\n");
   assert.deepEqual(gi.filter((l) => l === "arkhe/"), ["arkhe/"]);
   assert.ok(gi.includes("node_modules"));
@@ -239,7 +242,11 @@ test("install.sh: gitignore, AGENTS.md mínimo, docs fora do Arkhe e idempotênc
   assert.equal(ag.split("<!-- arkhe:start -->").length, 2);
   assert.match(ag, /arkhe\/AGENTS\.md/);
   assert.ok(ag.split("\n").length < 25);
-  assert.ok(existsSync(join(tmp, "docs/README.md")) && existsSync(join(tmp, "CLAUDE.md")));
+  assert.ok(existsSync(join(tmp, "docs/README.md")));
+  assert.match(readFileSync(join(tmp, "CLAUDE.md"), "utf8"), /<!-- arkhe:start -->/);
+  assert.ok(existsSync(join(tmp, ".claude/skills/arkhe/SKILL.md")));
+  assert.ok(existsSync(join(tmp, ".cursor/rules/arkhe.mdc")));
+  assert.match(readFileSync(join(tmp, ".github/copilot-instructions.md"), "utf8"), /arkhe\/AGENTS\.md/);
   assert.equal(JSON.parse(readFileSync(join(dir, ".arkhe/config.json"), "utf8")).paths.docs_dir, "../docs");
   assert.notEqual(spawnSync("sh", [join(dir, "install.sh")], { encoding: "utf8" }).status, 0, "deve recusar pasta que não é repositório Git");
   assert.notEqual(spawnSync("sh", [join(dir, "install.sh"), dir, "--yes"], { encoding: "utf8" }).status, 0, "deve recusar alvo = pasta do Arkhe");
