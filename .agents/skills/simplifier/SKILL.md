@@ -37,4 +37,5 @@ Garantir que toda complexidade remanescente no código seja essencial ao domíni
 
 ## Restrições
 - **Não** faça "code golf": nunca sacrifique legibilidade, nomes claros ou tratamento de erros apenas para reduzir linhas.
+- **Não degrade a complexidade assintótica:** proibido trocar $O(1)$/$O(n)$ por $O(n^2)$ ou introduzir gargalo de I/O/memória por estética.
 - Não altere contratos públicos ou formato de dados persistidos durante a simplificação.

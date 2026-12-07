@@ -25,6 +25,8 @@
   },
   "paths": {
     "protocol": ".arkhe/protocol.md",
+    "code_rules": ".arkhe/code-rules.md",
+    "conversation_rules": ".arkhe/conversation-rules.md",
     "project": ".arkhe/project.md",
     "state": ".arkhe/state.md",
     "decisions": ".arkhe/decisions.md",

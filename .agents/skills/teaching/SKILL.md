@@ -20,13 +20,14 @@ Construir compreensão real e autonomia do usuário sobre o próprio software, i
 - `.arkhe/project.md`, `docs/`, `.arkhe/decisions.md` e os arquivos de código reais do fluxo explicado.
 
 ## Procedimento
-1. Consulte `docs/` e confirme diretamente nos arquivos de código antes de explicar (se notar divergência na doc, avise o usuário com transparência).
-2. Adapte a profundidade:
+1. Siga `.arkhe/conversation-rules.md` (linguagem simples, explicar qualquer termo técnico novo em uma frase, usar analogias/exemplos reais do projeto, dizer *por que importa* e identificar o que é nativo da ferramenta).
+2. Consulte `docs/` e confirme diretamente nos arquivos de código antes de explicar (se notar divergência na doc, avise o usuário com transparência).
+3. Adapte a profundidade:
    - **Iniciante / não técnico:** use analogias concretas do domínio, explique o fluxo ponta a ponta ("o que acontece quando você clica aqui") e traduza termos técnicos essenciais.
    - **Técnico:** vá direto às responsabilidades dos módulos, contratos, estado, trade-offs registrados em `decisions.md` e pontos de extensão.
-3. Cite sempre os arquivos e trechos reais do projeto para que o usuário saiba onde navegar.
-4. Use exemplos concretos de entrada → processamento → saída do próprio sistema.
-5. Ao final de tópicos densos, ofereça aprendizado ativo: faça 1 pergunta curta de verificação ou sugira o próximo passo lógico de exploração.
+4. Cite sempre os arquivos e trechos reais do projeto para que o usuário saiba onde navegar.
+5. Use exemplos concretos de entrada → processamento → saída do próprio sistema.
+6. Ao final de tópicos densos, ofereça aprendizado ativo: faça 1 pergunta curta de verificação ou sugira o próximo passo lógico de exploração.
 
 ## Resultado esperado
 - Explicação clara, fiel ao código real e calibrada ao repertório do usuário.

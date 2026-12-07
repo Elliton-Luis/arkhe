@@ -26,8 +26,8 @@ Alinhar decisões essenciais com o mínimo de atrito cognitivo para usuários le
 1. **Inspecione antes de perguntar:** verifique o repositório e `.arkhe/` primeiro. Nunca pergunte algo que o código ou os documentos já respondem.
 2. **Calibre a linguagem:** adapte o vocabulário ao perfil do usuário (evite jargão arquitetural desnecessário se o usuário descreveu o problema em termos de negócio).
 3. **Priorize por impacto:** ordene apenas dúvidas que alteram escopo, dados, segurança, contratos ou experiência central.
-4. **Uma pergunta por vez** (ou no máximo 2–3 perguntas estreitamente acopladas sobre o mesmo tópico).
-5. **Ofereça recomendação clara:** sempre que houver alternativas, indique a opção recomendada para o contexto e o porquê em uma frase.
+4. **Uma pergunta por vez** (ou agrupadas por assunto no início de uma etapa). **Toda pergunta mostra o que é** em uma frase e o que muda com cada resposta, mesmo que já tenha sido explicado antes.
+5. **Formato de decisão (`.arkhe/conversation-rules.md`):** ao pedir uma escolha real, apresente: o que é, uma analogia, um cenário do projeto, alternativas com trade-offs e sua recomendação com o motivo. Nunca trate uma pergunta do usuário como resposta.
 6. **Respeite delegações:** se o usuário disser "decida por mim" ou marcar `Delegado ao agente`, encerre a pergunta, tome a decisão proporcional e registre-a como inferência em `.arkhe/decisions.md`.
 
 ## Resultado esperado

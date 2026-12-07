@@ -129,7 +129,8 @@ Escrever código **não** conclui uma tarefa. Uma tarefa só vai para `concluido
    - `Não aplicável`
 4. Não possui falhas bloqueantes abertas.
 5. Atualiza a documentação viva afetada em `docs/` (mudança estrutural sem doc atualizada está incompleta), `decisions.md` (se houve decisão relevante), `state.md` e, se o marco for relevante, cria entrada enxuta em `.arkhe/journal/`.
-6. Quando `scripts/sync-arkhe.mjs` (ou `python3`) estiver disponível no ambiente, atualize `.arkhe/snapshot.js` para manter o `painel.html` sincronizado para abertura direta via `file://`.
+6. Explica ao usuário **o que o código faz de verdade** nos arquivos alterados (conforme `.arkhe/conversation-rules.md`) e respeita os padrões de `.arkhe/code-rules.md`.
+7. Quando `scripts/sync-arkhe.mjs` (ou `python3`) estiver disponível no ambiente, atualize `.arkhe/snapshot.js` para manter o `painel.html` sincronizado para abertura direta via `file://`.
 
 ### Operações Proibidas sem Autorização Explícita
 - Nunca invente saídas de testes, builds, linters, métricas ou auditorias.

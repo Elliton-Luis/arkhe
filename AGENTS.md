@@ -12,9 +12,10 @@ O Arkhe vive numa pasta própria dentro do projeto do usuário (ex.: `<projeto>/
 
 1. Leia `.arkhe/protocol.md` (regras normativas do processo, pipeline, Kanban e métricas).
 2. Leia `.arkhe/state.md` e `.arkhe/project.md` (estado atual compacto e contexto).
-3. Separe ou localize a(s) tarefa(s) em `.arkhe/tasks/ARK-XXX.json` **antes** de iniciar o fluxo (ver `.arkhe/tasks/SCHEMA.md`).
-4. Consulte `.arkhe/decisions.md`, `.arkhe/specs/` e apenas os arquivos dos módulos afetados.
-5. Carregue **somente** as skills pertinentes em `.agents/skills/<nome>/SKILL.md`.
+3. Consulte `.arkhe/code-rules.md` (ao escrever/revisar código) e `.arkhe/conversation-rules.md` (ao explicar, perguntar ou pedir decisões).
+4. Separe ou localize a(s) tarefa(s) em `.arkhe/tasks/ARK-XXX.json` **antes** de iniciar o fluxo (ver `.arkhe/tasks/SCHEMA.md`).
+5. Consulte `.arkhe/decisions.md`, `.arkhe/specs/` e apenas os arquivos dos módulos afetados.
+6. Carregue **somente** as skills pertinentes em `.agents/skills/<nome>/SKILL.md`.
 
 ## 2. Catálogo Canônico de Skills (`.agents/skills/`)
 

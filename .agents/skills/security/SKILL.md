@@ -22,12 +22,13 @@ Identificar, mitigar ou reportar vulnerabilidades exploráveis reais antes da en
 
 ## Procedimento
 1. Mapeie a superfície de ataque real (entradas não confiáveis, fronteiras de rede/arquivos/DOM, credenciais e privilégios). Não gaste tokens auditando vetores inexistentes (ex.: SQL injection em app estático sem banco).
-2. Verifique os vetores aplicáveis:
-   - **Segredos:** chaves, senhas ou tokens hardcoded no código, histórico ou `.arkhe/`.
-   - **Injeção e XSS:** interpolação insegura em SQL, shell, `eval`, `innerHTML` sem sanitização/escape, path traversal.
-   - **AuthN / AuthZ:** controle de acesso quebrado (IDOR), ausência de verificação no servidor, tokens expostos.
-   - **Dados pessoais:** coleta excessiva, logs vazando PII/credenciais, armazenamento desprotegido.
-   - **Dependências e publicação:** pacotes desnecessários/suspeitos, CORS permissivo indevido, modo debug ativo em produção.
+2. Tente **abusar do código** respondendo apenas aos vetores aplicáveis (com `arquivo:linha`):
+   - **Isolamento:** um usuário/tenant lê, altera ou descobre dados de outro? Há consulta sem contexto de acesso?
+   - **Escalada:** alguém ganha permissão que não tem, age sobre si mesmo indevidamente ou deixa o sistema sem admin?
+   - **Vazamento:** resposta, lista, ordem, código de erro, tempo ou logs expõem credenciais, segredos ou PII?
+   - **Corrida e solto:** requisições simultâneas quebram a regra? Operações deixam registros órfãos ou acesso residual?
+   - **Tokens, links e entrada:** tokens/links são de uso único e com validade? Entradas são validadas contra injeção (SQL, shell, XSS, path traversal)?
+   - **Falha fechada:** sem permissão, sem contexto ou em erro inesperado, o sistema recusa por padrão?
 3. Corrija falhas mitigáveis dentro do escopo ou bloqueie a tarefa (`validacao` → `implementacao` ou `bloqueado`) documentando impacto, vetor de reprodução e mitigação recomendada.
 
 ## Resultado esperado
