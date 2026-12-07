@@ -29,6 +29,9 @@ if (process.argv.includes("--sync-claude")) {
 }
 
 const arkhe = join(root, ".arkhe");
+const cfg = JSON.parse(read(join(arkhe, "config.json")));
+const docsDir = join(root, cfg.paths?.docs_dir ?? "docs"); // "../docs" após install.sh
+const relDocs = (p) => "docs/" + relative(docsDir, p).split(sep).join("/");
 const snap = {
   source_label: "Snapshot (.arkhe/snapshot.js)",
   project_name: "Projeto Arkhe",
@@ -50,9 +53,9 @@ snap.tasks.sort((a, b) => String(a.id).localeCompare(String(b.id)));
 for (const p of walk(join(arkhe, "journal"), [".md"])) if (!isTemplate(p)) snap.journal[rel(p)] = read(p);
 for (const p of walk(join(arkhe, "specs"), [".md"])) if (!isTemplate(p)) snap.docs[rel(p)] = read(p);
 snap.docs[".arkhe/decisions.md"] = snap.decisions_md;
-for (const p of walk(join(root, "docs"), [".md"])) snap.docs[rel(p)] = read(p);
-for (const p of walk(join(root, "docs"), [".excalidraw"])) {
-  try { snap.diagrams[rel(p)] = JSON.parse(read(p)); } catch { console.warn("Diagrama inválido ignorado:", rel(p)); }
+for (const p of walk(docsDir, [".md"])) snap.docs[relDocs(p)] = read(p);
+for (const p of walk(docsDir, [".excalidraw"])) {
+  try { snap.diagrams[relDocs(p)] = JSON.parse(read(p)); } catch { console.warn("Diagrama inválido ignorado:", relDocs(p)); }
 }
 
 writeFileSync(join(arkhe, "snapshot.js"), "window.ARKHE_SNAPSHOT = " + JSON.stringify(snap, null, 1) + ";\n");

@@ -2,6 +2,10 @@
 
 Este projeto utiliza o **Arkhe V1** (scaffolding de engenharia de software orientada por IA).
 
+## 0. Layout
+
+O Arkhe vive numa pasta própria dentro do projeto do usuário (ex.: `<projeto>/arkhe/`, ignorada pelo Git; instalada por `install.sh`). Os caminhos `.arkhe/` e `.agents/skills/` deste arquivo são **relativos à pasta do Arkhe**. A documentação do projeto (`docs/` e diagramas) é escrita **fora** dela, na raiz do projeto (`docs_dir` em `.arkhe/config.json`; modelos em `docs/` da pasta do Arkhe).
+
 ## 1. Como Operar Neste Repositório (Carregamento Progressivo)
 
 **Nunca leia o repositório inteiro nem todo o histórico de uma vez.** Antes de implementar qualquer alteração:

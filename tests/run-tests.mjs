@@ -1,6 +1,8 @@
 // Testes do motor de prompts + validação estrutural. Somente Node stdlib.
 //   node tests/run-tests.mjs
-import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -176,6 +178,32 @@ test("nenhum segredo óbvio em .arkhe/", () => {
   const bad = /(api[_-]?key|secret|password|token)\s*[:=]\s*["'][^"']{8,}/i;
   const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : assert.doesNotMatch(readFileSync(p, "utf8"), bad, p); } };
   walk(join(root, ".arkhe"));
+});
+
+test("install.sh: gitignore, AGENTS.md mínimo, docs fora do Arkhe e idempotência", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "arkhe-"));
+  const dir = join(tmp, "arkhe");
+  mkdirSync(join(dir, ".arkhe"), { recursive: true });
+  copyFileSync(join(root, "install.sh"), join(dir, "install.sh"));
+  copyFileSync(join(root, ".arkhe/config.json"), join(dir, ".arkhe/config.json"));
+  writeFileSync(join(tmp, "AGENTS.md"), "# Meu projeto\nregra minha\n");
+  writeFileSync(join(tmp, ".gitignore"), "node_modules");
+  const run = () => spawnSync("sh", [join(dir, "install.sh"), "--adapters", "--yes"], { encoding: "utf8" });
+  assert.equal(run().status, 0);
+  assert.equal(run().status, 0);
+  const gi = readFileSync(join(tmp, ".gitignore"), "utf8").split("\n");
+  assert.deepEqual(gi.filter((l) => l === "arkhe/"), ["arkhe/"]);
+  assert.ok(gi.includes("node_modules"));
+  const ag = readFileSync(join(tmp, "AGENTS.md"), "utf8");
+  assert.match(ag, /regra minha/);
+  assert.equal(ag.split("<!-- arkhe:start -->").length, 2);
+  assert.match(ag, /arkhe\/AGENTS\.md/);
+  assert.ok(ag.split("\n").length < 25);
+  assert.ok(existsSync(join(tmp, "docs/README.md")) && existsSync(join(tmp, "CLAUDE.md")));
+  assert.equal(JSON.parse(readFileSync(join(dir, ".arkhe/config.json"), "utf8")).paths.docs_dir, "../docs");
+  assert.notEqual(spawnSync("sh", [join(dir, "install.sh")], { encoding: "utf8" }).status, 0, "deve recusar pasta que não é repositório Git");
+  assert.notEqual(spawnSync("sh", [join(dir, "install.sh"), dir, "--yes"], { encoding: "utf8" }).status, 0, "deve recusar alvo = pasta do Arkhe");
+  rmSync(tmp, { recursive: true, force: true });
 });
 
 console.log(`\n${passed} aprovados, ${failed} reprovados`);

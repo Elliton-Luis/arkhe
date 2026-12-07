@@ -1906,11 +1906,18 @@
             journal: {}
           };
 
+          // Projeto com Arkhe aninhado (<raiz>/arkhe/.arkhe): usa docs/ da raiz e ignora os modelos do Arkhe
+          let nestedRoot = "";
+          for (let k = 0; k < entries.length; k++) {
+            const mN = entries[k].path.replace(/\\/g, "/").match(/^(?:.*\/)?([^\/]+)\/\.arkhe\/protocol\.md$/);
+            if (mN) { nestedRoot = entries[k].path.replace(/\\/g, "/").replace(/\/\.arkhe\/protocol\.md$/, ""); break; }
+          }
           for (let i = 0; i < entries.length; i++) {
             const item = entries[i];
             const rel = item.path.replace(/\\/g, "/");
             if (rel.indexOf(".git/") !== -1 || rel.indexOf("node_modules/") !== -1) continue;
 
+            if (nestedRoot && rel.indexOf(nestedRoot + "/") === 0 && rel.indexOf(nestedRoot + "/.arkhe/") !== 0) continue;
             const mRoot = rel.match(/(^|\/)(\.arkhe\/|docs\/)/);
             const norm = mRoot ? rel.slice(mRoot.index + mRoot[1].length) : rel;
 

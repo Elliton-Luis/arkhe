@@ -4,11 +4,23 @@
 
 Arkhe é uma pasta que você coloca no seu projeto para que qualquer agente de IA (Codex, Claude Code, Cursor, OpenCode, Gemini CLI, Antigravity) trabalhe com método: entende o estado atual, separa tarefas, valida o que fez e documenta. Não é uma IA, não tem servidor, não precisa instalar nada e não vira dependência do seu software.
 
-## Como usar (3 passos)
+## Como usar
 
-1. **Copie** para a raiz do seu projeto: `AGENTS.md`, `.arkhe/`, `.agents/` e (opcional) `painel.html`, `CLAUDE.md`, `GEMINI.md`, `.cursor/`.
-2. **Abra o `painel.html`** no navegador (duplo clique, funciona offline) → aba **Playground** → escolha o que quer fazer → copie o prompt e cole no seu agente.
-3. **Ou fale direto com o agente**: ele lê `AGENTS.md` e segue o protocolo sozinho.
+Na raiz do **seu projeto** (qualquer pasta que seja um repositório Git):
+
+```bash
+git clone https://github.com/Elliton-Luis/arkhe.git arkhe
+sh arkhe/install.sh            # Linux, macOS, WSL ou Git Bash no Windows
+```
+
+O instalador (idempotente, sem commit/push):
+
+- adiciona `arkhe/` ao `.gitignore` do projeto;
+- cria (ou atualiza com um bloco delimitado) o `AGENTS.md` da raiz, com o mínimo para o agente usar o Arkhe;
+- cria `docs/` na raiz, **fora** do Arkhe, e aponta o Arkhe para ele;
+- com `--adapters`, cria também `CLAUDE.md` e `GEMINI.md` apontando para `AGENTS.md`.
+
+Depois, **abra `arkhe/painel.html`** no navegador (duplo clique, offline), vá em **Playground**, escolha o que quer fazer e cole o prompt no seu agente. Ou fale direto com o agente: ele lê o `AGENTS.md` da raiz.
 
 ## O que cada parte faz
 
@@ -17,7 +29,8 @@ Arkhe é uma pasta que você coloca no seu projeto para que qualquer agente de I
 | `painel.html` | Painel offline: Playground (gera prompts), Overview, Kanban, Documentation e Timeline. |
 | `AGENTS.md` + `.agents/skills/` | Protocolo de entrada e 13 skills carregadas só quando necessárias. |
 | `.arkhe/` | Memória enxuta: estado, decisões, tarefas (`tasks/ARK-XXX.json`), specs, diário e métricas. |
-| `docs/` | Documentação viva do **seu** projeto (fica fora de `.arkhe/`): arquitetura, módulos, fluxos e diagramas `.excalidraw`. |
+| `docs/` | Modelos de documentação viva. A documentação real do seu projeto é escrita em `docs/` na **raiz do projeto**, fora do Arkhe. |
+| `install.sh` | Configura `.gitignore`, `AGENTS.md` e `docs/` do projeto. |
 
 ## Os seis modos do painel
 
@@ -28,7 +41,7 @@ Veja prompts reais gerados em [`examples/`](./examples/README.md).
 ## Para o painel mostrar o seu projeto
 
 - Clique em **Abrir pasta** no painel e escolha a raiz do projeto, **ou**
-- rode `node scripts/sync-arkhe.mjs` (gera `.arkhe/snapshot.js`; só precisa do Node).
+- rode `node arkhe/scripts/sync-arkhe.mjs` (gera `arkhe/.arkhe/snapshot.js`; só precisa do Node).
 
 ## Validar o Arkhe
 

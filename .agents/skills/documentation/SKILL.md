@@ -20,6 +20,7 @@ Assegurar que nenhum documento ou diagrama em `.arkhe/` minta sobre o código at
 - Arquivos existentes em `docs/`, `.arkhe/state.md` e `docs/diagrams/README.md`.
 
 ## Procedimento
+0. Escreva a documentação do projeto no diretório indicado por `paths.docs_dir` de `.arkhe/config.json` (normalmente `../docs`, na raiz do projeto, fora do Arkhe). Use os modelos de `docs/` da pasta do Arkhe.
 1. Identifique **apenas** os documentos de `docs/` impactados pela mudança (`architecture.md`, `data-model.md`, `modules/*.md`, `flows/*.md`, `contributing.md`). Não reescreva documentos intactos.
 2. Referencie sempre os caminhos reais dos arquivos de código correspondentes.
 3. **Diagramas `.excalidraw`:** quando houver mudança estrutural relevante (arquitetura geral, modelo de dados, fluxo crítico, dependências entre módulos ou ciclo de vida de entidade), crie ou atualize o arquivo `.excalidraw` em `docs/diagrams/` seguindo o schema JSON válido documentado em `docs/diagrams/README.md`, com layout limpo, sem sobreposição de caixas e com conexões coerentes.
