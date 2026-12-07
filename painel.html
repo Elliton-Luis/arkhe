@@ -587,7 +587,7 @@
         } else {
           lines.push("- Atender aos requisitos explícitos preservando comportamentos existentes.");
           lines.push("- Registrar status real de validação (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`), transições e métricas reais na tarefa `.arkhe/tasks/ARK-XXX.json`.");
-          lines.push("- Atualizar `.arkhe/state.md`, `.arkhe/decisions.md` (se houver decisão/inferência) e `docs/` afetados antes de marcar como `concluido`.");
+          lines.push("- Atualizar `.arkhe/state.md`, `.arkhe/decisions.md` (se houver decisão/inferência) e `docs/` afetados antes de marcar como `concluido`, indicando o ponto exato de retomada para o usuário rodar `/clear` antes da próxima tarefa.");
         }
 
         return {
@@ -1366,6 +1366,7 @@
             { num: "1", label: "O Arkhe é uma IA ou cobra por uso?", next: "faq_free" },
             { num: "2", label: "Funciona sem internet? Envia meus dados?", next: "faq_offline" },
             { num: "3", label: "Ele vira dependência do meu aplicativo?", next: "faq_runtime" },
+            { num: "4", label: "Como gastar bem menos tokens nas sessões?", next: "faq_tokens" },
             { num: "0", label: "Voltar ao menu", next: "root" }
           ]
         },
@@ -1384,6 +1385,13 @@
         faq_runtime: {
           text: "Não. O Arkhe é só uma pasta de processo e documentação; o código do seu aplicativo não depende dele para rodar.",
           options: [
+            { num: "0", label: "Voltar", next: "faq" }
+          ]
+        },
+        faq_tokens: {
+          text: "Regra de ouro: ao terminar uma tarefa, dê /clear (ou abra um chat novo) e use o modo «Retomar o desenvolvimento». Isso evita arrastar 100k+ tokens de histórico morto. Além disso, o agente lê só state.md, a tarefa atual e os testes dela.",
+          options: [
+            { num: "1", label: "Abrir «Retomar o desenvolvimento» agora", next: "faq_tokens", action: { type: "open_mode", mode: "retomar" } },
             { num: "0", label: "Voltar", next: "faq" }
           ]
         }

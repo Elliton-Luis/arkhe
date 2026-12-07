@@ -100,15 +100,20 @@ Cada tarefa é um arquivo JSON independente (`.arkhe/tasks/ARK-XXX.json`), legí
 - **Proibido** usar subagentes para tarefas `simples`.
 - **Proibido** permitir escrita concorrente de múltiplos subagentes nos mesmos arquivos.
 - Envie a cada subagente **apenas o contexto mínimo** de sua responsabilidade, exigindo resumo objetivo no retorno.
+- **Ciclo de vida na mesma tarefa:** Quando um subagente já trabalhou na tarefa atual, envie correções para o **mesmo** subagente (reaproveitando o contexto já carregado) em vez de criar um novo; encerre-os ao concluir a tarefa. Subagente de outra tarefa não é retomado.
+- **Separação cega (quando houver subagentes em tarefas `criticas`/`moderadas`):** Quem escreve os testes não lê o código novo da tarefa; quem implementa não abre nem altera os testes (apenas roda e lê a saída do terminal); quem revisa vê código e testes, mas não edita nada (apenas aponta).
 - Se a plataforma não suportar subagentes, execute sequencialmente. **Nunca declare que houve "revisão independente" se a revisão foi feita na mesma sessão pelo próprio agente implementador** (registre como `auto-revisão sequencial`).
 
 ---
 
 ## 7. Economia de Tokens
 
-1. **Carregamento progressivo:** Leia primeiro `state.md` → tarefa `ARK-XXX.json` → `specs/` e `decisions.md` pertinentes → arquivos de código diretamente afetados → `SKILL.md` estritamente necessárias.
-2. **Nunca** leia o repositório inteiro, todas as skills de uma vez ou todo o diretório `.arkhe/journal/`.
-3. Aplique comunicação objetiva (use a skill `caveman` quando apropriado), sem omitir contratos, testes críticos, alertas de segurança ou explicações pedidas pelo usuário.
+1. **Carregamento progressivo e leitura cirúrgica:** Leia primeiro `state.md` → tarefa `ARK-XXX.json` → `specs/` e `decisions.md` pertinentes → apenas os trechos necessários via `grep`/busca e faixas de linhas (`SKILL.md` sob demanda).
+2. **Nunca** leia o repositório inteiro, arquivos grandes inteiros sem precisar, todas as skills de uma vez ou todo o diretório `.arkhe/journal/`.
+3. **Higiene de sessão (`/clear` entre tarefas):** Ao concluir uma tarefa (`concluido`) ou fechar uma etapa, atualize `.arkhe/state.md` com o **ponto exato de retomada** e recomende explicitamente ao usuário rodar `/clear` (ou abrir nova sessão) antes da próxima tarefa, evitando arrastar 100k+ tokens de histórico morto.
+4. **Escopo mínimo de testes:** Durante implementação e revisão, rode **apenas os testes da tarefa** (módulos afetados). Rode a suíte inteira apenas uma vez no fechamento ou quando a tarefa tocar núcleo compartilhado (autenticação, autorização, middleware, persistência base, configuração global). Nunca rode duas suítes ao mesmo tempo.
+5. **Simplificador só sob demanda:** Acione `simplifier` apenas quando o revisor pedir ou houver complexidade acidental evidente no diff.
+6. Aplique comunicação objetiva (use a skill `caveman` quando apropriado), sem omitir contratos, testes críticos, alertas de segurança ou explicações pedidas pelo usuário.
 
 ---
 

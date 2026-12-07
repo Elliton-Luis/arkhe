@@ -21,10 +21,11 @@ Entregar exatamente o comportamento especificado com código legível, idiomáti
 
 ## Procedimento
 1. Confirme que as dependências (`depends_on`) da tarefa estão concluídas e transicione a tarefa para `implementacao`.
-2. Inspecione os arquivos vizinhos para seguir estilo, nomenclatura, tratamento de erros e padrões já usados no projeto.
-3. Implemente de forma incremental, respeitando contratos de entrada/saída, casos excepcionais e invariantes.
-4. Trate erros explicitamente (evite `catch` vazio ou falhas silenciosas) e valide entradas nas fronteiras do sistema.
-5. Execute verificações locais (build, checagem de tipos, linter, testes existentes) após cada incremento relevante.
+2. **Varredura de reaproveitamento (`grep`/busca):** antes de criar qualquer lógica, verifique se já existe no projeto. Reutilize ou estenda (se um helper privado for útil em outro módulo, promova-o no lugar certo em vez de copiar).
+3. Inspecione os arquivos vizinhos afetados para seguir estilo, nomenclatura e padrões de erro do projeto.
+4. Implemente de forma incremental e legível: funções curtas e coesas, **retorno antecipado** (guard clauses em vez de `if` aninhado), constantes com nome no topo em vez de valores mágicos repetidos, tratamento explícito de erros e **YAGNI estrito**.
+5. **Comentário é exceção:** se precisa explicar *o que* o código faz, renomeie ou simplifique; comente apenas o *porquê* não óbvio.
+6. Execute verificações locais (build, tipos, linter e **apenas os testes da tarefa**, lendo a saída sem alterar testes em fluxo separado).
 
 ## Resultado esperado
 - Alteração cirúrgica e funcional restrita aos módulos pertinentes ao escopo da tarefa.
@@ -36,5 +37,6 @@ Entregar exatamente o comportamento especificado com código legível, idiomáti
 
 ## Restrições
 - Não realize refatorações oportunistas, renomeações cosméticas globais ou formatação em arquivos não relacionados à tarefa.
-- Não adicione código especulativo ("para o futuro") fora dos requisitos atuais.
+- Não adicione código especulativo ("para o futuro") fora dos requisitos atuais (única exceção: evitar retrabalho conhecido na próxima tarefa, declarado na entrega).
+- Quando houver subagente separado para testes, **nunca** abra, leia ou altere os arquivos de teste (apenas rode e corrija o código de produção).
 - Não introduza dependências externas não aprovadas na etapa de planejamento/arquitetura.

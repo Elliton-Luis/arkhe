@@ -27,8 +27,9 @@ Transformar a intenção humana em software validado, documentado e rastreável,
 4. Classifique cada tarefa em `simples`, `moderada` ou `critica` conforme a Seção 2 de `.arkhe/protocol.md`.
 5. Carregue **somente** os arquivos `.agents/skills/<skill>/SKILL.md` exigidos pelas etapas ativas da tarefa.
 6. Atualize o estado Kanban da tarefa (`backlog` → `especificacao` → `pronto` → `implementacao` → `validacao` → `concluido`, ou `bloqueado`/`cancelado`) registrando cada transição com `timestamp` real, `reason` e `agent`.
-7. Se uma validação/revisão falhar, retorne apenas à etapa responsável (ex.: `validacao` → `implementacao`) respeitando o limite máximo de 3 ciclos (`config.json`).
-8. Ao concluir: registre métricas reais na tarefa e em `.arkhe/metrics/summary.json`, atualize `.arkhe/state.md`, documentação afetada e `.arkhe/snapshot.js` (se `scripts/sync-arkhe.mjs` puder ser executado).
+7. Se uma validação/revisão falhar, retorne apenas à etapa responsável (ex.: `validacao` → `implementacao`) respeitando o limite máximo de 3 ciclos (`config.json`). Se houver subagente ativo na tarefa, reutilize-o em vez de abrir um novo.
+8. Ao concluir: registre métricas reais na tarefa e em `.arkhe/metrics/summary.json`, atualize `.arkhe/state.md` com o **ponto exato de retomada**, documentação afetada e `.arkhe/snapshot.js` (se `scripts/sync-arkhe.mjs` puder ser executado).
+9. **Higiene de sessão:** Ao encerrar uma tarefa ou etapa, recomende ao usuário rodar `/clear` (ou abrir novo chat) antes da próxima tarefa para não acumular contexto morto.
 
 ## Resultado esperado
 - Tarefa executada com fluxo proporcional, transições Kanban auditáveis, validações honestas e memória sincronizada.

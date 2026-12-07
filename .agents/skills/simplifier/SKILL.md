@@ -9,8 +9,7 @@ description: Remove complexidade acidental (abstracoes prematuras, codigo morto,
 Refinamento cirúrgico pós-implementação para eliminar excesso de engenharia no código recém-criado ou modificado sem alterar seu comportamento externo.
 
 ## Condições de acionamento
-- Após implementação e testes passando em tarefas `moderadas` ou `criticas` que adicionaram múltiplos arquivos, camadas ou abstrações.
-- Quando o código apresenta wrappers sem valor, código morto ou complexidade ciclomática desnecessária.
+- **Sob demanda:** apenas quando `review` solicitar ou quando o diff recém-criado apresentar complexidade acidental evidente, wrappers sem valor, duplicação ou código morto (não execute por padrão em toda tarefa para economizar tokens).
 
 ## Objetivo
 Garantir que toda complexidade remanescente no código seja essencial ao domínio, facilitando leitura humana e economizando tokens em sessões futuras.

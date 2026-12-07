@@ -21,11 +21,11 @@ Fornecer evidência objetiva e repetível de que o sistema cumpre os critérios 
 - Ferramental de testes existente no projeto (ou stdlib da linguagem quando zero-dependência).
 
 ## Procedimento
-1. Escreva primeiro (ou antes de concluir cada unidade lógica) testes baseados no comportamento observável e nos contratos — não em detalhes internos frágeis.
-2. Cubra caminho feliz, limites/fronteiras e casos excepcionais definidos na especificação.
-3. Para bugs: crie um teste que **falha** reproduzindo o bug antes da correção e **passa** após a correção.
-4. Execute a suíte de testes real no terminal e colete os números exatos (`tests_passed` e `tests_total`) para registrar na tarefa JSON.
-5. Em módulos de risco elevado (cálculos financeiros, segurança, permissões), caso o projeto possua ferramenta adequada de teste de mutação configurada, utilize-a para verificar a força das asserções.
+1. Escreva primeiro testes baseados no comportamento observável e nos contratos — um teste prova uma coisa, com nome descritivo da regra (`test_<o_que>_<quando>_<resultado>`), em três blocos (**Prepara → Executa → Confere**), sem `if`/laços escondidos e com **valores literais esperados à vista** (não importe constantes da produção para não concordar com o bug).
+2. Cubra os edge cases essenciais: **limites dos dois lados** (`n` e `n+1`), **vazios** (`""`, `null`, `[]`), **recusa conferindo persistência** ("nada mudou"), **negativo junto do positivo** e **isolamento entre usuários/tenants** quando aplicável.
+3. Para bugs: crie um teste determinístico que **falha** reproduzindo o bug antes da correção e **passa** após a correção.
+4. Rode **apenas os testes da tarefa** durante o desenvolvimento; execute a suíte inteira somente ao fechar a entrega ou quando mexer em núcleo compartilhado. Colete `tests_passed` e `tests_total` reais.
+5. Em regras de negócio críticas, isolamento ou segurança, caso o projeto tenha ferramenta de mutação configurada, mate sobreviventes adicionando testes (nunca enfraquecendo asserções).
 
 ## Resultado esperado
 - Testes automatizados determinísticos, rápidos e aprovados, com contagem real registrada nas métricas da tarefa.
@@ -36,6 +36,7 @@ Fornecer evidência objetiva e repetível de que o sistema cumpre os critérios 
 - Resultado real registrado como `Testado e aprovado` (com comando executado) ou limitação honesta documentada como `Não testado`.
 
 ## Restrições
+- **Separação cega (quando houver subagentes):** o agente de testes não lê o código novo escrito para a tarefa; apenas os contratos e interfaces pré-existentes.
 - **Proibido** apagar, pular (`skip`) ou enfraquecer asserções de um teste válido apenas para fazer o código passar.
 - Não teste mocks triviais que apenas espelham a implementação interna sem validar comportamento real.
 - Nunca declare testes aprovados sem tê-los executado de fato.

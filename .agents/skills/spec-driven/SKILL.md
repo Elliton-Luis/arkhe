@@ -26,8 +26,9 @@ Garantir que implementação, testes e revisão trabalhem sobre critérios verif
    - **Requisitos explícitos do usuário** (imutáveis sem nova autorização).
    - **Decisões delegadas ao agente** e **inferências adotadas** (justificadas e sem conflitar com o explícito).
    - **Fora de escopo** (o que não será construído).
-4. Defina entradas, saídas, invariantes, efeitos colaterais e tratamento de casos excepcionais/erros.
-5. Escreva critérios de aceitação binários (passa/falha) que orientarão as skills `tdd` e `review`.
+4. Defina **comportamentos numerados** com o resultado exato (código/status, erro, efeito) e uma lista **"Nunca:"** com afirmações negativas testáveis. Explicite o que **não** vale em condições abertas (ex.: "ativo", "válido") e verifique: *"sobra algo solto ou abre brecha?"*.
+5. Liste no contrato funções/módulos já existentes que **devem ser reaproveitados** (após busca no repositório) para evitar duplicação.
+6. Escreva critérios de aceitação binários (passa/falha) que orientarão as skills `tdd` e `review`. Em tarefa `critica` com regra de negócio nova, se houver subagentes, considere revisão independente do contrato antes de testar.
 
 ## Resultado esperado
 - Arquivo de especificação claro em `.arkhe/specs/` referenciado pela(s) tarefa(s) correspondente(s) no estado `pronto`.
