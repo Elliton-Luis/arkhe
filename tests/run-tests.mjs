@@ -26,6 +26,12 @@ vm.createContext(ctx);
 vm.runInContext(html.slice(start, end) + "\nglobalThis.E = ArkhePromptEngine;", ctx);
 const E = ctx.globalThis.E;
 
+const bStart = html.indexOf("const ArkheGuideBot = (function");
+const bEnd = html.indexOf("})();", bStart) + 5;
+assert.ok(bStart > 0 && bEnd > bStart, "bot guia não encontrado em painel.html");
+vm.runInContext(html.slice(bStart, bEnd) + "\nglobalThis.B = ArkheGuideBot;", ctx);
+const B = ctx.globalThis.B;
+
 function withAnswers(mode, values, states = {}) {
   const s = E.createInitialState();
   s.mode = mode;
@@ -108,6 +114,40 @@ test("prompt de tarefa Kanban referencia o JSON da tarefa", () => {
   const p = E.composeTaskPrompt({ id: "ARK-009", title: "T", complexity: "simples", state: "pronto", acceptance_criteria: ["a"] });
   assert.match(p, /ARK-009\.json/);
   assert.match(p, /- a/);
+});
+
+console.log("Bot guia offline");
+test("todos os nós do bot apontam para destinos existentes e opções têm números únicos", () => {
+  for (const [id, node] of Object.entries(B.NODES)) {
+    assert.ok(node.text && node.options.length > 0, id + ": nó inválido");
+    const nums = new Set();
+    for (const o of node.options) {
+      assert.ok(!nums.has(o.num), `${id}: número duplicado ${o.num}`);
+      nums.add(o.num);
+      assert.ok(B.NODES[o.next], `${id}: destino inexistente ${o.next}`);
+    }
+  }
+});
+test("navegação por número, triagem e retorno (0 e m) funcionam", () => {
+  const s = B.createSession();
+  assert.equal(s.nodeId, "root");
+  B.step(s, "1");
+  assert.equal(s.nodeId, "triage");
+  B.step(s, "3");
+  assert.equal(s.nodeId, "triage_bug");
+  const r = B.step(s, "1");
+  assert.deepEqual({ ...r.action }, { type: "open_mode", mode: "bugfix" });
+  B.step(s, "0");
+  assert.equal(s.nodeId, "triage");
+  B.step(s, "m");
+  assert.equal(s.nodeId, "root");
+});
+test("entrada não numérica ou inválida orienta sem fingir IA", () => {
+  const s = B.createSession();
+  const r = B.step(s, "como faço deploy?");
+  assert.equal(r.action, null);
+  assert.equal(s.nodeId, "root");
+  assert.match(s.messages[s.messages.length - 1].text, /número válido/);
 });
 
 console.log("Estrutura e consistência");

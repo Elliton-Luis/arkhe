@@ -174,6 +174,27 @@
     .select { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
     .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; display: none; z-index: 100; }
     .toast.show { display: block; }
+
+    /* Bot guia (offline, respostas por número) */
+    .bot-fab { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; box-shadow: var(--shadow); }
+    .bot-fab:hover { filter: brightness(1.08); }
+    .bot-panel { position: fixed; right: 20px; bottom: 76px; width: min(390px, calc(100vw - 24px)); height: min(540px, calc(100vh - 100px)); background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); display: none; flex-direction: column; z-index: 45; overflow: hidden; }
+    .bot-panel.open { display: flex; }
+    .bot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
+    .bot-head-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .bot-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .bot-msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .bot-msg { max-width: 92%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.45; white-space: pre-line; }
+    .bot-msg.bot { align-self: flex-start; background: var(--soft); color: var(--ink); border-bottom-left-radius: 4px; }
+    .bot-msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; font-weight: 600; }
+    .bot-opts { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; align-self: stretch; }
+    .bot-opt { text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 13.5px; display: flex; align-items: baseline; gap: 8px; }
+    .bot-opt:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .bot-num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12px; font-family: var(--mono); }
+    .bot-form { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--card); }
+    .bot-in { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 14px; }
+    .bot-in:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+    @media (max-width: 520px) { .bot-fab { right: 14px; bottom: 14px; } .bot-panel { right: 12px; bottom: 68px; } }
   </style>
 </head>
 <body>
@@ -200,6 +221,30 @@
   <input type="file" id="folderFallbackInput" class="sr-only" webkitdirectory directory multiple tabindex="-1">
   <input type="file" id="importJsonInput" class="sr-only" accept=".json,application/json" tabindex="-1">
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <button type="button" class="bot-fab" id="botFab" aria-expanded="false" aria-controls="botPanel">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="4"/><path d="M12 2v6"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></svg>
+    <span>Ajuda rápida</span>
+  </button>
+
+  <section class="bot-panel" id="botPanel" role="dialog" aria-label="Guia rápido Arkhe">
+    <header class="bot-head">
+      <div>
+        <div class="bot-head-title">Guia Arkhe</div>
+        <div class="bot-sub">Offline · responda com números</div>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="btn btn-sm" id="botReset" title="Voltar ao início">Menu</button>
+        <button type="button" class="btn btn-sm" id="botClose" aria-label="Fechar guia">✕</button>
+      </div>
+    </header>
+    <div class="bot-msgs" id="botMsgs" aria-live="polite"></div>
+    <form class="bot-form" id="botForm" autocomplete="off">
+      <label for="botInput" class="sr-only">Digite o número da opção</label>
+      <input id="botInput" class="bot-in" type="text" inputmode="numeric" placeholder="Digite o número (ex: 1)…">
+      <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+    </form>
+  </section>
 
   <script src=".arkhe/snapshot.js"></script>
   <script>
@@ -1152,6 +1197,272 @@
       return svgParts.join("");
     }
 
+    /* =========================================================================
+       4B. BOT GUIA OFFLINE (Árvore de decisão determinística por números)
+       ========================================================================= */
+    const ArkheGuideBot = (function () {
+      const NODES = {
+        root: {
+          text: "Olá! Sou o guia rápido do Arkhe (offline).\nResponda apenas com o número da opção ou clique nela:",
+          options: [
+            { num: "1", label: "Não sei qual modo escolher agora", next: "triage" },
+            { num: "2", label: "Como começar um projeto do zero", next: "new_proj" },
+            { num: "3", label: "Como instalar num projeto existente", next: "install" },
+            { num: "4", label: "Como usar no meu agente (Claude, Cursor, Codex...)", next: "agents" },
+            { num: "5", label: "Onde vejo tarefas, progresso e docs?", next: "project_view" },
+            { num: "6", label: "Dúvidas rápidas (preço, internet, privacidade)", next: "faq" }
+          ]
+        },
+        triage: {
+          text: "O que melhor descreve o que você quer fazer agora?",
+          options: [
+            { num: "1", label: "Criar um software novo do zero", next: "triage_new" },
+            { num: "2", label: "Adicionar ou mudar algo no projeto", next: "triage_feat" },
+            { num: "3", label: "Corrigir um erro ou bug", next: "triage_bug" },
+            { num: "4", label: "Só entender o código sem alterar nada", next: "triage_teach" },
+            { num: "5", label: "Revisar tudo antes de publicar", next: "triage_checkup" },
+            { num: "6", label: "Continuar de onde parei ontem", next: "triage_resume" },
+            { num: "0", label: "Voltar ao menu", next: "root" }
+          ]
+        },
+        triage_new: {
+          text: "Use o modo «Criar um novo projeto». Só Nome e Ideia são obrigatórios; o resto você pode pular ou deixar o agente decidir.",
+          options: [
+            { num: "1", label: "Abrir «Criar um novo projeto» agora", next: "triage_new", action: { type: "open_mode", mode: "novo_projeto" } },
+            { num: "0", label: "Voltar", next: "triage" }
+          ]
+        },
+        triage_feat: {
+          text: "Use «Criar ou modificar uma funcionalidade». Você descreve a mudança e o que não pode quebrar.",
+          options: [
+            { num: "1", label: "Abrir «Criar ou modificar funcionalidade» agora", next: "triage_feat", action: { type: "open_mode", mode: "funcionalidade" } },
+            { num: "0", label: "Voltar", next: "triage" }
+          ]
+        },
+        triage_bug: {
+          text: "Use «Corrigir um problema». O agente reproduz o erro e acha a causa raiz antes de editar o código.",
+          options: [
+            { num: "1", label: "Abrir «Corrigir um problema» agora", next: "triage_bug", action: { type: "open_mode", mode: "bugfix" } },
+            { num: "0", label: "Voltar", next: "triage" }
+          ]
+        },
+        triage_teach: {
+          text: "Use «Entender o projeto». O agente entra em modo somente leitura e explica no seu nível técnico.",
+          options: [
+            { num: "1", label: "Abrir «Entender o projeto» agora", next: "triage_teach", action: { type: "open_mode", mode: "entender" } },
+            { num: "0", label: "Voltar", next: "triage" }
+          ]
+        },
+        triage_checkup: {
+          text: "Use «Check-up antes de publicar». Ele audita testes, segurança, contratos e documentação.",
+          options: [
+            { num: "1", label: "Abrir «Check-up antes de publicar» agora", next: "triage_checkup", action: { type: "open_mode", mode: "checkup" } },
+            { num: "0", label: "Voltar", next: "triage" }
+          ]
+        },
+        triage_resume: {
+          text: "Use «Retomar o desenvolvimento». O agente lê .arkhe/state.md e continua da próxima tarefa pronta.",
+          options: [
+            { num: "1", label: "Abrir «Retomar o desenvolvimento» agora", next: "triage_resume", action: { type: "open_mode", mode: "retomar" } },
+            { num: "0", label: "Voltar", next: "triage" }
+          ]
+        },
+        new_proj: {
+          text: "Para começar do zero, clique em «Criar um novo projeto». Só Nome e Ideia principal são obrigatórios.",
+          options: [
+            { num: "1", label: "Não sei programar, consigo usar mesmo?", next: "new_nontech" },
+            { num: "2", label: "Começar agora («Criar um novo projeto»)", next: "new_proj", action: { type: "open_mode", mode: "novo_projeto" } },
+            { num: "0", label: "Voltar ao menu", next: "root" }
+          ]
+        },
+        new_nontech: {
+          text: "Sim! Em cada pergunta opcional aparece o botão «Deixe o agente decidir», e na etapa técnica há um atalho único para delegar tudo. O agente escolhe o mais simples e registra em decisions.md.",
+          options: [
+            { num: "1", label: "Começar agora («Criar um novo projeto»)", next: "new_nontech", action: { type: "open_mode", mode: "novo_projeto" } },
+            { num: "0", label: "Voltar", next: "new_proj" }
+          ]
+        },
+        install: {
+          text: "O Arkhe fica numa subpasta (ex: meu-projeto/arkhe) ignorada pelo Git, sem misturar com seu código. Qual seu sistema?",
+          options: [
+            { num: "1", label: "Linux, macOS, WSL ou Git Bash (Windows)", next: "install_sh" },
+            { num: "2", label: "Windows sem Git Bash", next: "install_win" },
+            { num: "3", label: "O que acontece depois de instalar?", next: "install_next" },
+            { num: "0", label: "Voltar ao menu", next: "root" }
+          ]
+        },
+        install_sh: {
+          text: "Na raiz do seu repositório Git, rode:\ngit clone https://github.com/Elliton-Luis/arkhe.git arkhe\nsh arkhe/install.sh\n\nDepois abra arkhe/painel.html no navegador.",
+          options: [
+            { num: "1", label: "O que o install.sh cria?", next: "install_next" },
+            { num: "0", label: "Voltar", next: "install" }
+          ]
+        },
+        install_win: {
+          text: "Baixe/clone o Arkhe dentro da pasta «arkhe» do seu projeto. Adicione «arkhe/» ao seu .gitignore e crie um AGENTS.md na raiz apontando para «arkhe/AGENTS.md» (ou rode install.sh pelo Git Bash).",
+          options: [
+            { num: "0", label: "Voltar", next: "install" }
+          ]
+        },
+        install_next: {
+          text: "O install.sh adiciona «arkhe/» ao .gitignore, cria um AGENTS.md curto na raiz e cria a pasta «docs/» fora do Arkhe para a documentação do seu software.",
+          options: [
+            { num: "0", label: "Voltar", next: "install" }
+          ]
+        },
+        agents: {
+          text: "Qual ferramenta de IA você vai usar com o Arkhe?",
+          options: [
+            { num: "1", label: "Claude Code", next: "agent_claude" },
+            { num: "2", label: "Cursor", next: "agent_cursor" },
+            { num: "3", label: "Codex, Gemini CLI, OpenCode ou Antigravity", next: "agent_std" },
+            { num: "4", label: "Chat na web (ChatGPT / Claude / Gemini)", next: "agent_web" },
+            { num: "0", label: "Voltar ao menu", next: "root" }
+          ]
+        },
+        agent_claude: {
+          text: "Rode «sh arkhe/install.sh --adapters» para criar CLAUDE.md na raiz. Para comandos /skill nativos no Claude Code, rode também:\nnode arkhe/scripts/sync-arkhe.mjs --sync-claude",
+          options: [
+            { num: "0", label: "Voltar", next: "agents" }
+          ]
+        },
+        agent_cursor: {
+          text: "O Cursor lê o AGENTS.md da raiz. Você também pode copiar «arkhe/.cursor/rules/arkhe.mdc» para «.cursor/rules/» na raiz do projeto.",
+          options: [
+            { num: "0", label: "Voltar", next: "agents" }
+          ]
+        },
+        agent_std: {
+          text: "Eles leem o AGENTS.md da raiz automaticamente. Basta colar o prompt gerado pelo painel ou pedir: «Siga o AGENTS.md e retome o projeto».",
+          options: [
+            { num: "0", label: "Voltar", next: "agents" }
+          ]
+        },
+        agent_web: {
+          text: "Sem acesso ao disco, você precisa colar/anexar no chat os arquivos «.arkhe/protocol.md», «.arkhe/state.md» e a skill da tarefa. Testes nunca devem ser marcados como aprovados sem rodar localmente.",
+          options: [
+            { num: "0", label: "Voltar", next: "agents" }
+          ]
+        },
+        project_view: {
+          text: "Na aba «Meu projeto» (no topo) você acompanha Resumo, Tarefas, Documentos e Histórico.",
+          options: [
+            { num: "1", label: "Como carregar meus arquivos aqui no navegador?", next: "proj_load" },
+            { num: "2", label: "Ver um exemplo preenchido agora", next: "project_view", action: { type: "open_demo" } },
+            { num: "3", label: "Abrir pasta do projeto agora", next: "project_view", action: { type: "open_folder" } },
+            { num: "0", label: "Voltar ao menu", next: "root" }
+          ]
+        },
+        proj_load: {
+          text: "Há duas formas:\n1) Menu «⋯» (canto superior direito) → «Carregar pasta do projeto…»\n2) No terminal: «node arkhe/scripts/sync-arkhe.mjs» e recarregue esta página.",
+          options: [
+            { num: "1", label: "Abrir pasta do projeto agora", next: "proj_load", action: { type: "open_folder" } },
+            { num: "0", label: "Voltar", next: "project_view" }
+          ]
+        },
+        faq: {
+          text: "Escolha uma dúvida:",
+          options: [
+            { num: "1", label: "O Arkhe é uma IA ou cobra por uso?", next: "faq_free" },
+            { num: "2", label: "Funciona sem internet? Envia meus dados?", next: "faq_offline" },
+            { num: "3", label: "Ele vira dependência do meu aplicativo?", next: "faq_runtime" },
+            { num: "0", label: "Voltar ao menu", next: "root" }
+          ]
+        },
+        faq_free: {
+          text: "Não é uma IA e é gratuito (licença MIT). Ele organiza seu pedido e guia a IA que você já usa (Claude, Codex, Cursor, Gemini etc.) para gastar menos tokens e errar menos.",
+          options: [
+            { num: "0", label: "Voltar", next: "faq" }
+          ]
+        },
+        faq_offline: {
+          text: "Sim, 100% offline. Zero backend, zero telemetria, zero requisições externas. Tudo fica na pasta do seu projeto.",
+          options: [
+            { num: "0", label: "Voltar", next: "faq" }
+          ]
+        },
+        faq_runtime: {
+          text: "Não. O Arkhe é só uma pasta de processo e documentação; o código do seu aplicativo não depende dele para rodar.",
+          options: [
+            { num: "0", label: "Voltar", next: "faq" }
+          ]
+        }
+      };
+
+      function createSession() {
+        const rootNode = NODES.root;
+        return {
+          nodeId: "root",
+          historyStack: [],
+          messages: [{ from: "bot", text: rootNode.text, options: rootNode.options }]
+        };
+      }
+
+      function step(session, rawInput) {
+        const clean = String(rawInput == null ? "" : rawInput).trim();
+        if (!clean) return { session: session, action: null };
+
+        const curNode = NODES[session.nodeId] || NODES.root;
+        const lower = clean.toLowerCase();
+        session.messages.push({ from: "user", text: clean });
+
+        if (lower === "m" || lower === "menu") {
+          session.nodeId = "root";
+          session.historyStack = [];
+          session.messages.push({ from: "bot", text: NODES.root.text, options: NODES.root.options });
+          return { session: session, action: null };
+        }
+
+        const matched = curNode.options.find(function (o) { return o.num === lower; });
+        if (!matched) {
+          if (lower === "0") {
+            const prevId = session.historyStack.pop() || "root";
+            session.nodeId = prevId;
+            const prevNode = NODES[prevId];
+            session.messages.push({ from: "bot", text: prevNode.text, options: prevNode.options });
+            return { session: session, action: null };
+          }
+          const validNums = curNode.options.map(function (o) { return o.num; }).join(", ");
+          session.messages.push({
+            from: "bot",
+            text: "Digite apenas um número válido (" + validNums + ") ou «m» para voltar ao menu.",
+            options: curNode.options
+          });
+          return { session: session, action: null };
+        }
+
+        if (matched.action) {
+          const actLabel = matched.label;
+          session.messages.push({
+            from: "bot",
+            text: "Pronto! Executando: «" + actLabel + "».",
+            options: curNode.options
+          });
+          return { session: session, action: matched.action };
+        }
+
+        if (matched.num === "0") {
+          session.historyStack.pop();
+        } else if (matched.next !== session.nodeId) {
+          session.historyStack.push(session.nodeId);
+        }
+
+        session.nodeId = matched.next;
+        const nextNode = NODES[matched.next] || NODES.root;
+        session.messages.push({ from: "bot", text: nextNode.text, options: nextNode.options });
+        return { session: session, action: null };
+      }
+
+      return {
+        NODES: NODES,
+        createSession: createSession,
+        step: step
+      };
+    })();
+
+    if (typeof globalThis !== "undefined") {
+      globalThis.ArkheGuideBot = ArkheGuideBot;
+    }
 
     /* =========================================================================
        5. INTERFACE — uma coisa de cada vez
@@ -1776,6 +2087,78 @@
         });
 
         render();
+
+        /* ---------- bot guia offline (respostas por número) ---------- */
+        const botState = { open: false, session: ArkheGuideBot.createSession() };
+        const botFab = $("#botFab");
+        const botPanel = $("#botPanel");
+        const botMsgs = $("#botMsgs");
+        const botInput = $("#botInput");
+
+        function renderBot() {
+          const msgs = botState.session.messages;
+          const out = [];
+          msgs.forEach(function (m, idx) {
+            out.push('<div class="bot-msg ' + (m.from === "user" ? "user" : "bot") + '">' + esc(m.text) + "</div>");
+            if (m.from === "bot" && idx === msgs.length - 1 && Array.isArray(m.options)) {
+              out.push('<div class="bot-opts">' + m.options.map(function (o) {
+                return '<button type="button" class="bot-opt" data-bot-num="' + esc(o.num) + '"><span class="bot-num">' + esc(o.num) + "</span><span>" + esc(o.label) + "</span></button>";
+              }).join("") + "</div>");
+            }
+          });
+          botMsgs.innerHTML = out.join("");
+          botMsgs.scrollTop = botMsgs.scrollHeight;
+        }
+
+        function setBotOpen(flag) {
+          botState.open = Boolean(flag);
+          botPanel.classList.toggle("open", botState.open);
+          botFab.setAttribute("aria-expanded", botState.open ? "true" : "false");
+          if (botState.open) {
+            renderBot();
+            botInput.focus();
+          }
+        }
+
+        function handleBotInput(raw) {
+          const res = ArkheGuideBot.step(botState.session, raw);
+          renderBot();
+          if (res.action) {
+            const act = res.action;
+            if (act.type === "open_mode" && act.mode) {
+              actions.mode({ dataset: { mode: act.mode } });
+              setBotOpen(false);
+            } else if (act.type === "open_demo") {
+              if (!app.isDemo) actions["toggle-demo"]();
+              else { app.view = "project"; app.ptab = "resumo"; render(); }
+              setBotOpen(false);
+            } else if (act.type === "open_folder") {
+              setBotOpen(false);
+              openFolder();
+            }
+          }
+        }
+
+        botFab.addEventListener("click", function () { setBotOpen(!botState.open); });
+        $("#botClose").addEventListener("click", function () { setBotOpen(false); });
+        $("#botReset").addEventListener("click", function () {
+          botState.session = ArkheGuideBot.createSession();
+          renderBot();
+          botInput.focus();
+        });
+        $("#botForm").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          const v = botInput.value;
+          botInput.value = "";
+          handleBotInput(v);
+        });
+        botMsgs.addEventListener("click", function (ev) {
+          const btn = ev.target.closest("[data-bot-num]");
+          if (btn) handleBotInput(btn.getAttribute("data-bot-num"));
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && botState.open) setBotOpen(false);
+        });
       })();
     }
   </script>
