@@ -13,7 +13,7 @@ O Arkhe V1 foi projetado prioritariamente para agentes com leitura e escrita loc
 | Atualização de `.arkhe/snapshot.js` | Automática via `scripts/sync-arkhe.mjs` | Manual pelo usuário (ou leitura direta da pasta via botão "Abrir pasta" no `painel.html`) |
 
 ## Fluxo Recomendado para Chat Web
-1. Use a aba **Playground** do `painel.html` para gerar o prompt estruturado.
+1. Use a tela **Início** do `painel.html` para gerar o prompt estruturado.
 2. Anexe `.arkhe/protocol.md`, `.arkhe/state.md` e apenas a skill principal da tarefa.
 3. Ao final da resposta, peça ao assistente o conteúdo atualizado de `.arkhe/state.md` e da tarefa `.arkhe/tasks/ARK-XXX.json` para salvar na pasta do projeto.
 4. Execute os testes localmente antes de marcar a tarefa como `concluido`.

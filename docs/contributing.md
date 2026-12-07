@@ -6,8 +6,8 @@ Qualquer alteração relevante começa pela intenção e termina com código val
 ## 2. Fluxo para Humanos
 1. **Usando o Painel (`painel.html`):**
    - Abra `painel.html` no navegador (funciona offline via `file://`).
-   - Use a aba **Overview** e **Kanban** para inspecionar o estado atual (clique em *Abrir pasta do projeto* ou use o snapshot automático `.arkhe/snapshot.js`).
-   - Use a aba **Playground** para gerar um prompt enxuto e cole no seu agente preferido.
+   - Use **Meu projeto** (Resumo e Tarefas) para inspecionar o estado atual (pelo menu `⋯` → *Carregar pasta do projeto…* ou pelo snapshot `.arkhe/snapshot.js`).
+   - Use a tela **Início** para gerar um prompt enxuto passo a passo e cole no seu agente preferido.
 2. **Sem o Painel (Direto no Agente ou Editor):**
    - Basta pedir ao agente em linguagem natural. Se ele ler `AGENTS.md`, aplicará `.arkhe/protocol.md` automaticamente.
 

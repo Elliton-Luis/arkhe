@@ -20,13 +20,13 @@ O instalador (idempotente, sem commit/push):
 - cria `docs/` na raiz, **fora** do Arkhe, e aponta o Arkhe para ele;
 - com `--adapters`, cria também `CLAUDE.md` e `GEMINI.md` apontando para `AGENTS.md`.
 
-Depois, **abra `arkhe/painel.html`** no navegador (duplo clique, offline), vá em **Playground**, escolha o que quer fazer e cole o prompt no seu agente. Ou fale direto com o agente: ele lê o `AGENTS.md` da raiz.
+Depois, **abra `arkhe/painel.html`** no navegador (duplo clique, offline), escolha o que quer fazer na tela **Início** e cole o prompt gerado no seu agente. Ou fale direto com o agente: ele lê o `AGENTS.md` da raiz.
 
 ## O que cada parte faz
 
 | Parte | Função |
 | :--- | :--- |
-| `painel.html` | Painel offline: Playground (gera prompts), Overview, Kanban, Documentation e Timeline. |
+| `painel.html` | Painel offline: **Início** (assistente passo a passo que gera prompts) e **Meu projeto** (Resumo, Tarefas, Documentos e Histórico). |
 | `AGENTS.md` + `.agents/skills/` | Protocolo de entrada e 13 skills carregadas só quando necessárias. |
 | `.arkhe/` | Memória enxuta: estado, decisões, tarefas (`tasks/ARK-XXX.json`), specs, diário e métricas. |
 | `docs/` | Modelos de documentação viva. A documentação real do seu projeto é escrita em `docs/` na **raiz do projeto**, fora do Arkhe. |
@@ -40,7 +40,7 @@ Veja prompts reais gerados em [`examples/`](./examples/README.md).
 
 ## Para o painel mostrar o seu projeto
 
-- Clique em **Abrir pasta** no painel e escolha a raiz do projeto, **ou**
+- Abra o menu `⋯` → **Carregar pasta do projeto…** no painel e escolha a raiz do projeto, **ou**
 - rode `node arkhe/scripts/sync-arkhe.mjs` (gera `arkhe/.arkhe/snapshot.js`; só precisa do Node).
 
 ## Validar o Arkhe

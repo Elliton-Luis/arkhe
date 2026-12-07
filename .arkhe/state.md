@@ -11,7 +11,7 @@
 O scaffolding **Arkhe V1** está instalado e operacional. Ainda não há código de domínio da aplicação do usuário configurado neste diretório.
 
 ## Próximos Passos Recomendados
-1. Abrir `painel.html` no navegador (aba **Playground** → *Criar um novo projeto* ou *Entender o projeto*) **ou** conversar diretamente com o agente informando a intenção inicial.
+1. Abrir `painel.html` no navegador (em **Início**, escolher *Criar um novo projeto* ou *Entender o projeto*) **ou** conversar diretamente com o agente informando a intenção inicial.
 2. Preencher `.arkhe/project.md`, registrar decisões iniciais em `.arkhe/decisions.md` e decompor o primeiro fluxo em `.arkhe/tasks/`.
 
 ## Bloqueios ou Pendências Humanas
@@ -19,6 +19,6 @@ O scaffolding **Arkhe V1** está instalado e operacional. Ainda não há código
 
 ## Pontos de Entrada Atuais
 - `AGENTS.md`: Instruções centrais para qualquer agente de IA.
-- `painel.html`: Painel offline de 5 abas (Overview, Kanban, Documentation, Playground, Timeline).
+- `painel.html`: Painel offline com **Início** (assistente de prompts) e **Meu projeto** (Resumo, Tarefas, Documentos e Histórico).
 - `docs/`: Documentação viva do projeto (fora de `.arkhe/`).
 - `.arkhe/protocol.md`: Protocolo completo de desenvolvimento.

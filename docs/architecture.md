@@ -11,7 +11,7 @@
 
 | Módulo / Caminho | Responsabilidade Principal | Entradas / Contratos | Não Faz (Fronteira) |
 | :--- | :--- | :--- | :--- |
-| `painel.html` | Interface offline de 5 abas e motor determinístico de prompts Arkhe | Estado `.arkhe/` e formulários do usuário | Não executa IA nem backend |
+| `painel.html` | Interface offline (**Início** e **Meu projeto**) e motor determinístico de prompts Arkhe | Estado `.arkhe/` e formulários do usuário | Não executa IA nem backend |
 | `.arkhe/` | Memória persistente, tarefas Kanban JSON, métricas e documentação viva | Leitura/escrita por agentes e humanos | Não é dependência de runtime da aplicação |
 | `.agents/skills/` | 13 procedimentos especializados carregados sob demanda | Acionadas conforme risco da tarefa | Não impõem stack ao software do usuário |
 
