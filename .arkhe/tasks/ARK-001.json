@@ -1,0 +1,54 @@
+{
+  "id": "ARK-001",
+  "title": "Definir escopo inicial do projeto",
+  "summary": "Capturar intenção humana, preencher .arkhe/project.md, registrar decisões iniciais e decompor as primeiras tarefas de implementação.",
+  "type": "discovery",
+  "complexity": "moderada",
+  "priority": "alta",
+  "state": "backlog",
+  "depends_on": [],
+  "spec_ref": null,
+  "affected_modules": [
+    ".arkhe/project.md",
+    ".arkhe/decisions.md",
+    ".arkhe/state.md"
+  ],
+  "acceptance_criteria": [
+    "Objetivo, problema e público-alvo registrados em .arkhe/project.md",
+    "Decisões definidas pelo usuário separadas das decisões delegadas ao agente",
+    "Próximas tarefas criadas em .arkhe/tasks/ antes do início da implementação"
+  ],
+  "validation": {
+    "status": "Não aplicável",
+    "evidence": "Tarefa inicial aguardando definição do projeto pelo usuário."
+  },
+  "created_at": "2026-12-06T23:35:00-03:00",
+  "updated_at": "2026-12-06T23:35:00-03:00",
+  "transitions": [
+    {
+      "timestamp": "2026-12-06T23:35:00-03:00",
+      "from": null,
+      "to": "backlog",
+      "reason": "Scaffolding Arkhe V1 inicializado",
+      "agent": "arkhe-scaffolding"
+    }
+  ],
+  "metrics": {
+    "elapsed_seconds": 0,
+    "active_seconds": 0,
+    "blocked_seconds": 0,
+    "stage_seconds": {
+      "especificacao": 0,
+      "implementacao": 0,
+      "validacao": 0
+    },
+    "review_cycles": 0,
+    "first_pass_approved": null,
+    "regressions_count": 0,
+    "reopened_count": 0,
+    "tests_passed": 0,
+    "tests_total": 0,
+    "tokens_used": null,
+    "human_interventions": 0
+  }
+}

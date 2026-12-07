@@ -1,0 +1,188 @@
+{
+  "arkhe_export": "answers_v1",
+  "exported_at": "2026-12-06T00:00:00.000Z",
+  "mode": "novo_projeto",
+  "step": 1,
+  "answers": {
+    "novo_projeto": {
+      "nome": {
+        "state": "definido",
+        "value": "ContaClara"
+      },
+      "ideia": {
+        "state": "definido",
+        "value": "App local para autônomos emitirem recibos e acompanharem o limite anual do MEI."
+      },
+      "problema": {
+        "state": "definido",
+        "value": "Autônomos estouram o teto do MEI sem perceber."
+      },
+      "publico": {
+        "state": "definido",
+        "value": "Prestadores de serviço sem conhecimento contábil"
+      },
+      "func_essenciais": {
+        "state": "definido",
+        "value": "Emitir recibo; Alerta ao atingir 80% do limite; Exportar CSV mensal"
+      },
+      "func_desejaveis": {
+        "state": "definido",
+        "value": ""
+      },
+      "nao_fazer": {
+        "state": "definido",
+        "value": "Não armazenar senhas bancárias; não enviar dados para a nuvem"
+      },
+      "exp_visual": {
+        "state": "definido",
+        "value": ""
+      },
+      "plataformas": {
+        "state": "definido",
+        "value": "Navegador desktop, funcionamento offline"
+      },
+      "autenticacao": {
+        "state": "nao_aplicavel",
+        "value": ""
+      },
+      "persistencia": {
+        "state": "definido",
+        "value": "Arquivos locais / SQLite / LocalStorage"
+      },
+      "pagamentos": {
+        "state": "nao_aplicavel",
+        "value": ""
+      },
+      "dados_pessoais": {
+        "state": "definido",
+        "value": ""
+      },
+      "integracoes": {
+        "state": "definido",
+        "value": ""
+      },
+      "invariantes": {
+        "state": "definido",
+        "value": "Nunca perder recibos já emitidos"
+      },
+      "criterios_sucesso": {
+        "state": "definido",
+        "value": ""
+      },
+      "desempenho": {
+        "state": "delegado",
+        "value": ""
+      },
+      "restricoes_tecnicas": {
+        "state": "delegado",
+        "value": ""
+      },
+      "arquitetura": {
+        "state": "delegado",
+        "value": ""
+      },
+      "tec_desejadas": {
+        "state": "delegado",
+        "value": ""
+      },
+      "tec_proibidas": {
+        "state": "definido",
+        "value": "Serviços pagos de nuvem"
+      },
+      "ambiente_pub": {
+        "state": "delegado",
+        "value": ""
+      }
+    },
+    "funcionalidade": {
+      "objetivo_func": {
+        "state": "definido",
+        "value": ""
+      },
+      "motivacao": {
+        "state": "definido",
+        "value": ""
+      },
+      "modulos_alvo": {
+        "state": "definido",
+        "value": ""
+      },
+      "nao_quebrar": {
+        "state": "definido",
+        "value": ""
+      },
+      "fora_escopo": {
+        "state": "definido",
+        "value": ""
+      },
+      "aceitacao": {
+        "state": "definido",
+        "value": ""
+      }
+    },
+    "bugfix": {
+      "sintoma": {
+        "state": "definido",
+        "value": ""
+      },
+      "esperado": {
+        "state": "definido",
+        "value": ""
+      },
+      "passos_reproducao": {
+        "state": "definido",
+        "value": ""
+      },
+      "frequencia_ambiente": {
+        "state": "definido",
+        "value": ""
+      },
+      "impacto": {
+        "state": "definido",
+        "value": ""
+      }
+    },
+    "entender": {
+      "topico": {
+        "state": "definido",
+        "value": ""
+      },
+      "nivel": {
+        "state": "definido",
+        "value": ""
+      },
+      "formato_ensino": {
+        "state": "definido",
+        "value": ""
+      }
+    },
+    "checkup": {
+      "alvo_publicacao": {
+        "state": "definido",
+        "value": ""
+      },
+      "areas_sensiveis": {
+        "state": "definido",
+        "value": ""
+      },
+      "restricoes_checkup": {
+        "state": "definido",
+        "value": ""
+      }
+    },
+    "retomar": {
+      "foco_retomada": {
+        "state": "definido",
+        "value": ""
+      },
+      "mudanca_contexto": {
+        "state": "definido",
+        "value": ""
+      },
+      "limite_sessao": {
+        "state": "definido",
+        "value": ""
+      }
+    }
+  }
+}

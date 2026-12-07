@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arkhe V1 — Painel de Engenharia Orientada por IA</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-alt: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --text-muted: #52525b;
+      --text-subtle: #71717a;
+      --accent: #18181b;
+      --accent-fg: #ffffff;
+      --blue-bg: #eff6ff;
+      --blue-fg: #1d4ed8;
+      --blue-bd: #bfdbfe;
+      --green-bg: #ecfdf5;
+      --green-fg: #047857;
+      --green-bd: #a7f3d0;
+      --amber-bg: #fffbeb;
+      --amber-fg: #b45309;
+      --amber-bd: #fde68a;
+      --red-bg: #fef2f2;
+      --red-fg: #b91c1c;
+      --red-bd: #fecaca;
+      --radius: 6px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0f11;
+      --surface: #18181b;
+      --surface-alt: #222226;
+      --border: #2e2e34;
+      --border-strong: #3f3f46;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-subtle: #71717a;
+      --accent: #f4f4f5;
+      --accent-fg: #18181b;
+      --blue-bg: #172554;
+      --blue-fg: #93c5fd;
+      --blue-bd: #1e3a8a;
+      --green-bg: #052e16;
+      --green-fg: #6ee7b7;
+      --green-bd: #065f46;
+      --amber-bg: #451a03;
+      --amber-fg: #fcd34d;
+      --amber-bd: #78350f;
+      --red-bg: #450a0a;
+      --red-fg: #fca5a5;
+      --red-bd: #7f1d1d;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue-fg); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--blue-fg);
+      outline-offset: 2px;
+    }
+
+    /* Header & Topbar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .source-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { opacity: 0.9; background: var(--accent); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    /* Tabs */
+    .tabs-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 11px 16px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .section-desc {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Panels / Boxes */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-fg); border-color: var(--blue-bd); }
+    .badge-green { background: var(--green-bg); color: var(--green-fg); border-color: var(--green-bd); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-fg); border-color: var(--amber-bd); }
+    .badge-red { background: var(--red-bg); color: var(--red-fg); border-color: var(--red-bd); }
+
+    /* Overview Grid & Metrics Table */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+    .stat-val { font-size: 22px; font-weight: 600; margin-top: 2px; font-family: var(--font-mono); }
+    .stat-sub { font-size: 11px; color: var(--text-subtle); margin-top: 2px; }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green-fg);
+    }
+
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.clean-table th, table.clean-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.clean-table th {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+      background: var(--surface-alt);
+    }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+
+    /* Kanban */
+    .kanban-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(210px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .kanban-col {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kanban-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .task-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      display: block;
+    }
+    .task-item:hover { border-color: var(--border-strong); }
+    .task-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .task-title {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      max-width: 760px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    /* Documentation Tab */
+    .docs-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .docs-layout { grid-template-columns: 1fr; }
+    }
+    .docs-nav {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+    }
+    .docs-nav-group {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      margin: 10px 6px 4px;
+    }
+    .docs-nav-group:first-child { margin-top: 2px; }
+    .docs-nav-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12.5px;
+      word-break: break-all;
+    }
+    .docs-nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .docs-nav-btn.active {
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .md-view h1 { font-size: 20px; margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .md-view h2 { font-size: 16px; margin-top: 20px; }
+    .md-view h3 { font-size: 14px; margin-top: 16px; }
+    .md-view pre {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .md-view code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .md-view pre code { background: transparent; padding: 0; }
+    .md-view blockquote {
+      margin: 10px 0;
+      padding: 8px 12px;
+      border-left: 3px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+    .diagram-canvas-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+      overflow: auto;
+      padding: 12px;
+      min-height: 360px;
+    }
+
+    /* Playground Tab */
+    .playground-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .playground-layout { grid-template-columns: 1fr; }
+    }
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .mode-btn {
+      text-align: left;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .mode-btn:hover { border-color: var(--border-strong); }
+    .mode-btn[aria-checked="true"] {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      background: var(--surface-alt);
+    }
+    .mode-btn-title { font-weight: 600; font-size: 13px; display: block; }
+    .mode-btn-sub { font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+    .step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .step-pill.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .field-block {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .field-block:last-child { border-bottom: none; margin-bottom: 0; }
+    .field-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .field-label {
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0 0 6px;
+    }
+    .state-select {
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      font-size: 11.5px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .textarea { min-height: 74px; resize: vertical; }
+    .prompt-box {
+      width: 100%;
+      min-height: 390px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      color: var(--text);
+      resize: vertical;
+    }
+    .prompt-box[readonly] { cursor: default; }
+    .alert {
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--amber-bd);
+      background: var(--amber-bg);
+      color: var(--amber-fg);
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+    .alert-red {
+      border-color: var(--red-bd);
+      background: var(--red-bg);
+      color: var(--red-fg);
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: none;
+      z-index: 100;
+    }
+    .toast.show { display: block; }
+
+    /* Timeline */
+    .timeline-list {
+      border-left: 2px solid var(--border-strong);
+      margin-left: 10px;
+      padding-left: 18px;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -24px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">ARKHE</span>
+      <span class="brand-sub">Vibe coding na experiência. Engenharia no processo.</span>
+      <span id="dataSourceBadge" class="source-badge" aria-live="polite">Fonte: estado inicial</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-sm" id="btnOpenFolder" title="Ler pasta do projeto (.arkhe/) diretamente do disco offline">Abrir pasta (.arkhe/)</button>
+      <input type="file" id="folderFallbackInput" class="sr-only" webkitdirectory directory multiple>
+      <button type="button" class="btn btn-sm" id="btnToggleDemo" title="Alternar visualização com um projeto completo de exemplo">Ver Exemplo Preenchido</button>
+      <button type="button" class="btn btn-sm" id="btnToggleTheme" aria-label="Alternar tema claro ou escuro">Tema</button>
+    </div>
+  </header>
+
+  <nav class="tabs-bar" role="tablist" aria-label="Navegação principal do Arkhe">
+    <button type="button" class="tab-btn" role="tab" id="tabbtn-playground" aria-controls="tab-playground" aria-selected="true" data-tab="playground">Playground</button>
+    <button type="button" class="tab-btn" role="tab" id="tabbtn-overview" aria-controls="tab-overview" aria-selected="false" data-tab="overview">Overview</button>
+    <button type="button" class="tab-btn" role="tab" id="tabbtn-kanban" aria-controls="tab-kanban" aria-selected="false" data-tab="kanban">Kanban</button>
+    <button type="button" class="tab-btn" role="tab" id="tabbtn-docs" aria-controls="tab-docs" aria-selected="false" data-tab="docs">Documentation</button>
+    <button type="button" class="tab-btn" role="tab" id="tabbtn-timeline" aria-controls="tab-timeline" aria-selected="false" data-tab="timeline">Timeline</button>
+  </nav>
+
+  <main class="container">
+    <!-- ABA PLAYGROUND -->
+    <section id="tab-playground" class="tab-panel active" role="tabpanel" aria-labelledby="tabbtn-playground">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">O que você quer fazer agora?</h1>
+          <p class="section-desc">Traduza sua intenção em um prompt enxuto, determinístico e alinhado ao protocolo Arkhe.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label style="font-size:12px; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" id="chkPersistLocal"> Salvar rascunho local
+          </label>
+          <button type="button" class="btn btn-sm" id="btnExportAnswers">Exportar JSON</button>
+          <button type="button" class="btn btn-sm" id="btnImportAnswers">Importar JSON</button>
+          <input type="file" id="importJsonInput" class="sr-only" accept=".json,application/json">
+          <button type="button" class="btn btn-sm" id="btnResetForm">Limpar</button>
+        </div>
+      </div>
+
+      <div class="mode-selector" role="radiogroup" aria-label="Modos de operação">
+        <button type="button" class="mode-btn" role="radio" aria-checked="true" data-mode="novo_projeto">
+          <span class="mode-btn-title">1. Criar um novo projeto</span>
+          <span class="mode-btn-sub">Do zero, com divulgação progressiva</span>
+        </button>
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="funcionalidade">
+          <span class="mode-btn-title">2. Criar ou modificar funcionalidade</span>
+          <span class="mode-btn-sub">Evolução incremental com contratos</span>
+        </button>
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="bugfix">
+          <span class="mode-btn-title">3. Corrigir um problema</span>
+          <span class="mode-btn-sub">Reprodução, causa raiz e regressão</span>
+        </button>
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="entender">
+          <span class="mode-btn-title">4. Entender o projeto</span>
+          <span class="mode-btn-sub">Explicação didática sem alterar código</span>
+        </button>
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="checkup">
+          <span class="mode-btn-title">5. Check-up antes da publicação</span>
+          <span class="mode-btn-sub">Testes, revisão, segurança e docs</span>
+        </button>
+        <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="retomar">
+          <span class="mode-btn-title">6. Retomar o desenvolvimento</span>
+          <span class="mode-btn-sub">Continuar via state.md e Kanban</span>
+        </button>
+      </div>
+
+      <div class="playground-layout">
+        <div class="panel" id="formContainer">
+          <!-- Renderizado dinamicamente -->
+        </div>
+
+        <div>
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <h2 class="panel-title" style="margin:0;">Prompt Gerado</h2>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <label style="font-size:12px; color:var(--text-muted); display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                  <input type="checkbox" id="chkManualEdit"> Edição manual
+                </label>
+                <button type="button" class="btn btn-sm" id="btnRestoreGenerated" style="display:none;">Restaurar gerado</button>
+              </div>
+            </div>
+
+            <div id="promptWarnings"></div>
+
+            <label for="promptOutput" class="sr-only">Conteúdo do prompt</label>
+            <textarea id="promptOutput" class="prompt-box" readonly spellcheck="false"></textarea>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
+              <span id="promptStats" class="mono" style="color:var(--text-muted);">0 caracteres</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnSaveHistory">Salvar no histórico</button>
+                <button type="button" class="btn btn-sm" id="btnExportMd">Baixar .md</button>
+                <button type="button" class="btn btn-sm" id="btnExportTxt">Baixar .txt</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnCopyPrompt">Copiar Prompt</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h3 class="panel-title" style="margin:0;">Histórico Local de Prompts</h3>
+              <button type="button" class="btn btn-sm" id="btnClearHistory">Limpar histórico</button>
+            </div>
+            <div id="historyList" style="font-size:12.5px; color:var(--text-muted);">Nenhum prompt salvo nesta sessão.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA OVERVIEW -->
+    <section id="tab-overview" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-overview">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title" id="ovProjectTitle">Visão Geral do Projeto</h1>
+          <p class="section-desc" id="ovProjectSub">Estado atual compacto, progresso do Kanban e métricas nativas coletadas pelo relógio do sistema.</p>
+        </div>
+      </div>
+      <div id="overviewContent"></div>
+    </section>
+
+    <!-- ABA KANBAN -->
+    <section id="tab-kanban" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-kanban">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Kanban Integrado à Pipeline</h1>
+          <p class="section-desc">Cada tarefa é um arquivo JSON independente em <code class="mono">.arkhe/tasks/ARK-XXX.json</code>, separado antes de cada fluxo.</p>
+        </div>
+        <div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewTaskModal">+ Nova Tarefa JSON</button>
+        </div>
+      </div>
+
+      <div class="kanban-controls">
+        <label for="kanbanSearch" class="sr-only">Filtrar tarefas</label>
+        <input type="search" id="kanbanSearch" class="input" style="max-width:260px;" placeholder="Filtrar por ID, título ou módulo...">
+        <label for="kanbanFilterComplexity" class="sr-only">Filtrar por complexidade</label>
+        <select id="kanbanFilterComplexity" class="select" style="max-width:190px;">
+          <option value="">Todas as complexidades</option>
+          <option value="simples">Simples</option>
+          <option value="moderada">Moderada</option>
+          <option value="critica">Crítica</option>
+        </select>
+      </div>
+
+      <div id="kanbanBoard" class="kanban-board"></div>
+      <div id="kanbanAuxStates" style="margin-top:16px;"></div>
+    </section>
+
+    <!-- ABA DOCUMENTATION -->
+    <section id="tab-docs" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-docs">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Documentação Viva &amp; Diagramas</h1>
+          <p class="section-desc">Arquitetura, decisões, especificações e diagramas <code class="mono">.excalidraw</code> sincronizados com o repositório.</p>
+        </div>
+      </div>
+      <div class="docs-layout">
+        <aside class="docs-nav" id="docsNav" aria-label="Arquivos de documentação"></aside>
+        <article class="panel" id="docsViewer" style="min-height:420px;"></article>
+      </div>
+    </section>
+
+    <!-- ABA TIMELINE -->
+    <section id="tab-timeline" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-timeline">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Timeline do Desenvolvimento</h1>
+          <p class="section-desc">Histórico cronológico unificado de transições de tarefas, decisões arquiteturais e marcos do diário.</p>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <select id="timelineFilter" class="select" style="width:auto;">
+            <option value="all">Todos os eventos</option>
+            <option value="task">Transições de Tarefas</option>
+            <option value="decision">Decisões (ADR)</option>
+            <option value="journal">Diário (Journal)</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel" id="timelineContent"></div>
+    </section>
+  </main>
+
+  <!-- Modal de Detalhes / Criação de Tarefa -->
+  <div id="taskModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="taskModalTitle" style="margin:0; font-size:17px;">Detalhes da Tarefa</h2>
+          <div id="taskModalBadges" style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnCloseTaskModal">Fechar</button>
+      </div>
+      <div id="taskModalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Carregamento opcional zero-CORS do snapshot local gerado pelo agente/script -->
+  <script src=".arkhe/snapshot.js"></script>
+
+  <script>
+    /* =========================================================================
+       1. MOTOR DETERMINÍSTICO DE PROMPTS (Puro e Testável sem DOM)
+       ========================================================================= */
+    const ArkhePromptEngine = (function () {
+      const FIELD_STATES = {
+        DEFINIDO: "definido",
+        DELEGADO: "delegado",
+        NAO_APLICAVEL: "nao_aplicavel",
+        PENDENTE: "pendente"
+      };
+
+      const STATE_LABELS = {
+        definido: "Definido pelo usuário",
+        delegado: "Delegado ao agente",
+        nao_aplicavel: "Não aplicável",
+        pendente: "Pendente de esclarecimento"
+      };
+
+      const NEW_PROJECT_FIELDS = [
+        // Etapa 1: Essência (obrigatórios: nome, ideia)
+        { id: "nome", label: "Nome do projeto", step: 1, required: true, type: "text", placeholder: "Ex.: ContaClara, AgendaLocal, CLI de Backup", hint: "Como este projeto será chamado." },
+        { id: "ideia", label: "Ideia principal", step: 1, required: true, type: "textarea", placeholder: "Descreva em poucas frases o que você quer construir.", hint: "O resumo claro do software desejado." },
+        { id: "problema", label: "Problema que pretende resolver", step: 1, required: false, type: "textarea", placeholder: "Qual dor real ou tarefa manual isso elimina?", hint: "Ajuda o agente a priorizar o que realmente importa." },
+        { id: "publico", label: "Público-alvo", step: 1, required: false, type: "text", placeholder: "Ex.: Uso pessoal, pequenos lojistas, equipe técnica interna", hint: "Quem vai usar no dia a dia." },
+
+        // Etapa 2: Escopo e Experiência
+        { id: "func_essenciais", label: "Funcionalidades essenciais (V1)", step: 2, required: false, type: "textarea", placeholder: "Liste o mínimo indispensável para a primeira versão funcionar.", hint: "Uma funcionalidade por linha ou separada por ponto e vírgula." },
+        { id: "func_desejaveis", label: "Funcionalidades desejáveis (futuro)", step: 2, required: false, type: "textarea", placeholder: "O que seria bom ter depois, sem travar a V1.", hint: "Evita sobre-engenharia agora mantendo portas abertas." },
+        { id: "nao_fazer", label: "O que explicitamente NÃO deve fazer", step: 2, required: false, type: "textarea", placeholder: "Ex.: Não enviar e-mails automáticos; não exigir cadastro para leitura.", hint: "Limites rígidos de escopo." },
+        { id: "exp_visual", label: "Experiência visual desejada", step: 2, required: false, type: "text", placeholder: "Ex.: Limpa, direta, alto contraste, uso rápido no celular; ou apenas linha de comando.", hint: "Tom visual e ergonomia esperada." },
+        { id: "plataformas", label: "Plataformas de execução", step: 2, required: false, type: "text", placeholder: "Ex.: Navegador Web (desktop e celular), CLI Linux/Windows, App Desktop", hint: "Onde o software vai rodar." },
+
+        // Etapa 3: Dados, Acesso e Operação
+        { id: "autenticacao", label: "Necessidade de autenticação (login)", step: 3, required: false, type: "select", options: ["", "Sem login (acesso livre/local)", "Login simples (usuário único/senha)", "Multi-usuário com perfis/permissões", "SSO / OAuth externo"], hint: "Controle de quem acessa o sistema." },
+        { id: "persistencia", label: "Necessidade de persistência (salvar dados)", step: 3, required: false, type: "select", options: ["", "Sem salvar dados permanentes", "Arquivos locais / SQLite / LocalStorage", "Banco de dados compartilhado em servidor"], hint: "Como e onde os dados devem sobreviver após fechar." },
+        { id: "pagamentos", label: "Existência de pagamentos", step: 3, required: false, type: "select", options: ["", "Não há cobrança ou pagamentos", "Pagamento único / link externo", "Assinatura recorrente / Checkout integrado"], hint: "Impacta criticidade e segurança." },
+        { id: "dados_pessoais", label: "Tratamento de dados pessoais (LGPD/PII)", step: 3, required: false, type: "textarea", placeholder: "Ex.: Coleta nome e e-mail; ou não coleta nenhum dado pessoal.", hint: "Importante quando há login, persistência ou pagamentos.", conditionalOn: ["autenticacao", "persistencia", "pagamentos"] },
+        { id: "integracoes", label: "Integrações externas", step: 3, required: false, type: "textarea", placeholder: "Ex.: Webhook, API ViaCEP, envio SMTP, nenhuma integração.", hint: "Serviços de terceiros que serão consumidos." },
+        { id: "invariantes", label: "Comportamentos que não podem falhar", step: 3, required: false, type: "textarea", placeholder: "Ex.: Nunca perder lançamentos salvos; nunca cobrar valor duplicado.", hint: "Garantias críticas que exigirão testes rigorosos." },
+        { id: "criterios_sucesso", label: "Critérios de sucesso", step: 3, required: false, type: "textarea", placeholder: "Como você vai testar e considerar a versão pronta?", hint: "Define a linha de chegada objetiva." },
+
+        // Etapa 4: Preferências Técnicas (100% delegável por leigos)
+        { id: "desempenho", label: "Requisitos de desempenho", step: 4, required: false, type: "text", placeholder: "Ex.: Carregar em < 1s para até 5.000 registros locais.", hint: "Deixe delegado se não tiver números específicos." },
+        { id: "restricoes_tecnicas", label: "Restrições técnicas", step: 4, required: false, type: "textarea", placeholder: "Ex.: Deve rodar offline; servidor com apenas 512MB RAM.", hint: "Limites reais de infraestrutura ou ambiente." },
+        { id: "arquitetura", label: "Preferências arquiteturais", step: 4, required: false, type: "text", placeholder: "Ex.: Monólito simples e modular.", hint: "Se não for técnico, delegue ao agente." },
+        { id: "tec_desejadas", label: "Tecnologias desejadas", step: 4, required: false, type: "text", placeholder: "Ex.: Python + SQLite, ou HTML/JS puro, ou TypeScript.", hint: "O Arkhe não impõe tecnologias." },
+        { id: "tec_proibidas", label: "Tecnologias proibidas", step: 4, required: false, type: "text", placeholder: "Ex.: Sem Docker, sem frameworks pesados, sem serviços pagos.", hint: "O agente será proibido de usar estes itens." },
+        { id: "ambiente_pub", label: "Ambiente de publicação", step: 4, required: false, type: "text", placeholder: "Ex.: Uso local na máquina, GitHub Pages, VPS Linux.", hint: "Onde será disponibilizado." }
+      ];
+
+      const OTHER_MODE_FIELDS = {
+        funcionalidade: [
+          { id: "objetivo_func", label: "O que deve ser criado ou modificado", required: true, type: "textarea", placeholder: "Descreva o comportamento esperado para o usuário." },
+          { id: "motivacao", label: "Por que essa mudança é necessária", required: false, type: "text", placeholder: "Qual valor ou necessidade motiva a alteração." },
+          { id: "modulos_alvo", label: "Arquivos ou áreas relacionadas (se souber)", required: false, type: "text", placeholder: "Ex.: tela de relatórios, módulo de exportação." },
+          { id: "nao_quebrar", label: "Comportamentos existentes que devem ser preservados", required: false, type: "textarea", placeholder: "O que já funciona hoje e não pode mudar." },
+          { id: "fora_escopo", label: "O que NÃO faz parte desta tarefa", required: false, type: "text", placeholder: "Evita alterações além do pedido." },
+          { id: "aceitacao", label: "Critérios de aceitação", required: false, type: "textarea", placeholder: "Quais cenários comprovam que funcionou?" }
+        ],
+        bugfix: [
+          { id: "sintoma", label: "Qual problema está acontecendo", required: true, type: "textarea", placeholder: "Descreva o erro observado ou cole a mensagem de erro." },
+          { id: "esperado", label: "O que deveria acontecer", required: false, type: "textarea", placeholder: "Comportamento correto esperado." },
+          { id: "passos_reproducao", label: "Passos para reproduzir", required: false, type: "textarea", placeholder: "1. Abro X  2. Clico em Y  3. Ocorre Z" },
+          { id: "frequencia_ambiente", label: "Onde e com que frequência ocorre", required: false, type: "text", placeholder: "Ex.: Sempre no Windows / apenas com arquivo vazio." },
+          { id: "impacto", label: "Gravidade / Impacto", required: false, type: "select", options: ["", "Baixo (visual/menor)", "Moderado (fluxo parcial afetado)", "Crítico (perda de dados, travamento ou segurança)"] }
+        ],
+        entender: [
+          { id: "topico", label: "O que você quer entender no projeto", required: true, type: "textarea", placeholder: "Ex.: Visão geral de como tudo se conecta, ou como funciona o fluxo de salvamento." },
+          { id: "nivel", label: "Seu nível de familiaridade técnica", required: false, type: "select", options: ["", "Iniciante / Não técnico (explicar sem jargão)", "Intermediário (conheço lógica básica)", "Avançado / Desenvolvedor (foco em arquitetura e contratos)"] },
+          { id: "formato_ensino", label: "Preferência de aprendizagem", required: false, type: "select", options: ["", "Explicação direta com mapa dos arquivos", "Passo a passo interativo com perguntas curtas de verificação"] }
+        ],
+        checkup: [
+          { id: "alvo_publicacao", label: "Onde e para quem será publicado", required: true, type: "text", placeholder: "Ex.: Produção pública na web, uso interno da empresa, pacote open-source." },
+          { id: "areas_sensiveis", label: "Áreas mais sensíveis a verificar", required: false, type: "textarea", placeholder: "Ex.: Autenticação, dados pessoais, formulários públicos, performance." },
+          { id: "restricoes_checkup", label: "Restrições durante o check-up", required: false, type: "text", placeholder: "Ex.: Apenas auditar e listar problemas antes de alterar código; ou já corrigir falhas bloqueantes." }
+        ],
+        retomar: [
+          { id: "foco_retomada", label: "Foco desta sessão (opcional)", required: false, type: "textarea", placeholder: "Deixe em branco para retomar a próxima tarefa prioritária de .arkhe/state.md, ou indique uma tarefa ARK-XXX específica." },
+          { id: "mudanca_contexto", label: "Alguma decisão mudou desde a última sessão?", required: false, type: "textarea", placeholder: "Ex.: Mudamos o prazo ou descartamos a funcionalidade Y." },
+          { id: "limite_sessao", label: "Escopo desejado para agora", required: false, type: "select", options: ["", "Concluir apenas a próxima tarefa pronta", "Revisar estado atual e propor plano antes de codificar", "Avançar na fila de tarefas prontas até o próximo marco"] }
+        ]
+      };
+
+      const MODE_META = {
+        novo_projeto: {
+          title: "Criar um novo projeto",
+          skills: ["arkhe", "grill-me", "spec-driven", "architecture", "implementation", "tdd", "documentation"],
+          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/project.md", ".arkhe/state.md", ".arkhe/decisions.md", ".arkhe/tasks/SCHEMA.md"]
+        },
+        funcionalidade: {
+          title: "Criar ou modificar uma funcionalidade",
+          skills: ["arkhe", "spec-driven", "implementation", "tdd", "review", "simplifier", "documentation"],
+          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/state.md", ".arkhe/decisions.md", ".arkhe/tasks/"]
+        },
+        bugfix: {
+          title: "Corrigir um problema",
+          skills: ["arkhe", "debugging", "tdd", "implementation", "review"],
+          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/state.md", ".arkhe/tasks/"]
+        },
+        entender: {
+          title: "Entender o projeto",
+          skills: ["teaching"],
+          refs: ["AGENTS.md", ".arkhe/project.md", ".arkhe/state.md", ".arkhe/decisions.md", "docs/index.md"]
+        },
+        checkup: {
+          title: "Realizar um check-up antes da publicação",
+          skills: ["arkhe", "review", "security", "tdd", "simplifier", "documentation"],
+          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/project.md", ".arkhe/state.md", ".arkhe/tasks/", "docs/index.md"]
+        },
+        retomar: {
+          title: "Retomar o desenvolvimento",
+          skills: ["arkhe", "caveman"],
+          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/state.md", ".arkhe/tasks/"]
+        }
+      };
+
+      function createInitialState() {
+        const answers = {
+          novo_projeto: {},
+          funcionalidade: {},
+          bugfix: {},
+          entender: {},
+          checkup: {},
+          retomar: {}
+        };
+        NEW_PROJECT_FIELDS.forEach(function (f) {
+          answers.novo_projeto[f.id] = {
+            state: f.required ? FIELD_STATES.DEFINIDO : (f.step === 4 ? FIELD_STATES.DELEGADO : FIELD_STATES.DEFINIDO),
+            value: ""
+          };
+        });
+        Object.keys(OTHER_MODE_FIELDS).forEach(function (mode) {
+          OTHER_MODE_FIELDS[mode].forEach(function (f) {
+            answers[mode][f.id] = {
+              state: FIELD_STATES.DEFINIDO,
+              value: ""
+            };
+          });
+        });
+        return {
+          version: "1.0.0",
+          mode: "novo_projeto",
+          step: 1,
+          answers: answers
+        };
+      }
+
+      function normalizeTokenList(text) {
+        if (!text || typeof text !== "string") return [];
+        return text
+          .toLowerCase()
+          .split(/[,;\n/]+/)
+          .map(function (s) { return s.trim(); })
+          .filter(function (s) { return s.length >= 2; });
+      }
+
+      function detectContradictions(mode, modeAnswers) {
+        const warnings = [];
+        if (!modeAnswers) return warnings;
+
+        if (mode === "novo_projeto") {
+          const nome = (modeAnswers.nome && modeAnswers.nome.value || "").trim();
+          const ideia = (modeAnswers.ideia && modeAnswers.ideia.value || "").trim();
+          if (!nome || !ideia) {
+            warnings.push({
+              level: "missing_required",
+              message: "Preencha os campos obrigatórios: Nome do projeto e Ideia principal."
+            });
+          }
+
+          const des = modeAnswers.tec_desejadas;
+          const pro = modeAnswers.tec_proibidas;
+          if (des && pro && des.state === FIELD_STATES.DEFINIDO && pro.state === FIELD_STATES.DEFINIDO) {
+            const listDes = normalizeTokenList(des.value);
+            const listPro = normalizeTokenList(pro.value);
+            const overlap = listDes.filter(function (item) {
+              return listPro.indexOf(item) !== -1;
+            });
+            if (overlap.length > 0) {
+              warnings.push({
+                level: "contradiction",
+                message: "Contradição detectada entre tecnologias desejadas e proibidas: " + overlap.join(", ") + "."
+              });
+            }
+          }
+
+          const pers = modeAnswers.persistencia;
+          const auth = modeAnswers.autenticacao;
+          const pag = modeAnswers.pagamentos;
+          const noPersistence = pers && (
+            pers.state === FIELD_STATES.NAO_APLICAVEL ||
+            (pers.state === FIELD_STATES.DEFINIDO && /sem salvar/i.test(pers.value || ""))
+          );
+          const hasMultiAuth = auth && auth.state === FIELD_STATES.DEFINIDO && /multi-usu|login simples/i.test(auth.value || "");
+          const hasPayments = pag && pag.state === FIELD_STATES.DEFINIDO && /assinatura|pagamento único/i.test(pag.value || "");
+          if (noPersistence && (hasMultiAuth || hasPayments)) {
+            warnings.push({
+              level: "contradiction",
+              message: "Possível contradição: Persistência marcada como ausente/não aplicável enquanto Autenticação ou Pagamentos exigem armazenamento."
+            });
+          }
+        } else {
+          const fields = OTHER_MODE_FIELDS[mode] || [];
+          fields.forEach(function (f) {
+            if (f.required) {
+              const entry = modeAnswers[f.id];
+              if (!entry || !(entry.value || "").trim()) {
+                warnings.push({
+                  level: "missing_required",
+                  message: "Campo obrigatório pendente: " + f.label + "."
+                });
+              }
+            }
+          });
+        }
+        return warnings;
+      }
+
+      function getFieldsForMode(mode) {
+        return mode === "novo_projeto" ? NEW_PROJECT_FIELDS : (OTHER_MODE_FIELDS[mode] || []);
+      }
+
+      function composePrompt(payload) {
+        const mode = (payload && payload.mode) || "novo_projeto";
+        const meta = MODE_META[mode] || MODE_META.novo_projeto;
+        const fields = getFieldsForMode(mode);
+        const modeAnswers = (payload && payload.answers && payload.answers[mode]) || {};
+        const warnings = detectContradictions(mode, modeAnswers);
+
+        const definedLines = [];
+        const constraintLines = [];
+        const delegatedLabels = [];
+        const pendingLabels = [];
+        const notApplicableLabels = [];
+
+        const constraintFieldIds = {
+          nao_fazer: true,
+          restricoes_tecnicas: true,
+          tec_proibidas: true,
+          invariantes: true,
+          nao_quebrar: true,
+          fora_escopo: true,
+          restricoes_checkup: true
+        };
+
+        fields.forEach(function (f) {
+          const raw = modeAnswers[f.id] || { state: FIELD_STATES.DEFINIDO, value: "" };
+          const st = f.required ? FIELD_STATES.DEFINIDO : (raw.state || FIELD_STATES.DEFINIDO);
+          const val = (raw.value || "").trim();
+
+          if (st === FIELD_STATES.DEFINIDO) {
+            if (!val) {
+              if (f.required) {
+                definedLines.push("- " + f.label + ": [PREENCHER OBRIGATÓRIO]");
+              }
+              return; // Omite campos opcionais vazios!
+            }
+            if (constraintFieldIds[f.id]) {
+              constraintLines.push("- " + f.label + ": " + val);
+            } else {
+              definedLines.push("- " + f.label + ": " + val);
+            }
+          } else if (st === FIELD_STATES.DELEGADO) {
+            delegatedLabels.push(f.label + (val ? " (nota: " + val + ")" : ""));
+          } else if (st === FIELD_STATES.PENDENTE) {
+            pendingLabels.push(f.label + (val ? " (" + val + ")" : ""));
+          } else if (st === FIELD_STATES.NAO_APLICAVEL) {
+            notApplicableLabels.push(f.label);
+          }
+        });
+
+        const lines = [];
+        lines.push("# Intenção Arkhe — " + meta.title);
+        lines.push("");
+        lines.push("## 1. Entrada do Protocolo");
+        if (mode === "entender") {
+          lines.push("Opere em modo **somente leitura** seguindo `AGENTS.md` e `.agents/skills/teaching/SKILL.md`. Consulte `.arkhe/state.md`, `docs/` e o código real antes de explicar. Não altere arquivos sem autorização explícita.");
+        } else {
+          lines.push("Aplique o protocolo Arkhe V1 (`AGENTS.md` e `.arkhe/protocol.md`) com carregamento progressivo de contexto (não leia o repositório nem o `journal/` inteiro de uma vez).");
+          lines.push("Antes de codificar: consulte `.arkhe/state.md`, separe ou atualize a(s) tarefa(s) em `.arkhe/tasks/ARK-XXX.json` com horário real do sistema operacional, classifique a complexidade (`simples`, `moderada` ou `critica`) e execute apenas as etapas proporcionais.");
+        }
+
+        if (definedLines.length > 0) {
+          lines.push("");
+          lines.push("## 2. Definições Explícitas do Usuário");
+          Array.prototype.push.apply(lines, definedLines);
+        } else if (mode === "retomar") {
+          lines.push("");
+          lines.push("## 2. Diretriz de Retomada");
+          lines.push("- Inspecione `.arkhe/state.md` e `.arkhe/tasks/` para identificar a tarefa ativa ou a próxima tarefa `pronto` de maior prioridade e prossiga.");
+        }
+
+        if (constraintLines.length > 0 || notApplicableLabels.length > 0) {
+          lines.push("");
+          lines.push("## 3. Restrições Explícitas e Limites de Escopo");
+          Array.prototype.push.apply(lines, constraintLines);
+          if (notApplicableLabels.length > 0) {
+            lines.push("- Marcado como Não Aplicável (não implementar): " + notApplicableLabels.join("; ") + ".");
+          }
+        }
+
+        if (delegatedLabels.length > 0) {
+          lines.push("");
+          lines.push("## 4. Decisões Delegadas ao Agente");
+          lines.push("Decida de forma proporcional e simples os itens abaixo, registrando as inferências relevantes em `.arkhe/decisions.md` sem contradizer requisitos explícitos:");
+          lines.push("- " + delegatedLabels.join("; ") + ".");
+        }
+
+        if (pendingLabels.length > 0) {
+          lines.push("");
+          lines.push("## 5. Pontos Pendentes de Esclarecimento");
+          lines.push("Antes da implementação, utilize `.agents/skills/grill-me/SKILL.md` (uma pergunta por vez, com recomendação) para alinhar:");
+          lines.push("- " + pendingLabels.join("; ") + ".");
+        }
+
+        const contradictionOnly = warnings.filter(function (w) { return w.level === "contradiction"; });
+        if (contradictionOnly.length > 0) {
+          lines.push("");
+          lines.push("## Alerta de Consistência a Confirmar com o Usuário");
+          contradictionOnly.forEach(function (w) {
+            lines.push("- " + w.message + " Confirme antes de implementar.");
+          });
+        }
+
+        lines.push("");
+        lines.push("## Arquivos e Skills de Referência (Carregar Sob Demanda)");
+        lines.push("- Memória/Protocolo: " + meta.refs.map(function (r) { return "`" + r + "`"; }).join(", "));
+        lines.push("- Skills candidatas em `.agents/skills/<skill>/SKILL.md`: " + meta.skills.map(function (s) { return "`" + s + "`"; }).join(", "));
+
+        lines.push("");
+        lines.push("## Critérios de Conclusão");
+        if (mode === "entender") {
+          lines.push("- Explicar com base em evidências e caminhos reais dos arquivos do repositório, adaptando a linguagem ao nível informado e verificando a compreensão.");
+        } else if (mode === "checkup") {
+          lines.push("- Avaliar testes, aderência às especificações, superfície real de segurança e sincronia de `docs/`.");
+          lines.push("- Classificar cada verificação honestamente (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`), sem declarar segurança absoluta inexistente.");
+        } else {
+          lines.push("- Atender aos requisitos explícitos preservando comportamentos existentes.");
+          lines.push("- Registrar status real de validação (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`), transições e métricas reais na tarefa `.arkhe/tasks/ARK-XXX.json`.");
+          lines.push("- Atualizar `.arkhe/state.md`, `.arkhe/decisions.md` (se houver decisão/inferência) e `docs/` afetados antes de marcar como `concluido`.");
+        }
+
+        return {
+          prompt: lines.join("\n"),
+          warnings: warnings
+        };
+      }
+
+      function composeTaskPrompt(task) {
+        if (!task || !task.id) return "";
+        const lines = [
+          "# Execução de Tarefa Kanban — " + task.id + ": " + (task.title || ""),
+          "",
+          "Siga `AGENTS.md` e `.arkhe/protocol.md`.",
+          "1. Leia `.arkhe/state.md` e `.arkhe/tasks/" + task.id + ".json`.",
+          task.spec_ref ? "2. Consulte a especificação vinculada em `" + task.spec_ref + "`." : "2. Verifique `.arkhe/decisions.md` e apenas os módulos afetados.",
+          "3. Complexidade classificada: `" + (task.complexity || "moderada") + "` | Estado atual: `" + (task.state || "backlog") + "`.",
+          "4. Avance a tarefa pelo fluxo proporcional registrando transições com horário real do sistema operacional, validações honestas e atualização de `.arkhe/state.md`."
+        ];
+        if (Array.isArray(task.acceptance_criteria) && task.acceptance_criteria.length > 0) {
+          lines.push("");
+          lines.push("## Critérios de Aceitação da Tarefa");
+          task.acceptance_criteria.forEach(function (c) {
+            lines.push("- " + c);
+          });
+        }
+        return lines.join("\n");
+      }
+
+      function exportAnswersJSON(state) {
+        return JSON.stringify({
+          arkhe_export: "answers_v1",
+          exported_at: new Date().toISOString(),
+          mode: state.mode,
+          step: state.step || 1,
+          answers: state.answers
+        }, null, 2);
+      }
+
+      function importAnswersJSON(jsonText) {
+        const parsed = JSON.parse(jsonText);
+        if (!parsed || typeof parsed !== "object" || !parsed.answers || typeof parsed.answers !== "object") {
+          throw new Error("Arquivo JSON inválido: propriedade 'answers' ausente.");
+        }
+        const clean = createInitialState();
+        if (parsed.mode && MODE_META[parsed.mode]) {
+          clean.mode = parsed.mode;
+        }
+        if (typeof parsed.step === "number" && parsed.step >= 1 && parsed.step <= 4) {
+          clean.step = parsed.step;
+        }
+        Object.keys(clean.answers).forEach(function (mode) {
+          if (!parsed.answers[mode] || typeof parsed.answers[mode] !== "object") return;
+          Object.keys(clean.answers[mode]).forEach(function (fieldId) {
+            const incoming = parsed.answers[mode][fieldId];
+            if (incoming && typeof incoming === "object") {
+              const validState = STATE_LABELS[incoming.state] ? incoming.state : FIELD_STATES.DEFINIDO;
+              clean.answers[mode][fieldId] = {
+                state: validState,
+                value: typeof incoming.value === "string" ? incoming.value : ""
+              };
+            }
+          });
+        });
+        return clean;
+      }
+
+      return {
+        FIELD_STATES: FIELD_STATES,
+        STATE_LABELS: STATE_LABELS,
+        NEW_PROJECT_FIELDS: NEW_PROJECT_FIELDS,
+        OTHER_MODE_FIELDS: OTHER_MODE_FIELDS,
+        MODE_META: MODE_META,
+        createInitialState: createInitialState,
+        detectContradictions: detectContradictions,
+        getFieldsForMode: getFieldsForMode,
+        composePrompt: composePrompt,
+        composeTaskPrompt: composeTaskPrompt,
+        exportAnswersJSON: exportAnswersJSON,
+        importAnswersJSON: importAnswersJSON
+      };
+    })();
+
+    if (typeof globalThis !== "undefined") {
+      globalThis.ArkhePromptEngine = ArkhePromptEngine;
+    }
+
+    /* =========================================================================
+       2. ADAPTADORES SEGUROS DE BROWSER (Fallbacks para file:// sem APIs)
+       ========================================================================= */
+    const SafeStorage = (function () {
+      const mem = {};
+      let available = false;
+      try {
+        if (typeof window !== "undefined" && window.localStorage) {
+          const probe = "__arkhe_probe__";
+          window.localStorage.setItem(probe, "1");
+          window.localStorage.removeItem(probe);
+          available = true;
+        }
+      } catch (_e) {
+        available = false;
+      }
+      return {
+        isPersistent: function () { return available; },
+        get: function (k) {
+          try {
+            return available ? window.localStorage.getItem(k) : (Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null);
+          } catch (_e) {
+            return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+          }
+        },
+        set: function (k, v) {
+          mem[k] = String(v);
+          if (available) {
+            try { window.localStorage.setItem(k, String(v)); } catch (_e) { /* fallback em memoria */ }
+          }
+        },
+        remove: function (k) {
+          delete mem[k];
+          if (available) {
+            try { window.localStorage.removeItem(k); } catch (_e) { /* ignore */ }
+          }
+        }
+      };
+    })();
+
+    async function copyTextWithFallback(text, fallbackTextarea) {
+      if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          return { ok: true, method: "clipboard_api" };
+        } catch (_e) { /* tenta execCommand */ }
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        const copied = document.execCommand && document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (copied) return { ok: true, method: "exec_command" };
+      } catch (_e2) { /* seleciona manualmente */ }
+
+      if (fallbackTextarea) {
+        fallbackTextarea.focus();
+        fallbackTextarea.select();
+      }
+      return { ok: false, method: "manual_selection" };
+    }
+
+    function downloadBlob(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType || "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    /* =========================================================================
+       3. DADOS PADRÃO E PROJETO EXEMPLO (Para inspeção imediata offline)
+       ========================================================================= */
+    const DEFAULT_EMPTY_SNAPSHOT = {
+      source_label: "Estado inicial (.arkhe/)",
+      project_name: "Projeto Arkhe (Aguardando Inicialização)",
+      state_md: "# Estado Atual do Projeto\n\n- **Fase atual:** Pronto para inicialização\n- **Tarefa ativa:** `ARK-001` (`backlog`)\n\nAbra a aba **Playground** para gerar seu primeiro prompt ou clique em **Abrir pasta (.arkhe/)** no topo para carregar os arquivos de um projeto do disco.",
+      project_md: "# Contexto do Projeto\n\nNenhum projeto específico foi preenchido ainda em `.arkhe/project.md`.",
+      decisions_md: "# Registro de Decisões\n\n### ADR-000: Adoção do Scaffolding Arkhe V1\n- **Data:** 2026-12-06\n- **Origem:** Definido pelo usuário\n- **Status:** Aceita\n- **Decisão:** Utilizar `.arkhe/` para memória, tarefas Kanban e documentação viva.",
+      tasks: [
+        {
+          id: "ARK-001",
+          title: "Definir escopo inicial do projeto",
+          summary: "Capturar intenção humana, preencher .arkhe/project.md e separar primeiras tarefas.",
+          type: "discovery",
+          complexity: "moderada",
+          priority: "alta",
+          state: "backlog",
+          depends_on: [],
+          spec_ref: null,
+          affected_modules: [".arkhe/project.md", ".arkhe/decisions.md"],
+          acceptance_criteria: ["Objetivo registrado em .arkhe/project.md", "Decisões explícitas separadas das delegadas"],
+          validation: { status: "Não aplicável", evidence: "Aguardando início." },
+          created_at: "2026-12-06T23:35:00-03:00",
+          updated_at: "2026-12-06T23:35:00-03:00",
+          transitions: [
+            { timestamp: "2026-12-06T23:35:00-03:00", from: null, to: "backlog", reason: "Scaffolding inicializado", agent: "arkhe-scaffolding" }
+          ],
+          metrics: {
+            elapsed_seconds: 0, active_seconds: 0, blocked_seconds: 0,
+            stage_seconds: { especificacao: 0, implementacao: 0, validacao: 0 },
+            review_cycles: 0, first_pass_approved: null, regressions_count: 0,
+            reopened_count: 0, tests_passed: 0, tests_total: 0, tokens_used: null, human_interventions: 0
+          }
+        }
+      ],
+      docs: {
+        "docs/index.md": "# Documentação Viva\n\nUse **Abrir pasta (.arkhe/)** ou mantenha `.arkhe/snapshot.js` atualizado para visualizar todos os documentos e diagramas `.excalidraw` do repositório."
+      },
+      diagrams: {},
+      journal: {}
+    };
+
+    const DEMO_SNAPSHOT = {
+      source_label: "Modo Demonstração (Projeto Exemplo: ContaClara)",
+      project_name: "ContaClara — Controle de Recibos para Autônomos",
+      state_md: "# Estado Atual — ContaClara\n\n- **Última atualização:** 2026-12-06T18:40:00-03:00\n- **Fase atual:** Implementação do módulo de exportação CSV (`ARK-003`)\n- **Saúde dos testes:** `Testado e aprovado` (18/18 testes unitários passando)\n\n## Resumo Executivo\nMotor de cálculo de impostos e persistência SQLite concluídos (`ARK-001`, `ARK-002`). Exportação CSV em validação; integração PIX aguardando definição de chave pelo usuário (`ARK-004` bloqueada).",
+      project_md: "# ContaClara\n\n- **Ideia principal:** Aplicativo local para autônomos emitirem recibos e acompanharem limite mensal do MEI.\n- **Público-alvo:** Prestadores de serviço sem conhecimento contábil.\n- **Não deve fazer:** Não armazenar senhas bancárias nem enviar dados para nuvem de terceiros.",
+      decisions_md: "# Decisões — ContaClara\n\n### ADR-001: Persistência Local em SQLite\n- **Data:** 2026-12-05\n- **Origem:** Delegado ao agente (inferência)\n- **Status:** Aceita\n- **Decisão:** Usar SQLite nativo em arquivo único `dados.db` para garantir funcionamento 100% offline e backup por cópia simples.\n\n### ADR-002: Valores Monetários em Centavos Inteiros\n- **Data:** 2026-12-05\n- **Origem:** Delegado ao agente (inferência)\n- **Status:** Aceita\n- **Decisão:** Armazenar e calcular moedas como inteiros em centavos para eliminar erros de ponto flutuante IEEE-754.",
+      tasks: [
+        {
+          id: "ARK-001",
+          title: "Implementar cálculo de recibos e alerta de teto MEI",
+          summary: "Regras de cálculo em centavos inteiros com alerta ao atingir 80% e 100% do limite anual proporcional.",
+          type: "feature", complexity: "critica", priority: "alta", state: "concluido",
+          depends_on: [], spec_ref: ".arkhe/specs/001-calculo-mei.md",
+          affected_modules: ["src/domain/calculator.js", "tests/calculator.test.js"],
+          acceptance_criteria: ["Zero erro de arredondamento em centavos", "Alerta disparado exatamente em >= 80%"],
+          validation: { status: "Testado e aprovado", evidence: "node --test tests/calculator.test.js (12/12 aprovados)" },
+          created_at: "2026-12-05T14:00:00-03:00", updated_at: "2026-12-05T15:10:00-03:00",
+          transitions: [
+            { timestamp: "2026-12-05T14:00:00-03:00", from: null, to: "especificacao", reason: "Início da especificação crítica", agent: "codex" },
+            { timestamp: "2026-12-05T14:20:00-03:00", from: "especificacao", to: "implementacao", reason: "Spec 001 aprovada", agent: "codex" },
+            { timestamp: "2026-12-05T14:55:00-03:00", from: "implementacao", to: "validacao", reason: "Testes TDD criados", agent: "codex" },
+            { timestamp: "2026-12-05T15:10:00-03:00", from: "validacao", to: "concluido", reason: "Aprovado na 1ª revisão sem ressalvas", agent: "codex" }
+          ],
+          metrics: {
+            elapsed_seconds: 4200, active_seconds: 3500, blocked_seconds: 0,
+            stage_seconds: { especificacao: 1200, implementacao: 1700, validacao: 600 },
+            review_cycles: 0, first_pass_approved: true, regressions_count: 0,
+            reopened_count: 0, tests_passed: 12, tests_total: 12, tokens_used: 14200, human_interventions: 0
+          }
+        },
+        {
+          id: "ARK-002",
+          title: "Criar repositório SQLite de recibos emitidos",
+          summary: "Persistência transacional em arquivo único com migração inicial idempotente.",
+          type: "feature", complexity: "moderada", priority: "alta", state: "concluido",
+          depends_on: ["ARK-001"], spec_ref: ".arkhe/specs/002-persistencia.md",
+          affected_modules: ["src/db/sqlite.js", "tests/sqlite.test.js"],
+          acceptance_criteria: ["Escrita atômica", "Listagem por mês de competência"],
+          validation: { status: "Testado e aprovado", evidence: "node --test tests/sqlite.test.js (6/6 aprovados)" },
+          created_at: "2026-12-05T16:00:00-03:00", updated_at: "2026-12-05T17:30:00-03:00",
+          transitions: [
+            { timestamp: "2026-12-05T16:00:00-03:00", from: null, to: "pronto", reason: "Dependência ARK-001 concluída", agent: "claude-code" },
+            { timestamp: "2026-12-05T16:10:00-03:00", from: "pronto", to: "implementacao", reason: "Início da persistência", agent: "claude-code" },
+            { timestamp: "2026-12-05T16:50:00-03:00", from: "implementacao", to: "validacao", reason: "Submetido para revisão", agent: "claude-code" },
+            { timestamp: "2026-12-05T17:05:00-03:00", from: "validacao", to: "implementacao", reason: "Revisão detectou falta de escape em filtro textual", agent: "claude-code" },
+            { timestamp: "2026-12-05T17:30:00-03:00", from: "implementacao", to: "concluido", reason: "Query parametrizada validada", agent: "claude-code" }
+          ],
+          metrics: {
+            elapsed_seconds: 5400, active_seconds: 4100, blocked_seconds: 0,
+            stage_seconds: { especificacao: 400, implementacao: 2800, validacao: 900 },
+            review_cycles: 1, first_pass_approved: false, regressions_count: 0,
+            reopened_count: 0, tests_passed: 6, tests_total: 6, tokens_used: 18950, human_interventions: 0
+          }
+        },
+        {
+          id: "ARK-003",
+          title: "Exportar relatório mensal em CSV compatível com Excel PT-BR",
+          summary: "Gerar CSV UTF-8 com BOM e separador ponto e vírgula para contabilidade.",
+          type: "feature", complexity: "simples", priority: "media", state: "validacao",
+          depends_on: ["ARK-002"], spec_ref: null,
+          affected_modules: ["src/export/csv.js"],
+          acceptance_criteria: ["Separador ';' e escape de fórmulas CSV Injection (=, +, -, @)"],
+          validation: { status: "Não testado", evidence: "Aguardando execução do teste de segurança CSV Injection." },
+          created_at: "2026-12-06T17:40:00-03:00", updated_at: "2026-12-06T18:25:00-03:00",
+          transitions: [
+            { timestamp: "2026-12-06T17:40:00-03:00", from: null, to: "implementacao", reason: "Fluxo simples iniciado", agent: "antigravity" },
+            { timestamp: "2026-12-06T18:25:00-03:00", from: "implementacao", to: "validacao", reason: "Verificando mitigação CSV injection", agent: "antigravity" }
+          ],
+          metrics: {
+            elapsed_seconds: 2700, active_seconds: 2400, blocked_seconds: 0,
+            stage_seconds: { especificacao: 0, implementacao: 2100, validacao: 300 },
+            review_cycles: 0, first_pass_approved: null, regressions_count: 0,
+            reopened_count: 0, tests_passed: 0, tests_total: 0, tokens_used: null, human_interventions: 0
+          }
+        },
+        {
+          id: "ARK-004",
+          title: "Gerar payload QR Code PIX estático no recibo",
+          summary: "Montar payload EMV BR Code offline sem API bancária.",
+          type: "feature", complexity: "moderada", priority: "media", state: "bloqueado",
+          depends_on: ["ARK-001"], spec_ref: null,
+          affected_modules: ["src/pix/brcode.js"],
+          acceptance_criteria: ["CRC16-CCITT válido conforme manual BACEN"],
+          validation: { status: "Não aplicável", evidence: "Bloqueada aguardando resposta humana." },
+          created_at: "2026-12-06T18:00:00-03:00", updated_at: "2026-12-06T18:35:00-03:00",
+          transitions: [
+            { timestamp: "2026-12-06T18:00:00-03:00", from: null, to: "especificacao", reason: "Levantamento de campos PIX", agent: "antigravity" },
+            { timestamp: "2026-12-06T18:35:00-03:00", from: "especificacao", to: "bloqueado", reason: "Aguardando usuário confirmar se aceita múltiplas chaves PIX por perfil", agent: "antigravity" }
+          ],
+          metrics: {
+            elapsed_seconds: 2100, active_seconds: 900, blocked_seconds: 1200,
+            stage_seconds: { especificacao: 900, implementacao: 0, validacao: 0 },
+            review_cycles: 0, first_pass_approved: null, regressions_count: 0,
+            reopened_count: 0, tests_passed: 0, tests_total: 0, tokens_used: 4100, human_interventions: 1
+          }
+        }
+      ],
+      docs: {
+        "docs/architecture.md": "# Arquitetura — ContaClara\n\nMonólito local em Node.js sem dependências de runtime externas (`node:sqlite` + UI HTML local).\n\n## Módulos\n- `src/domain/calculator.js` — Regras fiscais e cálculo em centavos.\n- `src/db/sqlite.js` — Persistência atômica.\n- `src/export/csv.js` — Exportação contábil segura.",
+        ".arkhe/specs/001-calculo-mei.md": "# Spec 001 — Cálculo de Recibos e Teto MEI\n\n## Requisitos Explícitos\n- Alertar o autônomo antes de estourar o limite anual.\n\n## Decisões Delegadas\n- Uso de centavos inteiros (`ADR-002`)."
+      },
+      diagrams: {
+        "docs/diagrams/contaclara-flow.excalidraw": {
+          type: "excalidraw", version: 2, source: "https://excalidraw.com",
+          elements: [
+            { id: "b1", type: "rectangle", x: 50, y: 70, width: 200, height: 80, strokeColor: "#1e3a8a", backgroundColor: "#dbeafe", strokeWidth: 2 },
+            { id: "t1", type: "text", x: 70, y: 92, width: 160, height: 40, text: "Recibo Emitido\n(Entrada Usuário)", fontSize: 15, strokeColor: "#1e3a8a", textAlign: "center" },
+            { id: "b2", type: "rectangle", x: 320, y: 70, width: 220, height: 80, strokeColor: "#065f46", backgroundColor: "#d1fae5", strokeWidth: 2 },
+            { id: "t2", type: "text", x: 340, y: 92, width: 180, height: 40, text: "Calculator (Centavos)\n& Alerta Teto MEI", fontSize: 15, strokeColor: "#065f46", textAlign: "center" },
+            { id: "b3", type: "rectangle", x: 610, y: 70, width: 190, height: 80, strokeColor: "#7c2d12", backgroundColor: "#ffedd5", strokeWidth: 2 },
+            { id: "t3", type: "text", x: 630, y: 92, width: 150, height: 40, text: "SQLite Local\n(dados.db)", fontSize: 15, strokeColor: "#7c2d12", textAlign: "center" },
+            { id: "a1", type: "arrow", x: 250, y: 110, points: [[0, 0], [70, 0]], strokeColor: "#374151", strokeWidth: 2 },
+            { id: "a2", type: "arrow", x: 540, y: 110, points: [[0, 0], [70, 0]], strokeColor: "#374151", strokeWidth: 2 }
+          ],
+          appState: { viewBackgroundColor: "#ffffff" }, files: {}
+        }
+      },
+      journal: {
+        ".arkhe/journal/2026-12-05-fundacao.md": "# 2026-12-05 — Motor de cálculo e SQLite concluídos\n\n- **Tarefas:** `ARK-001`, `ARK-002`\n- **O que mudou:** Implementado cálculo em centavos e repositório SQLite parametrizado após 1 ciclo de revisão.\n- **Validações:** `Testado e aprovado` (18/18 testes)."
+      }
+    };
+
+    /* =========================================================================
+       4. ESTADO E UTILITÁRIOS DE RENDERIZAÇÃO DO PAINEL
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDuration(sec) {
+      const n = Number(sec) || 0;
+      if (n <= 0) return "0m";
+      const h = Math.floor(n / 3600);
+      const m = Math.floor((n % 3600) / 60);
+      const s = Math.floor(n % 60);
+      if (h > 0) return h + "h " + m + "m";
+      if (m > 0) return m + "m " + (s > 0 ? s + "s" : "");
+      return s + "s";
+    }
+
+    function computeMetricsFromTasks(tasks) {
+      const list = Array.isArray(tasks) ? tasks : [];
+      const byState = {
+        backlog: 0, especificacao: 0, pronto: 0, implementacao: 0,
+        validacao: 0, concluido: 0, bloqueado: 0, cancelado: 0
+      };
+      let elapsed = 0, active = 0, blocked = 0;
+      const stages = { especificacao: 0, implementacao: 0, validacao: 0 };
+      let reviewCycles = 0, firstPassTrue = 0, firstPassEval = 0;
+      let regressions = 0, reopened = 0, testsPassed = 0, testsTotal = 0;
+      let tokensSum = 0, hasTokens = false, humanInterv = 0;
+
+      list.forEach(function (t) {
+        const st = t.state || "backlog";
+        if (Object.prototype.hasOwnProperty.call(byState, st)) byState[st]++;
+        const m = t.metrics || {};
+        elapsed += Number(m.elapsed_seconds) || 0;
+        active += Number(m.active_seconds) || 0;
+        blocked += Number(m.blocked_seconds) || 0;
+        if (m.stage_seconds) {
+          stages.especificacao += Number(m.stage_seconds.especificacao) || 0;
+          stages.implementacao += Number(m.stage_seconds.implementacao) || 0;
+          stages.validacao += Number(m.stage_seconds.validacao) || 0;
+        }
+        reviewCycles += Number(m.review_cycles) || 0;
+        if (typeof m.first_pass_approved === "boolean") {
+          firstPassEval++;
+          if (m.first_pass_approved) firstPassTrue++;
+        }
+        regressions += Number(m.regressions_count) || 0;
+        reopened += Number(m.reopened_count) || 0;
+        testsPassed += Number(m.tests_passed) || 0;
+        testsTotal += Number(m.tests_total) || 0;
+        if (typeof m.tokens_used === "number") {
+          hasTokens = true;
+          tokensSum += m.tokens_used;
+        }
+        humanInterv += Number(m.human_interventions) || 0;
+      });
+
+      return {
+        total: list.length,
+        byState: byState,
+        elapsed: elapsed,
+        active: active,
+        blocked: blocked,
+        stages: stages,
+        reviewCycles: reviewCycles,
+        firstPassTrue: firstPassTrue,
+        firstPassEval: firstPassEval,
+        regressions: regressions,
+        reopened: reopened,
+        testsPassed: testsPassed,
+        testsTotal: testsTotal,
+        tokens: hasTokens ? tokensSum : null,
+        humanInterv: humanInterv
+      };
+    }
+
+    /* Renderizador Markdown seguro (escapa HTML primeiro) */
+    function renderMarkdownSafe(md) {
+      const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+      const out = [];
+      let inCode = false;
+      let inList = false;
+      let inTable = false;
+
+      function closeList() {
+        if (inList) { out.push("</ul>"); inList = false; }
+      }
+      function closeTable() {
+        if (inTable) { out.push("</tbody></table>"); inTable = false; }
+      }
+      function inlineFmt(text) {
+        let s = escapeHtml(text);
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_m, label, href) {
+          if (/^\s*javascript:/i.test(href)) return label;
+          return '<a href="' + href + '" data-doc-link="' + href + '">' + label + "</a>";
+        });
+        return s;
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (/^```/.test(line.trim())) {
+          closeList();
+          closeTable();
+          if (!inCode) {
+            out.push("<pre><code>");
+            inCode = true;
+          } else {
+            out.push("</code></pre>");
+            inCode = false;
+          }
+          continue;
+        }
+        if (inCode) {
+          out.push(escapeHtml(line) + "\n");
+          continue;
+        }
+        if (/^\s*\|.+\|\s*$/.test(line)) {
+          closeList();
+          const cells = line.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); });
+          if (/^[:\-\s|]+$/.test(line.replace(/\|/g, ""))) {
+            continue;
+          }
+          if (!inTable) {
+            out.push('<table class="clean-table"><thead><tr>' + cells.map(function (c) { return "<th>" + inlineFmt(c) + "</th>"; }).join("") + "</tr></thead><tbody>");
+            inTable = true;
+          } else {
+            out.push("<tr>" + cells.map(function (c) { return "<td>" + inlineFmt(c) + "</td>"; }).join("") + "</tr>");
+          }
+          continue;
+        } else {
+          closeTable();
+        }
+
+        const hMatch = line.match(/^(#{1,4})\s+(.*)$/);
+        if (hMatch) {
+          closeList();
+          const lvl = hMatch[1].length;
+          out.push("<h" + lvl + ">" + inlineFmt(hMatch[2]) + "</h" + lvl + ">");
+          continue;
+        }
+        if (/^---+$/.test(line.trim())) {
+          closeList();
+          out.push('<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">');
+          continue;
+        }
+        const bq = line.match(/^>\s?(.*)$/);
+        if (bq) {
+          closeList();
+          out.push("<blockquote>" + inlineFmt(bq[1]) + "</blockquote>");
+          continue;
+        }
+        const li = line.match(/^\s*[-*]\s+(.*)$/) || line.match(/^\s*\d+\.\s+(.*)$/);
+        if (li) {
+          if (!inList) { out.push("<ul>"); inList = true; }
+          out.push("<li>" + inlineFmt(li[1]) + "</li>");
+          continue;
+        }
+        closeList();
+        if (line.trim() === "") {
+          continue;
+        }
+        out.push("<p>" + inlineFmt(line) + "</p>");
+      }
+      closeList();
+      closeTable();
+      if (inCode) out.push("</code></pre>");
+      return out.join("");
+    }
+
+    /* Renderizador SVG nativo para diagramas .excalidraw */
+    function renderExcalidrawSVG(diagramObj, zoom) {
+      const z = zoom || 1;
+      const elements = (diagramObj && Array.isArray(diagramObj.elements))
+        ? diagramObj.elements.filter(function (el) { return el && !el.isDeleted; })
+        : [];
+      if (elements.length === 0) {
+        return '<div style="padding:20px;color:#52525b;">Diagrama Excalidraw sem elementos visíveis.</div>';
+      }
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      elements.forEach(function (el) {
+        const x = Number(el.x) || 0;
+        const y = Number(el.y) || 0;
+        if (Array.isArray(el.points) && el.points.length > 0) {
+          el.points.forEach(function (pt) {
+            const px = x + (Number(pt[0]) || 0);
+            const py = y + (Number(pt[1]) || 0);
+            if (px < minX) minX = px;
+            if (py < minY) minY = py;
+            if (px > maxX) maxX = px;
+            if (py > maxY) maxY = py;
+          });
+        } else {
+          const w = Number(el.width) || 120;
+          const h = Number(el.height) || 40;
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x + w > maxX) maxX = x + w;
+          if (y + h > maxY) maxY = y + h;
+        }
+      });
+
+      const pad = 32;
+      const vbX = Math.floor(minX - pad);
+      const vbY = Math.floor(minY - pad);
+      const vbW = Math.max(300, Math.ceil((maxX - minX) + pad * 2));
+      const vbH = Math.max(200, Math.ceil((maxY - minY) + pad * 2));
+      const bg = (diagramObj.appState && diagramObj.appState.viewBackgroundColor) || "#ffffff";
+
+      const svgParts = [];
+      svgParts.push(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(vbW * z) + '" height="' + Math.round(vbH * z) + '" viewBox="' + vbX + " " + vbY + " " + vbW + " " + vbH + '" style="background:' + escapeHtml(bg) + '; display:block; max-width:none;">'
+      );
+      svgParts.push(
+        '<defs><marker id="arkhe-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/></marker></defs>'
+      );
+
+      elements.forEach(function (el) {
+        const x = Number(el.x) || 0;
+        const y = Number(el.y) || 0;
+        const w = Number(el.width) || 0;
+        const h = Number(el.height) || 0;
+        const stroke = escapeHtml(el.strokeColor || "#1e1e1e");
+        const fill = (!el.backgroundColor || el.backgroundColor === "transparent") ? "none" : escapeHtml(el.backgroundColor);
+        const sw = Number(el.strokeWidth) || 2;
+
+        if (el.type === "rectangle") {
+          const rx = el.roundness ? 8 : 0;
+          svgParts.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>');
+        } else if (el.type === "ellipse") {
+          svgParts.push('<ellipse cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" rx="' + (w / 2) + '" ry="' + (h / 2) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>');
+        } else if (el.type === "diamond") {
+          const pts = [
+            (x + w / 2) + "," + y,
+            (x + w) + "," + (y + h / 2),
+            (x + w / 2) + "," + (y + h),
+            x + "," + (y + h / 2)
+          ].join(" ");
+          svgParts.push('<polygon points="' + pts + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>');
+        } else if (el.type === "arrow" || el.type === "line") {
+          const pts = (Array.isArray(el.points) && el.points.length > 0)
+            ? el.points.map(function (p) { return (x + (Number(p[0]) || 0)) + "," + (y + (Number(p[1]) || 0)); }).join(" ")
+            : (x + "," + y + " " + (x + w) + "," + (y + h));
+          const mEnd = (el.type === "arrow" && el.endArrowhead !== null) ? ' marker-end="url(#arkhe-arrow)"' : "";
+          const mStart = (el.type === "arrow" && el.startArrowhead) ? ' marker-start="url(#arkhe-arrow)"' : "";
+          svgParts.push('<polyline points="' + pts + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '"' + mStart + mEnd + "/>");
+        } else if (el.type === "text") {
+          const fontSize = Number(el.fontSize) || 15;
+          const lineH = Math.round(fontSize * 1.35);
+          const textLines = String(el.text || "").split("\n");
+          const align = el.textAlign || "left";
+          let anchor = "start";
+          let tx = x;
+          if (align === "center" && w > 0) { anchor = "middle"; tx = x + w / 2; }
+          else if (align === "right" && w > 0) { anchor = "end"; tx = x + w; }
+          svgParts.push('<text x="' + tx + '" y="' + (y + fontSize) + '" fill="' + stroke + '" font-size="' + fontSize + '" font-family="sans-serif" text-anchor="' + anchor + '">');
+          textLines.forEach(function (tl, idx) {
+            const dy = idx === 0 ? 0 : lineH;
+            svgParts.push('<tspan x="' + tx + '" dy="' + dy + '">' + escapeHtml(tl || " ") + "</tspan>");
+          });
+          svgParts.push("</text>");
+        }
+      });
+
+      svgParts.push("</svg>");
+      return svgParts.join("");
+    }
+
+    /* =========================================================================
+       5. APLICAÇÃO UI (Somente quando há DOM no navegador)
+       ========================================================================= */
+    if (typeof document !== "undefined") {
+      (function initApp() {
+        const initialLoadedSnapshot = (typeof window !== "undefined" && window.ARKHE_SNAPSHOT)
+          ? window.ARKHE_SNAPSHOT
+          : DEFAULT_EMPTY_SNAPSHOT;
+
+        const app = {
+          realSnapshot: initialLoadedSnapshot,
+          activeSnapshot: initialLoadedSnapshot,
+          isDemo: false,
+          dirHandle: null,
+          selectedDocKey: null,
+          diagramZoom: 1,
+          formState: ArkhePromptEngine.createInitialState(),
+          manualEditedText: null,
+          persistLocal: false,
+          history: []
+        };
+
+        // Restaurar preferências locais se disponíveis
+        const savedTheme = SafeStorage.get("arkhe_theme");
+        if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+
+        const savedPersist = SafeStorage.get("arkhe_persist_enabled") === "1";
+        app.persistLocal = savedPersist;
+        const chkPersist = document.getElementById("chkPersistLocal");
+        if (chkPersist) chkPersist.checked = savedPersist;
+
+        if (savedPersist) {
+          const rawDraft = SafeStorage.get("arkhe_draft_v1");
+          if (rawDraft) {
+            try { app.formState = ArkhePromptEngine.importAnswersJSON(rawDraft); } catch (_e) { /* ignore */ }
+          }
+        }
+        const rawHist = SafeStorage.get("arkhe_history_v1");
+        if (rawHist) {
+          try {
+            const parsedH = JSON.parse(rawHist);
+            if (Array.isArray(parsedH)) app.history = parsedH;
+          } catch (_e) { /* ignore */ }
+        }
+
+        function showToast(msg) {
+          const t = document.getElementById("toast");
+          if (!t) return;
+          t.textContent = msg;
+          t.classList.add("show");
+          clearTimeout(showToast._timer);
+          showToast._timer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+        }
+
+        function persistDraftIfEnabled() {
+          if (app.persistLocal) {
+            SafeStorage.set("arkhe_draft_v1", ArkhePromptEngine.exportAnswersJSON(app.formState));
+          }
+        }
+
+        function switchTab(tabId) {
+          document.querySelectorAll(".tab-btn").forEach(function (btn) {
+            const active = btn.getAttribute("data-tab") === tabId;
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach(function (panel) {
+            panel.classList.toggle("active", panel.id === "tab-" + tabId);
+          });
+        }
+
+        document.querySelectorAll(".tab-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            switchTab(btn.getAttribute("data-tab"));
+          });
+        });
+
+        /* Alternância de tema */
+        document.getElementById("btnToggleTheme").addEventListener("click", function () {
+          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          const next = isDark ? "light" : "dark";
+          if (next === "dark") document.documentElement.setAttribute("data-theme", "dark");
+          else document.documentElement.removeAttribute("data-theme");
+          SafeStorage.set("arkhe_theme", next);
+        });
+
+        /* Alternância Projeto Exemplo vs Repositório Atual */
+        const btnDemo = document.getElementById("btnToggleDemo");
+        btnDemo.addEventListener("click", function () {
+          app.isDemo = !app.isDemo;
+          app.activeSnapshot = app.isDemo ? DEMO_SNAPSHOT : app.realSnapshot;
+          app.selectedDocKey = null;
+          btnDemo.textContent = app.isDemo ? "Voltar ao Repositório Atual" : "Ver Exemplo Preenchido";
+          renderAllDataTabs();
+          showToast(app.isDemo ? "Exibindo projeto de demonstração (ContaClara)" : "Exibindo dados do repositório atual");
+        });
+
+        /* Leitura direta da pasta .arkhe/ via File System Access API ou input[webkitdirectory] */
+        async function loadFromFileEntries(entries) {
+          const snap = {
+            source_label: "Disco local (.arkhe/ carregado)",
+            project_name: "Projeto Local",
+            state_md: "",
+            project_md: "",
+            decisions_md: "",
+            tasks: [],
+            docs: {},
+            diagrams: {},
+            journal: {}
+          };
+
+          for (let i = 0; i < entries.length; i++) {
+            const item = entries[i];
+            const rel = item.path.replace(/\\/g, "/");
+            if (rel.indexOf(".git/") !== -1 || rel.indexOf("node_modules/") !== -1) continue;
+
+            const mRoot = rel.match(/(^|\/)(\.arkhe\/|docs\/)/);
+            const norm = mRoot ? rel.slice(mRoot.index + mRoot[1].length) : rel;
+
+            if (norm === ".arkhe/state.md") snap.state_md = item.text;
+            else if (norm === ".arkhe/project.md") {
+              snap.project_md = item.text;
+              const mName = item.text.match(/\*\*Nome:\*\*\s*(.+)/);
+              if (mName && mName[1] && mName[1].indexOf("[A definir]") === -1) {
+                snap.project_name = mName[1].trim();
+              }
+            } else if (norm === ".arkhe/decisions.md") {
+              snap.decisions_md = item.text;
+              snap.docs[norm] = item.text;
+            } else if (norm === ".arkhe/protocol.md" || norm === "AGENTS.md") {
+              snap.docs[norm] = item.text;
+            } else if (norm.indexOf(".arkhe/tasks/") === 0 && /\.json$/i.test(norm)) {
+              try {
+                const tObj = JSON.parse(item.text);
+                if (tObj && tObj.id) snap.tasks.push(tObj);
+              } catch (_e) { /* ignora json malformado */ }
+            } else if (/\.excalidraw$/i.test(norm) && (norm.indexOf("docs/") === 0 || norm.indexOf(".arkhe/") === 0)) {
+              try {
+                snap.diagrams[norm] = JSON.parse(item.text);
+              } catch (_e2) { /* ignore */ }
+            } else if (norm.indexOf(".arkhe/journal/") === 0 && /\.md$/i.test(norm) && norm.indexOf("_template.md") === -1) {
+              snap.journal[norm] = item.text;
+            } else if ((norm.indexOf("docs/") === 0 || norm.indexOf(".arkhe/specs/") === 0) && /\.md$/i.test(norm)) {
+              snap.docs[norm] = item.text;
+            }
+          }
+
+          snap.tasks.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+          if (snap.tasks.length === 0 && !snap.state_md && Object.keys(snap.docs).length === 0) {
+            showToast("Nenhum arquivo .arkhe/ encontrado na pasta selecionada.");
+            return;
+          }
+          app.realSnapshot = snap;
+          app.isDemo = false;
+          app.activeSnapshot = snap;
+          app.selectedDocKey = null;
+          btnDemo.textContent = "Ver Exemplo Preenchido";
+          renderAllDataTabs();
+          switchTab("overview");
+          showToast("Pasta .arkhe/ carregada com sucesso (" + snap.tasks.length + " tarefas).");
+        }
+
+        async function walkDirectoryHandle(dirHandle, prefix, collector) {
+          for await (const entry of dirHandle.values()) {
+            const path = prefix ? (prefix + "/" + entry.name) : entry.name;
+            if (entry.kind === "directory") {
+              if (entry.name === ".git" || entry.name === "node_modules") continue;
+              await walkDirectoryHandle(entry, path, collector);
+            } else if (entry.kind === "file") {
+              if (/\.(md|json|excalidraw)$/i.test(entry.name)) {
+                const file = await entry.getFile();
+                const text = await file.text();
+                collector.push({ path: path, text: text });
+              }
+            }
+          }
+        }
+
+        document.getElementById("btnOpenFolder").addEventListener("click", async function () {
+          if (typeof window.showDirectoryPicker === "function") {
+            try {
+              const handle = await window.showDirectoryPicker();
+              app.dirHandle = handle;
+              const prefix = handle.name === ".arkhe" ? ".arkhe" : "";
+              const entries = [];
+              await walkDirectoryHandle(handle, prefix, entries);
+              await loadFromFileEntries(entries);
+              return;
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+          document.getElementById("folderFallbackInput").click();
+        });
+
+        document.getElementById("folderFallbackInput").addEventListener("change", async function (ev) {
+          const files = Array.from(ev.target.files || []);
+          const entries = [];
+          for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            if (!/\.(md|json|excalidraw)$/i.test(f.name)) continue;
+            const text = await f.text();
+            entries.push({ path: f.webkitRelativePath || f.name, text: text });
+          }
+          await loadFromFileEntries(entries);
+          ev.target.value = "";
+        });
+
+        /* =====================================================================
+           RENDERIZAÇÃO: OVERVIEW
+           ===================================================================== */
+        function renderOverview() {
+          const snap = app.activeSnapshot;
+          document.getElementById("dataSourceBadge").textContent = snap.source_label || "Estado local";
+          document.getElementById("ovProjectTitle").textContent = snap.project_name || "Visão Geral do Projeto";
+
+          const m = computeMetricsFromTasks(snap.tasks);
+          const pct = m.total > 0 ? Math.round((m.byState.concluido / m.total) * 100) : 0;
+          const activeCount = m.byState.implementacao + m.byState.validacao + m.byState.especificacao;
+          const fpRate = m.firstPassEval > 0
+            ? Math.round((m.firstPassTrue / m.firstPassEval) * 100) + "% (" + m.firstPassTrue + "/" + m.firstPassEval + ")"
+            : "Sem avaliações ainda";
+
+          const html = [];
+          html.push('<div class="stats-strip">');
+          html.push('<div class="stat-box"><div class="stat-label">Progresso de Tarefas</div><div class="stat-val">' + m.byState.concluido + " / " + m.total + '</div><div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div><div class="stat-sub">' + pct + '% concluídas</div></div>');
+          html.push('<div class="stat-box"><div class="stat-label">Em Fluxo Ativo</div><div class="stat-val">' + activeCount + '</div><div class="stat-sub">' + m.byState.pronto + ' prontas · ' + m.byState.backlog + ' backlog</div></div>');
+          html.push('<div class="stat-box"><div class="stat-label">Bloqueadas</div><div class="stat-val">' + m.byState.bloqueado + '</div><div class="stat-sub">Tempo bloqueado: ' + formatDuration(m.blocked) + '</div></div>');
+          html.push('<div class="stat-box"><div class="stat-label">Testes Aprovados</div><div class="stat-val">' + m.testsPassed + " / " + m.testsTotal + '</div><div class="stat-sub">Regressões: ' + m.regressions + '</div></div>');
+          html.push('<div class="stat-box"><div class="stat-label">1ª Revisão Aprovada</div><div class="stat-val">' + (m.firstPassEval > 0 ? Math.round((m.firstPassTrue / m.firstPassEval) * 100) + "%" : "—") + '</div><div class="stat-sub">Ciclos de revisão: ' + m.reviewCycles + '</div></div>');
+          html.push("</div>");
+
+          html.push('<div class="grid-2">');
+          html.push('<div class="panel"><h2 class="panel-title">Estado Compacto (.arkhe/state.md)</h2><div class="md-view">' + renderMarkdownSafe(snap.state_md || "_Sem state.md carregado._") + "</div></div>");
+
+          html.push('<div class="panel"><h2 class="panel-title">Métricas Nativas do Processo</h2>');
+          html.push('<table class="clean-table"><thead><tr><th>Métrica</th><th>Valor Coletado</th><th>Finalidade</th></tr></thead><tbody>');
+          html.push("<tr><td>Tempo por tarefa (efetivo / decorrido)</td><td class=\"mono\">" + formatDuration(m.active) + " / " + formatDuration(m.elapsed) + "</td><td>Produtividade real vs. relógio</td></tr>");
+          html.push("<tr><td>Tempo por etapa (Spec / Impl / Val)</td><td class=\"mono\">" + formatDuration(m.stages.especificacao) + " / " + formatDuration(m.stages.implementacao) + " / " + formatDuration(m.stages.validacao) + "</td><td>Identificar gargalos</td></tr>");
+          html.push("<tr><td>Ciclos de revisão</td><td class=\"mono\">" + m.reviewCycles + "</td><td>Medir retrabalho</td></tr>");
+          html.push("<tr><td>Aprovação na 1ª revisão</td><td class=\"mono\">" + escapeHtml(fpRate) + "</td><td>Precisão da implementação</td></tr>");
+          html.push("<tr><td>Regressões detectadas</td><td class=\"mono\">" + m.regressions + "</td><td>Estabilidade</td></tr>");
+          html.push("<tr><td>Tarefas reabertas</td><td class=\"mono\">" + m.reopened + "</td><td>Qualidade das entregas</td></tr>");
+          html.push("<tr><td>Testes aprovados</td><td class=\"mono\">" + m.testsPassed + " / " + m.testsTotal + "</td><td>Cobertura de validação</td></tr>");
+          html.push("<tr><td>Tokens consumidos</td><td class=\"mono\">" + (m.tokens !== null ? m.tokens.toLocaleString("pt-BR") : "Não reportado pelo agente") + "</td><td>Eficiência de contexto</td></tr>");
+          html.push("<tr><td>Intervenções humanas</td><td class=\"mono\">" + m.humanInterv + "</td><td>Autonomia</td></tr>");
+          html.push("<tr><td>Tempo bloqueado</td><td class=\"mono\">" + formatDuration(m.blocked) + "</td><td>Dependências e atrito</td></tr>");
+          html.push("</tbody></table></div>");
+          html.push("</div>");
+
+          document.getElementById("overviewContent").innerHTML = html.join("");
+        }
+
+        /* =====================================================================
+           RENDERIZAÇÃO: KANBAN
+           ===================================================================== */
+        const KANBAN_MAIN_COLS = [
+          { id: "backlog", label: "Backlog" },
+          { id: "especificacao", label: "Especificação" },
+          { id: "pronto", label: "Pronto" },
+          { id: "implementacao", label: "Implementação" },
+          { id: "validacao", label: "Validação" },
+          { id: "concluido", label: "Concluído" }
+        ];
+
+        function priorityBadgeClass(p) {
+          if (p === "critica" || p === "alta") return "badge-red";
+          if (p === "media") return "badge-amber";
+          return "";
+        }
+
+        function complexityBadgeClass(c) {
+          if (c === "critica") return "badge-red";
+          if (c === "moderada") return "badge-blue";
+          return "badge-green";
+        }
+
+        function renderTaskButtonHtml(t) {
+          const deps = Array.isArray(t.depends_on) && t.depends_on.length > 0
+            ? '<span>Dep: ' + escapeHtml(t.depends_on.join(", ")) + "</span>"
+            : "";
+          const cycles = (t.metrics && t.metrics.review_cycles > 0)
+            ? '<span class="badge badge-amber">Rev: ' + Number(t.metrics.review_cycles) + "x</span>"
+            : "";
+          return (
+            '<button type="button" class="task-item" data-task-id="' + escapeHtml(t.id) + '">' +
+              '<div class="task-item-top">' +
+                '<span class="badge">' + escapeHtml(t.id) + "</span>" +
+                '<span class="badge ' + complexityBadgeClass(t.complexity) + '">' + escapeHtml(t.complexity || "moderada") + "</span>" +
+              "</div>" +
+              '<div class="task-title">' + escapeHtml(t.title || "Sem título") + "</div>" +
+              '<div class="task-meta">' +
+                '<span class="badge ' + priorityBadgeClass(t.priority) + '">Prio: ' + escapeHtml(t.priority || "media") + "</span>" +
+                cycles +
+                deps +
+              "</div>" +
+            "</button>"
+          );
+        }
+
+        function renderKanban() {
+          const tasks = Array.isArray(app.activeSnapshot.tasks) ? app.activeSnapshot.tasks : [];
+          const q = (document.getElementById("kanbanSearch").value || "").trim().toLowerCase();
+          const comp = document.getElementById("kanbanFilterComplexity").value;
+
+          const filtered = tasks.filter(function (t) {
+            if (comp && t.complexity !== comp) return false;
+            if (!q) return true;
+            const hay = [t.id, t.title, t.summary, (t.affected_modules || []).join(" ")].join(" ").toLowerCase();
+            return hay.indexOf(q) !== -1;
+          });
+
+          const colsHtml = KANBAN_MAIN_COLS.map(function (col) {
+            const items = filtered.filter(function (t) { return (t.state || "backlog") === col.id; });
+            return (
+              '<div class="kanban-col">' +
+                '<div class="kanban-col-head"><span>' + escapeHtml(col.label) + '</span><span class="badge">' + items.length + "</span></div>" +
+                (items.length > 0
+                  ? items.map(renderTaskButtonHtml).join("")
+                  : '<div style="font-size:12px;color:var(--text-subtle);padding:6px 2px;">Nenhuma tarefa</div>') +
+              "</div>"
+            );
+          });
+          document.getElementById("kanbanBoard").innerHTML = colsHtml.join("");
+
+          const blocked = filtered.filter(function (t) { return t.state === "bloqueado"; });
+          const canceled = filtered.filter(function (t) { return t.state === "cancelado"; });
+          const aux = [];
+          if (blocked.length > 0 || canceled.length > 0) {
+            aux.push('<div class="grid-2">');
+            aux.push('<div class="panel"><h3 class="panel-title">Bloqueadas (' + blocked.length + ')</h3>' + (blocked.map(renderTaskButtonHtml).join("") || '<span style="font-size:12px;color:var(--text-muted);">Nenhuma</span>') + "</div>");
+            aux.push('<div class="panel"><h3 class="panel-title">Canceladas (' + canceled.length + ')</h3>' + (canceled.map(renderTaskButtonHtml).join("") || '<span style="font-size:12px;color:var(--text-muted);">Nenhuma</span>') + "</div>");
+            aux.push("</div>");
+          }
+          document.getElementById("kanbanAuxStates").innerHTML = aux.join("");
+
+          document.querySelectorAll("[data-task-id]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const id = btn.getAttribute("data-task-id");
+              const found = tasks.find(function (t) { return t.id === id; });
+              if (found) openTaskDetailModal(found);
+            });
+          });
+        }
+
+        document.getElementById("kanbanSearch").addEventListener("input", renderKanban);
+        document.getElementById("kanbanFilterComplexity").addEventListener("change", renderKanban);
+
+        function openTaskDetailModal(task) {
+          const modal = document.getElementById("taskModalBackdrop");
+          document.getElementById("taskModalTitle").textContent = task.id + " — " + (task.title || "");
+          document.getElementById("taskModalBadges").innerHTML =
+            '<span class="badge badge-blue">Estado: ' + escapeHtml(task.state) + "</span>" +
+            '<span class="badge ' + complexityBadgeClass(task.complexity) + '">Complexidade: ' + escapeHtml(task.complexity) + "</span>" +
+            '<span class="badge ' + priorityBadgeClass(task.priority) + '">Prioridade: ' + escapeHtml(task.priority) + "</span>";
+
+          const m = task.metrics || {};
+          const val = task.validation || {};
+          const criteria = Array.isArray(task.acceptance_criteria) ? task.acceptance_criteria : [];
+          const transitions = Array.isArray(task.transitions) ? task.transitions : [];
+
+          const body = [];
+          body.push("<p>" + escapeHtml(task.summary || "Sem descrição adicional.") + "</p>");
+          if (Array.isArray(task.depends_on) && task.depends_on.length > 0) {
+            body.push("<p><strong>Dependências:</strong> <span class=\"mono\">" + escapeHtml(task.depends_on.join(", ")) + "</span></p>");
+          }
+          if (task.spec_ref) {
+            body.push("<p><strong>Especificação:</strong> <span class=\"mono\">" + escapeHtml(task.spec_ref) + "</span></p>");
+          }
+          if (Array.isArray(task.affected_modules) && task.affected_modules.length > 0) {
+            body.push("<p><strong>Módulos afetados:</strong> <span class=\"mono\">" + escapeHtml(task.affected_modules.join(", ")) + "</span></p>");
+          }
+
+          body.push('<h3 style="font-size:14px;margin-top:14px;">Critérios de Aceitação</h3>');
+          if (criteria.length > 0) {
+            body.push("<ul>" + criteria.map(function (c) { return "<li>" + escapeHtml(c) + "</li>"; }).join("") + "</ul>");
+          } else {
+            body.push('<p style="color:var(--text-muted);font-size:12.5px;">Nenhum critério listado.</p>');
+          }
+
+          body.push('<h3 style="font-size:14px;margin-top:14px;">Validação e Métricas</h3>');
+          body.push('<p><strong>Status de validação:</strong> <span class="badge">' + escapeHtml(val.status || "Não testado") + "</span> — " + escapeHtml(val.evidence || "") + "</p>");
+          body.push('<p class="mono" style="color:var(--text-muted);">Tempo efetivo: ' + formatDuration(m.active_seconds) + " | Decorrido: " + formatDuration(m.elapsed_seconds) + " | Revisões: " + (m.review_cycles || 0) + " | Testes: " + (m.tests_passed || 0) + "/" + (m.tests_total || 0) + "</p>");
+
+          body.push('<h3 style="font-size:14px;margin-top:14px;">Histórico de Transições (Relógio do Sistema)</h3>');
+          if (transitions.length > 0) {
+            body.push('<table class="clean-table"><thead><tr><th>Horário</th><th>Transição</th><th>Motivo</th><th>Agente</th></tr></thead><tbody>');
+            transitions.forEach(function (tr) {
+              body.push(
+                "<tr><td class=\"mono\">" + escapeHtml(tr.timestamp || "null") + "</td>" +
+                "<td class=\"mono\">" + escapeHtml((tr.from || "início") + " → " + tr.to) + "</td>" +
+                "<td>" + escapeHtml(tr.reason || "") + "</td>" +
+                "<td class=\"mono\">" + escapeHtml(tr.agent || "—") + "</td></tr>"
+              );
+            });
+            body.push("</tbody></table>");
+          }
+
+          body.push('<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:12px;border-top:1px solid var(--border);">');
+          body.push('<button type="button" class="btn btn-sm" id="btnDownloadTaskJson">Baixar ' + escapeHtml(task.id) + '.json</button>');
+          body.push('<button type="button" class="btn btn-primary btn-sm" id="btnSendTaskToPlayground">Enviar Prompt da Tarefa ao Playground</button>');
+          body.push("</div>");
+
+          document.getElementById("taskModalBody").innerHTML = body.join("");
+          modal.classList.add("open");
+
+          document.getElementById("btnDownloadTaskJson").addEventListener("click", function () {
+            downloadBlob(task.id + ".json", JSON.stringify(task, null, 2), "application/json");
+          });
+          document.getElementById("btnSendTaskToPlayground").addEventListener("click", function () {
+            const promptText = ArkhePromptEngine.composeTaskPrompt(task);
+            app.manualEditedText = promptText;
+            document.getElementById("chkManualEdit").checked = true;
+            document.getElementById("promptOutput").removeAttribute("readonly");
+            document.getElementById("btnRestoreGenerated").style.display = "inline-flex";
+            updatePromptPreview();
+            modal.classList.remove("open");
+            switchTab("playground");
+            showToast("Prompt da tarefa " + task.id + " carregado no Playground.");
+          });
+        }
+
+        document.getElementById("btnNewTaskModal").addEventListener("click", function () {
+          const tasks = Array.isArray(app.activeSnapshot.tasks) ? app.activeSnapshot.tasks : [];
+          const nextNum = tasks.length + 1;
+          const nextId = "ARK-" + String(nextNum).padStart(3, "0");
+          const modal = document.getElementById("taskModalBackdrop");
+          document.getElementById("taskModalTitle").textContent = "Criar Nova Tarefa (" + nextId + ".json)";
+          document.getElementById("taskModalBadges").innerHTML = '<span class="badge">Arquivo independente Git-friendly</span>';
+
+          document.getElementById("taskModalBody").innerHTML = [
+            '<div class="field-block"><label class="field-label" for="ntId">ID da Tarefa</label><input id="ntId" class="input mono" value="' + escapeHtml(nextId) + '"></div>',
+            '<div class="field-block"><label class="field-label" for="ntTitle">Título curto e imperativo *</label><input id="ntTitle" class="input" placeholder="Ex.: Validar formulário de cadastro"></div>',
+            '<div class="field-block"><label class="field-label" for="ntSummary">Resumo</label><textarea id="ntSummary" class="textarea" placeholder="O que precisa ser entregue e por quê."></textarea></div>',
+            '<div class="grid-2">',
+            '<div class="field-block"><label class="field-label" for="ntComplexity">Complexidade</label><select id="ntComplexity" class="select"><option value="simples">Simples</option><option value="moderada" selected>Moderada</option><option value="critica">Crítica</option></select></div>',
+            '<div class="field-block"><label class="field-label" for="ntPriority">Prioridade</label><select id="ntPriority" class="select"><option value="baixa">Baixa</option><option value="media" selected>Média</option><option value="alta">Alta</option><option value="critica">Crítica</option></select></div>',
+            '</div>',
+            '<div class="field-block"><label class="field-label" for="ntCriteria">Critérios de Aceitação (um por linha)</label><textarea id="ntCriteria" class="textarea" placeholder="Critério verificável 1\nCritério verificável 2"></textarea></div>',
+            '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">',
+            '<button type="button" class="btn btn-primary btn-sm" id="btnCreateTaskConfirm">Adicionar ao Kanban e Baixar JSON</button>',
+            '</div>'
+          ].join("");
+          modal.classList.add("open");
+
+          document.getElementById("btnCreateTaskConfirm").addEventListener("click", function () {
+            const id = (document.getElementById("ntId").value || nextId).trim();
+            const title = (document.getElementById("ntTitle").value || "").trim();
+            if (!title) {
+              showToast("Informe o título da tarefa.");
+              return;
+            }
+            const nowIso = new Date().toISOString();
+            const criteria = (document.getElementById("ntCriteria").value || "")
+              .split("\n")
+              .map(function (s) { return s.trim(); })
+              .filter(Boolean);
+            const newTask = {
+              id: id,
+              title: title,
+              summary: (document.getElementById("ntSummary").value || "").trim(),
+              type: "feature",
+              complexity: document.getElementById("ntComplexity").value,
+              priority: document.getElementById("ntPriority").value,
+              state: "backlog",
+              depends_on: [],
+              spec_ref: null,
+              affected_modules: [],
+              acceptance_criteria: criteria,
+              validation: { status: "Não testado", evidence: "Tarefa recém-criada no painel." },
+              created_at: nowIso,
+              updated_at: nowIso,
+              transitions: [
+                { timestamp: nowIso, from: null, to: "backlog", reason: "Criada manualmente via painel.html", agent: "humano" }
+              ],
+              metrics: {
+                elapsed_seconds: 0, active_seconds: 0, blocked_seconds: 0,
+                stage_seconds: { especificacao: 0, implementacao: 0, validacao: 0 },
+                review_cycles: 0, first_pass_approved: null, regressions_count: 0,
+                reopened_count: 0, tests_passed: 0, tests_total: 0, tokens_used: null, human_interventions: 0
+              }
+            };
+            app.activeSnapshot.tasks.push(newTask);
+            renderAllDataTabs();
+            downloadBlob(id + ".json", JSON.stringify(newTask, null, 2), "application/json");
+            modal.classList.remove("open");
+            showToast("Tarefa " + id + " criada! Salve o JSON baixado em .arkhe/tasks/.");
+          });
+        });
+
+        document.getElementById("btnCloseTaskModal").addEventListener("click", function () {
+          document.getElementById("taskModalBackdrop").classList.remove("open");
+        });
+
+        /* =====================================================================
+           RENDERIZAÇÃO: DOCUMENTATION & EXCALIDRAW
+           ===================================================================== */
+        function renderDocs() {
+          const snap = app.activeSnapshot;
+          const docMap = Object.assign({}, snap.docs || {});
+          if (snap.project_md && !docMap[".arkhe/project.md"]) docMap[".arkhe/project.md"] = snap.project_md;
+          if (snap.decisions_md && !docMap[".arkhe/decisions.md"]) docMap[".arkhe/decisions.md"] = snap.decisions_md;
+
+          const docKeys = Object.keys(docMap).sort();
+          const diagKeys = Object.keys(snap.diagrams || {}).sort();
+          const allKeys = docKeys.concat(diagKeys);
+
+          if (!app.selectedDocKey || allKeys.indexOf(app.selectedDocKey) === -1) {
+            app.selectedDocKey = docKeys.indexOf("docs/index.md") !== -1
+              ? "docs/index.md"
+              : (allKeys[0] || null);
+          }
+
+          const navHtml = [];
+          navHtml.push('<div class="docs-nav-group">Documentos (.md)</div>');
+          docKeys.forEach(function (k) {
+            const shortLabel = k.replace(/^\.arkhe\//, "");
+            navHtml.push('<button type="button" class="docs-nav-btn' + (app.selectedDocKey === k ? " active" : "") + '" data-doc-select="' + escapeHtml(k) + '">' + escapeHtml(shortLabel) + "</button>");
+          });
+          if (diagKeys.length > 0) {
+            navHtml.push('<div class="docs-nav-group">Diagramas (.excalidraw)</div>');
+            diagKeys.forEach(function (k) {
+              const shortLabel = k.replace(/^docs\/diagrams\//, "");
+              navHtml.push('<button type="button" class="docs-nav-btn' + (app.selectedDocKey === k ? " active" : "") + '" data-doc-select="' + escapeHtml(k) + '">' + escapeHtml(shortLabel) + "</button>");
+            });
+          }
+          document.getElementById("docsNav").innerHTML = navHtml.join("");
+
+          const viewer = document.getElementById("docsViewer");
+          if (!app.selectedDocKey) {
+            viewer.innerHTML = '<p style="color:var(--text-muted);">Nenhum documento carregado.</p>';
+          } else if (snap.diagrams && snap.diagrams[app.selectedDocKey]) {
+            const diag = snap.diagrams[app.selectedDocKey];
+            viewer.innerHTML =
+              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">' +
+                '<span class="mono">' + escapeHtml(app.selectedDocKey) + "</span>" +
+                '<div style="display:flex;gap:6px;">' +
+                  '<button type="button" class="btn btn-sm" id="btnZoomOut">Zoom -</button>' +
+                  '<button type="button" class="btn btn-sm" id="btnZoomReset">100%</button>' +
+                  '<button type="button" class="btn btn-sm" id="btnZoomIn">Zoom +</button>' +
+                  '<button type="button" class="btn btn-sm" id="btnDownloadExcalidraw">Baixar .excalidraw</button>' +
+                "</div>" +
+              "</div>" +
+              '<div class="diagram-canvas-wrap" id="excalidrawStage">' + renderExcalidrawSVG(diag, app.diagramZoom) + "</div>";
+
+            document.getElementById("btnZoomOut").onclick = function () { app.diagramZoom = Math.max(0.5, app.diagramZoom - 0.2); renderDocs(); };
+            document.getElementById("btnZoomReset").onclick = function () { app.diagramZoom = 1; renderDocs(); };
+            document.getElementById("btnZoomIn").onclick = function () { app.diagramZoom = Math.min(2.2, app.diagramZoom + 0.2); renderDocs(); };
+            document.getElementById("btnDownloadExcalidraw").onclick = function () {
+              const base = app.selectedDocKey.split("/").pop() || "diagram.excalidraw";
+              downloadBlob(base, JSON.stringify(diag, null, 2), "application/json");
+            };
+          } else {
+            const content = docMap[app.selectedDocKey] || "";
+            viewer.innerHTML =
+              '<div class="mono" style="color:var(--text-subtle);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);">' + escapeHtml(app.selectedDocKey) + "</div>" +
+              '<div class="md-view">' + renderMarkdownSafe(content) + "</div>";
+
+            viewer.querySelectorAll("[data-doc-link]").forEach(function (link) {
+              link.addEventListener("click", function (ev) {
+                const href = link.getAttribute("data-doc-link") || "";
+                if (/^https?:\/\//i.test(href)) return;
+                ev.preventDefault();
+                const baseDir = app.selectedDocKey.split("/").slice(0, -1).join("/");
+                const parts = (baseDir ? baseDir + "/" + href : href).split("/");
+                const stack = [];
+                parts.forEach(function (p) {
+                  if (!p || p === ".") return;
+                  if (p === "..") stack.pop();
+                  else stack.push(p);
+                });
+                const resolved = stack.join("/");
+                if (allKeys.indexOf(resolved) !== -1) {
+                  app.selectedDocKey = resolved;
+                  renderDocs();
+                } else {
+                  showToast("Referência local: " + resolved);
+                }
+              });
+            });
+          }
+
+          document.querySelectorAll("[data-doc-select]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              app.selectedDocKey = b.getAttribute("data-doc-select");
+              app.diagramZoom = 1;
+              renderDocs();
+            });
+          });
+        }
+
+        /* =====================================================================
+           RENDERIZAÇÃO: TIMELINE
+           ===================================================================== */
+        function renderTimeline() {
+          const snap = app.activeSnapshot;
+          const filter = document.getElementById("timelineFilter").value;
+          const events = [];
+
+          (snap.tasks || []).forEach(function (t) {
+            (t.transitions || []).forEach(function (tr) {
+              events.push({
+                type: "task",
+                date: tr.timestamp || t.updated_at || "",
+                title: t.id + ": " + (tr.from || "início") + " → " + tr.to,
+                detail: (tr.reason || "") + (tr.agent ? " (agente: " + tr.agent + ")" : "") + " — " + (t.title || "")
+              });
+            });
+          });
+
+          const decText = snap.decisions_md || "";
+          const adrRegex = /###\s+(ADR-\d+:\s*[^\n]+)([\s\S]*?)(?=###\s+ADR-|$)/g;
+          let mAdr;
+          while ((mAdr = adrRegex.exec(decText)) !== null) {
+            const title = mAdr[1].trim();
+            const block = mAdr[2] || "";
+            const dMatch = block.match(/\*\*Data:\*\*\s*([0-9T:\-+]+)/);
+            const decMatch = block.match(/\*\*Decisão:\*\*\s*([^\n]+)/);
+            events.push({
+              type: "decision",
+              date: dMatch ? dMatch[1] : "2026-12-06",
+              title: title,
+              detail: decMatch ? decMatch[1].trim() : "Decisão arquitetural registrada em decisions.md."
+            });
+          }
+
+          Object.keys(snap.journal || {}).forEach(function (jPath) {
+            const jText = snap.journal[jPath] || "";
+            const firstHeading = (jText.match(/^#\s+(.+)$/m) || [])[1] || jPath;
+            const dateMatch = jPath.match(/(\d{4}-\d{2}-\d{2})/);
+            events.push({
+              type: "journal",
+              date: dateMatch ? dateMatch[1] : "",
+              title: firstHeading,
+              detail: jText.replace(/^#.+$/m, "").trim().slice(0, 260)
+            });
+          });
+
+          const visible = events
+            .filter(function (e) { return filter === "all" || e.type === filter; })
+            .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+
+          if (visible.length === 0) {
+            document.getElementById("timelineContent").innerHTML = '<p style="color:var(--text-muted);">Nenhum evento registrado para este filtro.</p>';
+            return;
+          }
+
+          const badgeByType = {
+            task: '<span class="badge badge-blue">Tarefa</span>',
+            decision: '<span class="badge badge-amber">Decisão</span>',
+            journal: '<span class="badge badge-green">Diário</span>'
+          };
+
+          document.getElementById("timelineContent").innerHTML =
+            '<div class="timeline-list">' +
+            visible.map(function (ev) {
+              return (
+                '<div class="timeline-item">' +
+                  '<span class="timeline-dot"></span>' +
+                  '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:3px;">' +
+                    (badgeByType[ev.type] || "") +
+                    '<span class="mono" style="color:var(--text-subtle);">' + escapeHtml(ev.date || "sem data") + "</span>" +
+                    "<strong>" + escapeHtml(ev.title) + "</strong>" +
+                  "</div>" +
+                  '<div style="color:var(--text-muted);font-size:13px;">' + escapeHtml(ev.detail) + "</div>" +
+                "</div>"
+              );
+            }).join("") +
+            "</div>";
+        }
+
+        document.getElementById("timelineFilter").addEventListener("change", renderTimeline);
+
+        /* =====================================================================
+           RENDERIZAÇÃO: PLAYGROUND (Formulários Progressivos + Motor)
+           ===================================================================== */
+        const STEP_TITLES = [
+          { step: 1, label: "1. Essência (Obrigatório)" },
+          { step: 2, label: "2. Escopo e Experiência" },
+          { step: 3, label: "3. Dados, Acesso e Sucesso" },
+          { step: 4, label: "4. Técnico (Opcional / Delegável)" }
+        ];
+
+        function shouldHighlightConditional(field, modeAnswers) {
+          if (!field.conditionalOn) return false;
+          return field.conditionalOn.some(function (depId) {
+            const dep = modeAnswers[depId];
+            return dep && dep.state === "definido" && (dep.value || "").trim() !== "" && !/sem login|sem salvar|não há cobrança/i.test(dep.value);
+          });
+        }
+
+        function renderPlaygroundForm() {
+          const mode = app.formState.mode;
+          const container = document.getElementById("formContainer");
+          const modeAnswers = app.formState.answers[mode];
+          const fields = ArkhePromptEngine.getFieldsForMode(mode);
+          const html = [];
+
+          document.querySelectorAll(".mode-btn").forEach(function (b) {
+            b.setAttribute("aria-checked", b.getAttribute("data-mode") === mode ? "true" : "false");
+          });
+
+          if (mode === "novo_projeto") {
+            html.push('<div class="step-pills" role="navigation" aria-label="Etapas do formulário de novo projeto">');
+            STEP_TITLES.forEach(function (st) {
+              html.push('<button type="button" class="step-pill' + (app.formState.step === st.step ? " active" : "") + '" data-step="' + st.step + '">' + escapeHtml(st.label) + "</button>");
+            });
+            html.push("</div>");
+
+            if (app.formState.step === 4) {
+              html.push(
+                '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;margin-bottom:12px;background:var(--surface-alt);border-radius:var(--radius);">' +
+                  '<span style="font-size:12px;color:var(--text-muted);">Não tem preferência técnica? Delegue todas as escolhas desta etapa ao agente.</span>' +
+                  '<button type="button" class="btn btn-sm" id="btnDelegateStep4">Delegar toda a etapa técnica</button>' +
+                "</div>"
+              );
+            }
+          }
+
+          const visibleFields = mode === "novo_projeto"
+            ? fields.filter(function (f) { return f.step === app.formState.step; })
+            : fields;
+
+          visibleFields.forEach(function (f) {
+            const entry = modeAnswers[f.id] || { state: "definido", value: "" };
+            const isDefined = f.required || entry.state === "definido";
+            const showInput = isDefined || entry.state === "delegado" || entry.state === "pendente";
+            const condActive = shouldHighlightConditional(f, modeAnswers);
+
+            html.push('<div class="field-block">');
+            html.push('<div class="field-head">');
+            html.push('<label class="field-label" for="fld-' + escapeHtml(f.id) + '">' + escapeHtml(f.label) + (f.required ? ' <span style="color:var(--red-fg);">*</span>' : "") + (condActive ? ' <span class="badge badge-amber">Recomendado preencher</span>' : "") + "</label>");
+
+            if (!f.required) {
+              html.push('<select class="state-select" data-state-for="' + escapeHtml(f.id) + '" aria-label="Estado da decisão para ' + escapeHtml(f.label) + '">');
+              Object.keys(ArkhePromptEngine.STATE_LABELS).forEach(function (stKey) {
+                html.push('<option value="' + stKey + '"' + (entry.state === stKey ? " selected" : "") + ">" + escapeHtml(ArkhePromptEngine.STATE_LABELS[stKey]) + "</option>");
+              });
+              html.push("</select>");
+            } else {
+              html.push('<span class="badge">Obrigatório</span>');
+            }
+            html.push("</div>");
+
+            if (f.hint) {
+              html.push('<p class="field-hint">' + escapeHtml(f.hint) + "</p>");
+            }
+
+            if (showInput) {
+              const ph = entry.state === "delegado"
+                ? "Opcional: alguma observação para orientar o agente..."
+                : (entry.state === "pendente" ? "Opcional: qual sua dúvida sobre este ponto?" : (f.placeholder || ""));
+
+              if (f.type === "textarea") {
+                html.push('<textarea id="fld-' + escapeHtml(f.id) + '" class="textarea" data-input-for="' + escapeHtml(f.id) + '" placeholder="' + escapeHtml(ph) + '">' + escapeHtml(entry.value) + "</textarea>");
+              } else if (f.type === "select" && entry.state === "definido") {
+                html.push('<select id="fld-' + escapeHtml(f.id) + '" class="select" data-input-for="' + escapeHtml(f.id) + '">');
+                (f.options || []).forEach(function (opt) {
+                  const label = opt === "" ? "— Selecione (ou deixe em branco para omitir) —" : opt;
+                  html.push('<option value="' + escapeHtml(opt) + '"' + (entry.value === opt ? " selected" : "") + ">" + escapeHtml(label) + "</option>");
+                });
+                html.push("</select>");
+              } else {
+                html.push('<input type="text" id="fld-' + escapeHtml(f.id) + '" class="input" data-input-for="' + escapeHtml(f.id) + '" value="' + escapeHtml(entry.value) + '" placeholder="' + escapeHtml(ph) + '">');
+              }
+            }
+            html.push("</div>");
+          });
+
+          if (mode === "novo_projeto") {
+            html.push('<div style="display:flex;justify-content:space-between;margin-top:14px;">');
+            html.push(app.formState.step > 1
+              ? '<button type="button" class="btn btn-sm" id="btnPrevStep">← Etapa anterior</button>'
+              : "<span></span>");
+            html.push(app.formState.step < 4
+              ? '<button type="button" class="btn btn-primary btn-sm" id="btnNextStep">Próxima etapa →</button>'
+              : '<span style="font-size:12px;color:var(--green-fg);font-weight:600;">Formulário pronto — revise o prompt ao lado</span>');
+            html.push("</div>");
+          }
+
+          container.innerHTML = html.join("");
+
+          // Listeners do formulário
+          container.querySelectorAll("[data-step]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              app.formState.step = Number(b.getAttribute("data-step")) || 1;
+              renderPlaygroundForm();
+            });
+          });
+          const prevBtn = document.getElementById("btnPrevStep");
+          if (prevBtn) prevBtn.onclick = function () { app.formState.step = Math.max(1, app.formState.step - 1); renderPlaygroundForm(); };
+          const nextBtn = document.getElementById("btnNextStep");
+          if (nextBtn) nextBtn.onclick = function () { app.formState.step = Math.min(4, app.formState.step + 1); renderPlaygroundForm(); };
+
+          const delBtn = document.getElementById("btnDelegateStep4");
+          if (delBtn) {
+            delBtn.onclick = function () {
+              ArkhePromptEngine.NEW_PROJECT_FIELDS.forEach(function (f) {
+                if (f.step === 4) {
+                  app.formState.answers.novo_projeto[f.id] = { state: "delegado", value: "" };
+                }
+              });
+              persistDraftIfEnabled();
+              renderPlaygroundForm();
+              updatePromptPreview();
+              showToast("Etapa técnica delegada ao agente.");
+            };
+          }
+
+          container.querySelectorAll("[data-state-for]").forEach(function (sel) {
+            sel.addEventListener("change", function () {
+              const fid = sel.getAttribute("data-state-for");
+              app.formState.answers[mode][fid].state = sel.value;
+              if (sel.value === "nao_aplicavel") app.formState.answers[mode][fid].value = "";
+              persistDraftIfEnabled();
+              renderPlaygroundForm();
+              updatePromptPreview();
+            });
+          });
+
+          container.querySelectorAll("[data-input-for]").forEach(function (inp) {
+            inp.addEventListener("input", function () {
+              const fid = inp.getAttribute("data-input-for");
+              app.formState.answers[mode][fid].value = inp.value;
+              persistDraftIfEnabled();
+              updatePromptPreview();
+            });
+          });
+        }
+
+        function updatePromptPreview() {
+          const res = ArkhePromptEngine.composePrompt(app.formState);
+          const outEl = document.getElementById("promptOutput");
+          const warnEl = document.getElementById("promptWarnings");
+
+          if (app.manualEditedText !== null) {
+            outEl.value = app.manualEditedText;
+          } else {
+            outEl.value = res.prompt;
+          }
+
+          const warnHtml = res.warnings.map(function (w) {
+            const cls = w.level === "contradiction" ? "alert alert-red" : "alert";
+            return '<div class="' + cls + '">' + escapeHtml(w.message) + "</div>";
+          });
+          warnEl.innerHTML = warnHtml.join("");
+
+          const chars = outEl.value.length;
+          const approxTokens = Math.ceil(chars / 4);
+          document.getElementById("promptStats").textContent = chars + " caracteres (~" + approxTokens + " tokens est.)";
+        }
+
+        document.querySelectorAll(".mode-btn").forEach(function (b) {
+          b.addEventListener("click", function () {
+            app.formState.mode = b.getAttribute("data-mode");
+            if (app.manualEditedText === null) {
+              persistDraftIfEnabled();
+            }
+            renderPlaygroundForm();
+            updatePromptPreview();
+          });
+        });
+
+        /* Edição manual do prompt */
+        const chkManual = document.getElementById("chkManualEdit");
+        const promptTa = document.getElementById("promptOutput");
+        const btnRestore = document.getElementById("btnRestoreGenerated");
+
+        chkManual.addEventListener("change", function () {
+          if (chkManual.checked) {
+            app.manualEditedText = promptTa.value;
+            promptTa.removeAttribute("readonly");
+            btnRestore.style.display = "inline-flex";
+            promptTa.focus();
+          } else {
+            app.manualEditedText = null;
+            promptTa.setAttribute("readonly", "");
+            btnRestore.style.display = "none";
+            updatePromptPreview();
+          }
+        });
+
+        promptTa.addEventListener("input", function () {
+          if (chkManual.checked) {
+            app.manualEditedText = promptTa.value;
+            const chars = promptTa.value.length;
+            document.getElementById("promptStats").textContent = chars + " caracteres (~" + Math.ceil(chars / 4) + " tokens est.) [editado]";
+          }
+        });
+
+        btnRestore.addEventListener("click", function () {
+          app.manualEditedText = null;
+          chkManual.checked = false;
+          promptTa.setAttribute("readonly", "");
+          btnRestore.style.display = "none";
+          updatePromptPreview();
+          showToast("Prompt restaurado a partir do formulário.");
+        });
+
+        /* Copiar, Exportar MD/TXT, Exportar/Importar JSON, Persistência e Histórico */
+        document.getElementById("btnCopyPrompt").addEventListener("click", async function () {
+          const result = await copyTextWithFallback(promptTa.value, promptTa);
+          if (result.ok) showToast("Prompt copiado para a área de transferência.");
+          else showToast("Texto selecionado — pressione Ctrl+C (ou Cmd+C) para copiar.");
+        });
+
+        document.getElementById("btnExportMd").addEventListener("click", function () {
+          downloadBlob("prompt-arkhe-" + app.formState.mode + ".md", promptTa.value, "text/markdown;charset=utf-8");
+        });
+        document.getElementById("btnExportTxt").addEventListener("click", function () {
+          downloadBlob("prompt-arkhe-" + app.formState.mode + ".txt", promptTa.value, "text/plain;charset=utf-8");
+        });
+
+        document.getElementById("btnExportAnswers").addEventListener("click", function () {
+          downloadBlob("respostas-arkhe.json", ArkhePromptEngine.exportAnswersJSON(app.formState), "application/json;charset=utf-8");
+          showToast("Respostas exportadas em JSON.");
+        });
+
+        document.getElementById("btnImportAnswers").addEventListener("click", function () {
+          document.getElementById("importJsonInput").click();
+        });
+
+        document.getElementById("importJsonInput").addEventListener("change", async function (ev) {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          try {
+            const txt = await file.text();
+            app.formState = ArkhePromptEngine.importAnswersJSON(txt);
+            app.manualEditedText = null;
+            chkManual.checked = false;
+            promptTa.setAttribute("readonly", "");
+            btnRestore.style.display = "none";
+            persistDraftIfEnabled();
+            renderPlaygroundForm();
+            updatePromptPreview();
+            showToast("Respostas importadas com sucesso.");
+          } catch (err) {
+            showToast("Erro ao importar JSON: " + err.message);
+          }
+          ev.target.value = "";
+        });
+
+        document.getElementById("btnResetForm").addEventListener("click", function () {
+          app.formState = ArkhePromptEngine.createInitialState();
+          app.manualEditedText = null;
+          chkManual.checked = false;
+          promptTa.setAttribute("readonly", "");
+          btnRestore.style.display = "none";
+          SafeStorage.remove("arkhe_draft_v1");
+          renderPlaygroundForm();
+          updatePromptPreview();
+          showToast("Formulário limpo.");
+        });
+
+        chkPersist.addEventListener("change", function () {
+          app.persistLocal = chkPersist.checked;
+          SafeStorage.set("arkhe_persist_enabled", app.persistLocal ? "1" : "0");
+          if (app.persistLocal) {
+            persistDraftIfEnabled();
+            showToast(SafeStorage.isPersistent() ? "Salvamento local ativado." : "localStorage indisponível: usando memória desta aba.");
+          } else {
+            SafeStorage.remove("arkhe_draft_v1");
+            showToast("Rascunho local removido.");
+          }
+        });
+
+        function renderHistory() {
+          const box = document.getElementById("historyList");
+          if (app.history.length === 0) {
+            box.textContent = "Nenhum prompt salvo no histórico.";
+            return;
+          }
+          box.innerHTML = app.history.map(function (item, idx) {
+            return (
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">' +
+                "<div><strong>" + escapeHtml(item.label) + '</strong> <span class="mono" style="color:var(--text-subtle);">' + escapeHtml(item.saved_at) + "</span></div>" +
+                '<button type="button" class="btn btn-sm" data-restore-hist="' + idx + '">Carregar</button>' +
+              "</div>"
+            );
+          }).join("");
+
+          box.querySelectorAll("[data-restore-hist]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              const item = app.history[Number(b.getAttribute("data-restore-hist"))];
+              if (!item) return;
+              if (item.answers_json) {
+                try { app.formState = ArkhePromptEngine.importAnswersJSON(item.answers_json); } catch (_e) { /* ignore */ }
+              }
+              app.manualEditedText = item.manual ? item.prompt : null;
+              chkManual.checked = Boolean(item.manual);
+              if (item.manual) {
+                promptTa.removeAttribute("readonly");
+                btnRestore.style.display = "inline-flex";
+              } else {
+                promptTa.setAttribute("readonly", "");
+                btnRestore.style.display = "none";
+              }
+              renderPlaygroundForm();
+              updatePromptPreview();
+              showToast("Item do histórico restaurado.");
+            });
+          });
+        }
+
+        document.getElementById("btnSaveHistory").addEventListener("click", function () {
+          const meta = ArkhePromptEngine.MODE_META[app.formState.mode];
+          app.history.unshift({
+            label: meta ? meta.title : app.formState.mode,
+            saved_at: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+            prompt: promptTa.value,
+            manual: app.manualEditedText !== null,
+            answers_json: ArkhePromptEngine.exportAnswersJSON(app.formState)
+          });
+          if (app.history.length > 15) app.history.length = 15;
+          SafeStorage.set("arkhe_history_v1", JSON.stringify(app.history));
+          renderHistory();
+          showToast("Prompt salvo no histórico.");
+        });
+
+        document.getElementById("btnClearHistory").addEventListener("click", function () {
+          app.history = [];
+          SafeStorage.remove("arkhe_history_v1");
+          renderHistory();
+          showToast("Histórico limpo.");
+        });
+
+        function renderAllDataTabs() {
+          renderOverview();
+          renderKanban();
+          renderDocs();
+          renderTimeline();
+        }
+
+        renderPlaygroundForm();
+        updatePromptPreview();
+        renderHistory();
+        renderAllDataTabs();
+      })();
+    }
+  </script>
+</body>
+</html>

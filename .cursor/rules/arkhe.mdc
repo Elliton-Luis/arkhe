@@ -1,0 +1,11 @@
+---
+description: Protocolo central Arkhe V1 — roteamento de memoria persistente, tarefas Kanban e skills sob demanda.
+globs:
+alwaysApply: true
+---
+
+# Adaptador Arkhe V1 para Cursor
+
+1. Siga as instruções centrais definidas em `AGENTS.md` e as regras de processo em `.arkhe/protocol.md`.
+2. Antes de qualquer implementação, leia `.arkhe/state.md` e separe/atualize a tarefa correspondente em `.arkhe/tasks/ARK-XXX.json`.
+3. Carregue sob demanda apenas as skills necessárias diretamente da fonte única em `.agents/skills/<nome>/SKILL.md`.

@@ -1,0 +1,39 @@
+{
+  "arkhe_version": "1.0.0",
+  "protocol_version": "1.0.0",
+  "language": "pt-BR",
+  "task_prefix": "ARK",
+  "kanban_states": [
+    "backlog",
+    "especificacao",
+    "pronto",
+    "implementacao",
+    "validacao",
+    "concluido",
+    "bloqueado",
+    "cancelado"
+  ],
+  "complexity_levels": [
+    "simples",
+    "moderada",
+    "critica"
+  ],
+  "limits": {
+    "max_review_cycles": 3,
+    "require_system_clock_timestamps": true,
+    "forbid_simulated_independent_review": true
+  },
+  "paths": {
+    "protocol": ".arkhe/protocol.md",
+    "project": ".arkhe/project.md",
+    "state": ".arkhe/state.md",
+    "decisions": ".arkhe/decisions.md",
+    "tasks_dir": ".arkhe/tasks",
+    "specs_dir": ".arkhe/specs",
+    "journal_dir": ".arkhe/journal",
+    "metrics_dir": ".arkhe/metrics",
+    "docs_dir": "docs",
+    "snapshot": ".arkhe/snapshot.js",
+    "skills_dir": ".agents/skills"
+  }
+}
