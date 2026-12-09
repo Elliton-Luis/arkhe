@@ -339,6 +339,10 @@ test("protocol sections cited as §N exist", () => {
   for (const file of files)
     for (const match of read(file).matchAll(/protocol\.md`?\s*§(\d+)/g)) assert.ok(sectionNumbers.has(match[1]), `${file}: protocol §${match[1]} does not exist`);
 });
+test("Git rule forbids AI co-author trailers", () => {
+  assert.match(read(".arkhe/protocol.md"), /nunca adicione `Co-Authored-By`/);
+  assert.match(read("AGENTS.md"), /Nunca adicione `Co-Authored-By`/);
+});
 test("adapters point to AGENTS.md", () => {
   for (const file of ["CLAUDE.md", "GEMINI.md", ".cursor/rules/arkhe.mdc"]) assert.match(read(file), /AGENTS\.md/);
 });

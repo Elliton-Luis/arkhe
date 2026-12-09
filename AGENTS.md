@@ -60,3 +60,4 @@ A única fonte de verdade das skills é `.agents/skills/<nome>/SKILL.md`:
 - Com Git, trabalhe num branch por entrega (`feat/ARK-XXX-...`), nunca direto no principal e nunca com force push (`.arkhe/protocol.md` §5).
 - Revisão só vale feita por outro agente; o próprio autor registra `sem revisão` (`.arkhe/protocol.md` §3).
 - Código (identificadores, comentários, arquivos) e mensagens de commit sempre em **inglês**, salvo pedido expresso do usuário (`.arkhe/code-rules.md` §3).
+- Nunca adicione `Co-Authored-By` ou outra atribuição a IA em commits, PRs ou merges (`.arkhe/protocol.md` §5).

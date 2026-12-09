@@ -80,8 +80,9 @@ Quando o projeto usa Git:
 1. **Um branch por entrega:** tarefa única ou tarefa mãe ganha um branch criado a partir do branch principal, no formato `<tipo>/ARK-XXX-descricao-curta` (ex.: `feat/ARK-012-cadastro-clientes`, `fix/ARK-020-total-negativo`). As filhas trabalham no branch da mãe.
 2. **Nunca** faça commit direto no branch principal.
 3. **Commits pequenos**, em inglês, citando o ID (ex.: `ARK-012-02: add customer form validation`).
-4. **Integração por merge request/PR** quando houver remoto, depois de validação e revisão. Nunca force push, nunca reescreva histórico compartilhado, nunca faça merge passando por cima de teste ou revisão reprovados.
-5. Branch, commit, push e merge só com autorização do usuário (§6).
+4. **Sem coautoria de IA:** nunca adicione `Co-Authored-By` (nem outra linha de atribuição a agente ou ferramenta) em commits, PRs ou merges. O autor do commit é o usuário.
+5. **Integração por merge request/PR** quando houver remoto, depois de validação e revisão. Nunca force push, nunca reescreva histórico compartilhado, nunca faça merge passando por cima de teste ou revisão reprovados.
+6. Branch, commit, push e merge só com autorização do usuário (§6).
 
 ---
 
