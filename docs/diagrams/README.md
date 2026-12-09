@@ -1,6 +1,6 @@
 # Diagramas Editáveis (`.excalidraw`)
 
-Os diagramas do projeto utilizam o formato aberto JSON do **Excalidraw** (`.excalidraw`). Eles podem ser visualizados diretamente na aba **Documentation** do `painel.html` (offline) ou editados em qualquer instância local/web do Excalidraw e extensões de editor (VS Code / Cursor Excalidraw extension).
+Os diagramas do projeto utilizam o formato aberto JSON do **Excalidraw** (`.excalidraw`). Eles podem ser visualizados diretamente na aba **Documentos** do `painel.html` (offline) ou editados em qualquer instância local/web do Excalidraw e extensões de editor (VS Code / Cursor Excalidraw extension).
 
 ## Quando Criar ou Atualizar Diagramas
 

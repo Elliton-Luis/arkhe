@@ -21,16 +21,18 @@ O instalador (idempotente, sem commit/push):
 - cria `docs/arkhe/` na raiz: a **memória do projeto** (estado, decisões, tarefas), versionada com o seu código. Nunca sobrescreve o que já existe;
 - não altera nenhum arquivo do próprio Arkhe: para atualizar, basta `git pull` dentro de `arkhe/`.
 
+**Privacidade do histórico:** a pasta `arkhe/` fica fora do Git do seu projeto. Os commits de quem mantém o Arkhe ficam só em `arkhe/.git`, na sua máquina, e servem apenas para o `git pull` de atualização; eles nunca entram no histórico nem no GitHub do seu projeto.
+
 Depois, **abra `arkhe/painel.html`** no navegador (duplo clique, offline), escolha o que quer fazer na tela **Início** e cole o prompt gerado no seu agente. Ou fale direto com o agente: ele lê o `AGENTS.md` da raiz.
 
 ## O que cada parte faz
 
 | Parte | Função |
 | :--- | :--- |
-| `painel.html` | Painel offline: **Início** (assistente passo a passo que gera prompts) e **Meu projeto** (Resumo, Tarefas, Documentos e Histórico). |
+| `painel.html` + `panel/` | Painel offline: **Início** (assistente passo a passo que gera prompts) e **Meu projeto** (Resumo, Tarefas, Documentos e Histórico). O HTML só carrega os arquivos de `panel/` (estilos e scripts, um por responsabilidade). |
 | `AGENTS.md` + `.agents/skills/` | Protocolo de entrada e 16 skills carregadas só quando necessárias. |
 | `.arkhe/` | Core do processo: protocolo, regras, schemas, modelos e a semente da memória (`seed/`). |
-| `docs/arkhe/` (no seu projeto) | Memória enxuta e versionada: estado, decisões, tarefas (`tasks/ARK-XXX.json`), specs, diário e métricas. |
+| `docs/arkhe/` (no seu projeto) | Memória enxuta e versionada: estado, decisões, tarefas (`tasks/ARK-XXX.json`), specs e diário (só marcos). As métricas o painel calcula das transições das tarefas. |
 | `docs/` | Modelos de documentação viva. A documentação real do seu projeto é escrita em `docs/` na **raiz do projeto**, fora do Arkhe. |
 | `install.sh` / `install.cmd` | Configura `.gitignore`, o arquivo de entrada da IA e `docs/arkhe/` do projeto. |
 
@@ -51,7 +53,7 @@ Veja prompts reais gerados em [`examples/`](./examples/README.md).
 node tests/run-tests.mjs
 ```
 
-Testa o motor de prompts e a consistência de skills, links, JSONs e diagramas. Sem dependências.
+Testa o motor de prompts, a lógica do painel (métricas, filtro de pastas) e a consistência de skills, links, JSONs, exemplos e diagramas. Sem dependências. Depois de mudar o motor de prompts, rode `node scripts/build-examples.mjs` para regenerar `examples/`.
 
 ## Compatibilidade (o que foi e não foi verificado)
 

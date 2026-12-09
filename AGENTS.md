@@ -5,9 +5,9 @@ Este projeto utiliza o **Arkhe V1** (scaffolding de engenharia de software orien
 ## 0. Layout
 
 - **Core** (`<projeto>/arkhe/`, ignorado pelo Git, atualizado com `git pull`): protocolo, regras, skills e painel. Os caminhos `.arkhe/` e `.agents/skills/` deste arquivo são **relativos à pasta do Arkhe**. Nunca grave dados do projeto no core.
-- **Memória do projeto** (`docs/arkhe/` na raiz do projeto, **versionada** junto com o código): `state.md`, `project.md`, `decisions.md`, `tasks/`, `specs/`, `journal/` e `metrics/`. Criada pelo instalador a partir de `.arkhe/seed/`; modelos em `.arkhe/templates/` e schemas em `.arkhe/schemas/`.
+- **Memória do projeto** (`docs/arkhe/` na raiz do projeto, **versionada** junto com o código): `state.md`, `project.md`, `decisions.md`, `tasks/`, `specs/` e `journal/` (só marcos). Criada pelo instalador a partir de `.arkhe/seed/`; modelos em `.arkhe/templates/` e schemas em `.arkhe/schemas/`.
 - **Documentação do projeto** (`docs/` na raiz do projeto): arquitetura, fluxos, módulos e diagramas (modelos em `docs/` da pasta do Arkhe).
-- **Não leia `painel.html` inteiro** (≈160 KB): ele é a interface humana, não instrução para o agente.
+- **Não leia `painel.html` nem `panel/`**: são a interface humana, não instrução para o agente.
 
 ## 1. Como Operar Neste Repositório (Carregamento Progressivo)
 
@@ -28,9 +28,9 @@ Este projeto utiliza o **Arkhe V1** (scaffolding de engenharia de software orien
 
 A única fonte de verdade das skills é `.agents/skills/<nome>/SKILL.md`:
 
-- `arkhe` — Orquestrador central, separação de tarefas Kanban, classificação (`simples | moderada | critica`) e métricas.
+- `arkhe` — Orquestrador central: classificação (`simples | moderada | critica`), as 10 etapas da pipeline e a regra de retorno.
 - `tasks` — Criação e quebra de tarefas: tarefa única ou mãe com filhas (uma filha por responsabilidade e papel), `depends_on`, checklist e fechamento da mãe.
-- `simple-mode` — Modo simples do orquestrador: PRD simples na tarefa JSON, implementação direta e revisão só acima do limite de tamanho.
+- `simple-mode` — Modo simples do orquestrador: PRD simples na tarefa JSON, implementação direta e revisor (outro agente) só acima do limite de tamanho.
 - `grill-me` — Investigação de ambiguidades (1 pergunta por vez + recomendação).
 - `spec-driven` — Especificações verificáveis em `docs/arkhe/specs/` (explícito vs. delegado vs. inferido).
 - `frontend-design` — Spec de design da interface (`design.md` gerado em `docs_dir`: tokens, componentes e estados, layout, acessibilidade); só em tarefas com UI.
@@ -38,10 +38,10 @@ A única fonte de verdade das skills é `.agents/skills/<nome>/SKILL.md`:
 - `implementation` — Alterações incrementais fiéis aos contratos, sem refatoração fora do escopo.
 - `tdd` — Testes orientados a comportamento, contratos e regressão.
 - `debugging` — Reprodução, evidências e isolamento de causa raiz antes de editar código.
-- `review` — Auditoria por gravidade com evidências (reprovação retorna a tarefa para `implementacao`).
+- `review` — Auditoria por gravidade com evidências, feita por outro agente (reprovação retorna a tarefa para `implementacao`).
 - `simplifier` — Remoção de complexidade acidental preservando comportamento e testes.
 - `security` — Análise da superfície de ataque real sem promessas falsas de segurança absoluta.
-- `documentation` — Sincronização de `docs/`, diagramas `.excalidraw`, `state.md` e `journal/`.
+- `documentation` — Sincronização de `docs/`, diagramas `.excalidraw`, `state.md` e `journal/` (só marcos).
 - `teaching` — Ensino interativo sob demanda baseado no código real (somente leitura).
 - `caveman` — Comunicação e resumos concisos sem perda de precisão técnica.
 
@@ -56,5 +56,7 @@ A única fonte de verdade das skills é `.agents/skills/<nome>/SKILL.md`:
 
 - Obtenha timestamps do **relógio real do sistema operacional** (nunca invente horários, tokens ou saídas de testes).
 - Diferencie validações em: `Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`.
-- Nunca armazene segredos/credenciais no core nem em `docs/arkhe/` e nunca execute `commit`, `push`, deploy ou operações destrutivas sem autorização explícita.
+- Nunca armazene segredos/credenciais no core nem em `docs/arkhe/` e nunca execute `commit`, `push`, merge, deploy ou operações destrutivas sem autorização explícita.
+- Com Git, trabalhe num branch por entrega (`feat/ARK-XXX-...`), nunca direto no principal e nunca com force push (`.arkhe/protocol.md` §5).
+- Revisão só vale feita por outro agente; o próprio autor registra `sem revisão` (`.arkhe/protocol.md` §3).
 - Código (identificadores, comentários, arquivos) e mensagens de commit sempre em **inglês**, salvo pedido expresso do usuário (`.arkhe/code-rules.md` §3).

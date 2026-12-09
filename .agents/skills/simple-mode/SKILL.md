@@ -1,43 +1,26 @@
 ---
 name: simple-mode
-description: Fluxo curto do orquestrador para tarefas simples - PRD simples na propria tarefa JSON, implementacao direta e revisao apenas se o diff passar do limite. Use quando a tarefa for classificada como simples (ajuste localizado, texto, config trivial, bug obvio).
+description: Fluxo curto para tarefas simples (ajuste localizado, texto, config trivial, bug óbvio): PRD na própria tarefa JSON, implementação direta e revisão só acima do limite; use quando a tarefa for classificada como simples.
 ---
 
-# Skill: simple-mode
+# simple-mode
 
-## Descrição precisa
-Modo simples do orquestrador (`arkhe`): troca a pipeline por três passos (PRD simples → implementação → revisão condicional). O PRD simples é a **própria tarefa JSON**, sem arquivo de spec, diário ou ADR.
+Entregar o pequeno com o mínimo de leitura, arquivos e tokens, sem perder critério de aceite e evidência.
 
-## Condições de acionamento
-- Tarefa classificada como `simples` (`.arkhe/protocol.md` §2): ajuste visual localizado, texto, config trivial, bug óbvio, sem impacto em contratos, dados ou segurança.
-- Nunca para autenticação, autorização, pagamentos, dados pessoais, migração de dados, integrações externas ou mudança de contrato/API: nesses casos use a pipeline normal.
+## Faça
+1. Confirme que é `simples` (`.arkhe/protocol.md` §2). Auth, autorização, pagamentos, dados pessoais, migração, integração externa ou mudança de contrato/API: use a pipeline normal (`arkhe`).
+2. Crie `docs/arkhe/tasks/ARK-XXX.json` com `complexity: "simples"`, `spec_ref: null`, `summary` (problema e resultado em 1–2 frases), até 3 `acceptance_criteria` verificáveis e `affected_modules`. Dúvida real: uma pergunta curta (`.arkhe/conversation-rules.md` §3); se revelar que não é simples, reclassifique.
+3. Implemente pela skill `implementation`, lendo só os arquivos tocados (localize por busca). Rode os testes que cobrem esses arquivos ou a verificação manual possível.
+4. Bugfix em projeto com testes: adicione teste de regressão que falha sem a correção (`tdd`).
+5. Revisão: diff acima de `limits.simple_review_max_lines` linhas ou `limits.simple_review_max_files` arquivos (`.arkhe/config.json`), ou que toque núcleo compartilhado (config global, persistência base, middleware, utilitário de vários módulos): `review` por um subagente revisor (única exceção a "sem subagentes em tarefa simples"); sem suporte a subagentes, revise numa sessão nova após `/clear`. Abaixo disso, sem revisão: registre `sem revisão`.
+6. Preencha `validation` com o status real, anexe as transições até `concluido` e escreva em `docs/arkhe/state.md` uma linha com o que mudou e o ponto de retomada.
 
-## Objetivo
-Entregar o pequeno sem cerimônia: o mínimo de leitura, de arquivos gerados e de tokens, mantendo critério de aceite e evidência de teste.
+## Não faça
+- Não crie spec, ADR nem entrada em `journal/`.
+- Não refatore fora do escopo; se o diff precisar crescer de verdade, reclassifique como `moderada`.
+- Não pule testes existentes dos arquivos alterados.
 
-## Entradas necessárias
-- Pedido do usuário e `docs/arkhe/state.md`.
-- Apenas os arquivos que a mudança toca (localize por busca, não leia módulos inteiros).
-
-## Procedimento
-1. **PRD simples (orquestrador):** crie `docs/arkhe/tasks/ARK-XXX.json` com `complexity: "simples"`, `spec_ref: null` e só o essencial:
-   - `summary`: o problema e o resultado esperado, em 1–2 frases;
-   - `acceptance_criteria`: no máximo 3 critérios verificáveis;
-   - `affected_modules`: os arquivos prováveis.
-   Se surgir dúvida real, faça **uma** pergunta curta (`.arkhe/conversation-rules.md` §3); se ela mostrar que a tarefa não é simples, reclassifique e saia deste modo.
-2. **Implementação (implementador):** siga `implementation` dentro do escopo do PRD e rode os testes que cobrem os arquivos alterados (ou a verificação manual possível). Em `bugfix`, se o projeto tiver testes automatizados, adicione um teste de regressão que falhe sem a correção (`tdd`). Registre o status real em `validation`.
-3. **Revisão condicional (revisor):** acione `review` se o diff passar de `limits.simple_review_max_lines` linhas alteradas ou `limits.simple_review_max_files` arquivos (`.arkhe/config.json`), se tocar núcleo compartilhado (configuração global, persistência base, middleware, utilitários usados por vários módulos) ou algo listado como proibido acima. Fora desses casos, registre `auto-revisão sequencial`.
-4. **Fechamento:** mova a tarefa para `concluido` com as transições reais e atualize em `docs/arkhe/state.md` uma linha com o que mudou e o ponto de retomada.
-
-## Resultado esperado
-- Uma tarefa JSON curta, a mudança aplicada e o status de validação honesto; revisão registrada quando o tamanho exigir.
-
-## Critérios de conclusão
-- Todos os critérios de aceite do PRD verificados com evidência ou marcados `Não testado` com o motivo.
-- Diff restrito aos `affected_modules` (ou a tarefa foi atualizada explicando o desvio).
-- Revisão feita quando o limite foi ultrapassado.
-
-## Restrições
-- Não crie spec em `docs/arkhe/specs/`, entrada em `journal/` nem ADR neste modo.
-- Não refatore fora do escopo; se o diff crescer além do limite por necessidade real, a tarefa deixa de ser simples: reclassifique como `moderada`.
-- Não pule testes existentes que cubram os arquivos alterados.
+## Pronto quando
+- Cada critério de aceite tem evidência ou está `Não testado` com motivo.
+- Diff restrito a `affected_modules` (ou desvio explicado na tarefa).
+- Revisão por outro agente feita quando o limite foi ultrapassado; caso contrário, `sem revisão` registrado.

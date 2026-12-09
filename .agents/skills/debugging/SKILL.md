@@ -1,40 +1,25 @@
 ---
 name: debugging
-description: Diagnostica falhas reproduzindo o erro, coletando evidencias, formulando hipoteses testaveis e isolando a causa raiz antes de modificar qualquer codigo.
+description: Diagnostica falhas reproduzindo o erro, testando hipóteses e isolando a causa raiz antes de mudar código; use em relato de bug ou falha inesperada de teste, build ou execução.
 ---
 
-# Skill: debugging
+# debugging
 
-## Descrição precisa
-Processo disciplinado de investigação e correção de defeitos baseado em evidências e isolamento de causa raiz, eliminando tentativas aleatórias ("chutes").
+Corrigir a causa raiz na primeira intervenção limpa, sem chutes.
 
-## Condições de acionamento
-- Modo "Corrigir um problema" do painel ou relato de bug/erro pelo usuário.
-- Falha inesperada em testes, build ou execução durante o desenvolvimento.
+## Faça
+1. Parta do sintoma, mensagem de erro, stack trace ou passos informados e reproduza de forma consistente (teste, comando ou fluxo determinístico). Sem reprodução, colete mais evidência antes de editar.
+2. Rastreie o fluxo da entrada até o ponto onde o estado diverge do contrato.
+3. Formule hipóteses explícitas e teste uma variável por vez (leitura cirúrgica, log temporário, teste mínimo).
+4. Confirme por que o estado inválido nasceu, não só onde explodiu.
+5. Remova a instrumentação temporária, aplique a correção mínima na causa e adicione teste de regressão que falha sem ela (`tdd`).
+6. Verifique consumidores e fluxos vizinhos.
+7. Registre causa raiz e validação na tarefa `ARK-XXX.json`.
 
-## Objetivo
-Encontrar e corrigir a causa raiz exata do defeito na primeira intervenção limpa, prevenindo recorrência.
+## Não faça
+- Não aplique correções especulativas em cascata.
+- Não mascare sintoma silenciando exceção ou com `try/catch` genérico.
 
-## Entradas necessárias
-- Relato do sintoma, mensagem de erro, stack trace ou passos informados.
-- Código dos módulos envolvidos e histórico recente pertinente.
-
-## Procedimento
-1. **Reproduza o problema** de forma consistente (via teste automatizado, comando CLI ou fluxo determinístico). Se não for reproduzível de imediato, colete evidências adicionais antes de editar código.
-2. **Rastreie o fluxo de dados/execução** da entrada até o ponto exato onde o estado diverge do contrato esperado.
-3. **Formule hipóteses explícitas** e teste uma variável por vez usando leitura cirúrgica, logs temporários ou testes mínimos.
-4. **Confirme a causa raiz** (por que o estado inválido nasceu, não apenas onde o erro explodiu).
-5. Remova qualquer instrumentação temporária de diagnóstico, aplique a correção mínima na causa raiz e adicione teste de regressão (`tdd`).
-6. Verifique se módulos consumidores ou fluxos vizinhos sofreram regressão.
-
-## Resultado esperado
-- Causa raiz documentada, correção mínima aplicada e validada por teste de regressão ou reprodução objetiva.
-
-## Critérios de conclusão
-- O cenário que antes falhava agora passa de forma determinística.
-- A suíte de testes existente continua aprovada.
-- A causa raiz e a validação foram registradas na tarefa `ARK-XXX.json` (e no `journal/` se o bug for relevante).
-
-## Restrições
-- **Proibido** aplicar "correções especulativas" em cascata sem entender por que o erro ocorria.
-- Não mascare sintomas silenciando exceções ou adicionando `try/catch` genérico que esconde dados corrompidos.
+## Pronto quando
+- O cenário que falhava passa de forma determinística e os testes existentes seguem verdes.
+- Causa raiz e evidência registradas na tarefa.

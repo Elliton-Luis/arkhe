@@ -1,7 +1,7 @@
 @echo off
-rem Arkhe - atalho do instalador para Windows (PowerShell ou CMD).
-rem Usa o sh.exe que ja vem com o Git for Windows e roda o MESMO install.sh.
-rem Uso (na raiz do projeto):  arkhe\install.cmd [--ai claude] [--yes] [--help]
+rem Arkhe - installer shortcut for Windows (PowerShell or CMD).
+rem Uses the sh.exe bundled with Git for Windows to run the SAME install.sh.
+rem Usage (from the project root):  arkhe\install.cmd [--ai claude] [--yes] [--help]
 setlocal
 
 set "GIT_EXEC="
@@ -11,7 +11,7 @@ if not defined GIT_EXEC (
   exit /b 1
 )
 
-rem git --exec-path = <Git>\mingw64\libexec\git-core (ou clangarm64/mingw32)
+rem git --exec-path = <Git>\mingw64\libexec\git-core (or clangarm64/mingw32)
 set "SH=%GIT_EXEC%\..\..\..\bin\sh.exe"
 if not exist "%SH%" set "SH=%GIT_EXEC%\..\..\..\usr\bin\sh.exe"
 if not exist "%SH%" (

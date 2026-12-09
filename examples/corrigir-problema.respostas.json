@@ -1,0 +1,18 @@
+{
+  "arkhe_export": "answers_v1",
+  "exported_at": "2026-12-06T00:00:00.000Z",
+  "mode": "bugfix",
+  "step": 1,
+  "answers": {
+    "bugfix": {
+      "sintoma": {
+        "state": "definido",
+        "value": "Ao exportar o CSV, acentos aparecem quebrados no Excel."
+      },
+      "passos_reproducao": {
+        "state": "definido",
+        "value": "1. Emito um recibo com 'João'  2. Exporto o CSV  3. Abro no Excel"
+      }
+    }
+  }
+}

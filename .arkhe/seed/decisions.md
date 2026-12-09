@@ -22,6 +22,6 @@
 - **Origem:** Definido pelo usuário
 - **Status:** Aceita
 - **Contexto:** Necessidade de conduzir o desenvolvimento assistido por IA com previsibilidade, memória persistente, tarefas rastreáveis em JSON e baixo desperdício de tokens, sem acoplar o software final a nenhum framework ou plataforma.
-- **Decisão:** Manter o core do Arkhe em `arkhe/` (ignorado pelo Git) e a memória do projeto (estado, decisões, tarefas Kanban, specs, diário e métricas) em `docs/arkhe/`, versionada junto com o código; `arkhe/.agents/skills/` é a fonte única das skills.
+- **Decisão:** Manter o core do Arkhe em `arkhe/` (ignorado pelo Git) e a memória do projeto (estado, decisões, tarefas Kanban, specs e diário) em `docs/arkhe/`, versionada junto com o código; `arkhe/.agents/skills/` é a fonte única das skills.
 - **Justificativa e Trade-offs:** Mantém zero dependências de runtime na aplicação desenvolvida e total portabilidade entre agentes (Codex, Claude Code, Cursor, OpenCode, Gemini CLI, Antigravity) e sistemas operacionais.
 - **Arquivos / Módulos afetados:** `AGENTS.md`, `docs/arkhe/`, `arkhe/`.

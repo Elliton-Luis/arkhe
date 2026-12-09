@@ -1,43 +1,29 @@
 ---
 name: security
-description: Avalia a superficie de ataque real do projeto (autenticacao, autorizacao, segredos, validacao, injecoes, XSS, dependencias, dados pessoais e deploy) sem falsas promessas de seguranca absoluta.
+description: Avalia a superfície de ataque real (auth, autorização, segredos, validação de entrada, injeções, XSS, dependências, dados pessoais, deploy) sem prometer segurança absoluta; use em tarefa crítica, em mudança que toque esses pontos ou no check-up antes de publicar.
 ---
 
-# Skill: security
+# security
 
-## Descrição precisa
-Análise prática de segurança proporcional à superfície de ataque real do código e da configuração do projeto.
+Encontrar e mitigar ou reportar vulnerabilidades exploráveis antes da entrega.
 
-## Condições de acionamento
-- Tarefas `criticas`.
-- Qualquer alteração envolvendo autenticação, autorização, sessões, pagamentos, upload/leitura de arquivos, HTML dinâmico, SQL/comandos shell, APIs externas, dados pessoais (LGPD/PII) ou configuração de deploy.
-- Modo "Realizar um check-up antes da publicação".
+## Faça
+1. Leia os arquivos alterados, as entradas de dados externos, os manifestos de dependências, a config de ambiente e os requisitos de segurança/PII em `docs/arkhe/project.md` e `docs/arkhe/specs/`.
+2. Mapeie a superfície real: entradas não confiáveis, fronteiras de rede, arquivos e DOM, credenciais e privilégios. Ignore vetores que não existem no projeto.
+3. Tente abusar do código nos vetores aplicáveis, citando `arquivo:linha`:
+   - **Isolamento:** um usuário/tenant lê, altera ou descobre dados de outro? Consulta sem contexto de acesso?
+   - **Escalada:** alguém ganha permissão indevida, age sobre si mesmo indevidamente ou deixa o sistema sem admin?
+   - **Vazamento:** resposta, ordem, código de erro, tempo ou logs expõem segredo ou PII?
+   - **Corrida e resíduo:** requisições simultâneas quebram a regra? Sobram registros órfãos ou acesso residual?
+   - **Tokens, links e entrada:** uso único e validade? Entrada validada contra SQL, shell, XSS, path traversal?
+   - **Falha fechada:** sem permissão, sem contexto ou em erro, o sistema recusa por padrão?
+4. Corrija o que for mitigável no escopo; senão, transição `validacao` → `implementacao` ou `bloqueado` com impacto, reprodução e mitigação recomendada.
+5. Registre o escopo analisado e as limitações (ex.: auditoria de pacotes rodada ou não).
 
-## Objetivo
-Identificar, mitigar ou reportar vulnerabilidades exploráveis reais antes da entrega ou publicação.
+## Não faça
+- Não declare o projeto "100% seguro": diga quais vetores foram verificados.
+- Não escreva criptografia caseira; use primitivas padrão da plataforma.
 
-## Entradas necessárias
-- Arquivos alterados, pontos de entrada de dados externos, manifestos de dependências e configurações de ambiente.
-- Requisitos de segurança e dados pessoais registrados em `docs/arkhe/project.md` e `docs/arkhe/specs/`.
-
-## Procedimento
-1. Mapeie a superfície de ataque real (entradas não confiáveis, fronteiras de rede/arquivos/DOM, credenciais e privilégios). Não gaste tokens auditando vetores inexistentes (ex.: SQL injection em app estático sem banco).
-2. Tente **abusar do código** respondendo apenas aos vetores aplicáveis (com `arquivo:linha`):
-   - **Isolamento:** um usuário/tenant lê, altera ou descobre dados de outro? Há consulta sem contexto de acesso?
-   - **Escalada:** alguém ganha permissão que não tem, age sobre si mesmo indevidamente ou deixa o sistema sem admin?
-   - **Vazamento:** resposta, lista, ordem, código de erro, tempo ou logs expõem credenciais, segredos ou PII?
-   - **Corrida e solto:** requisições simultâneas quebram a regra? Operações deixam registros órfãos ou acesso residual?
-   - **Tokens, links e entrada:** tokens/links são de uso único e com validade? Entradas são validadas contra injeção (SQL, shell, XSS, path traversal)?
-   - **Falha fechada:** sem permissão, sem contexto ou em erro inesperado, o sistema recusa por padrão?
-3. Corrija falhas mitigáveis dentro do escopo ou bloqueie a tarefa (`validacao` → `implementacao` ou `bloqueado`) documentando impacto, vetor de reprodução e mitigação recomendada.
-
-## Resultado esperado
-- Vulnerabilidades identificadas corrigidas ou documentadas com severidade e evidência técnica.
-
-## Critérios de conclusão
-- Nenhum segredo exposto nem vulnerabilidade crítica/alta aberta nos módulos entregues.
-- Escopo analisado e limitações da revisão registrados com transparência (ex.: se auditoria automatizada de pacotes foi executada ou não).
-
-## Restrições
-- **Nunca declare que um projeto "é 100% seguro"** apenas porque nenhuma falha foi encontrada na análise; informe objetivamente quais vetores foram verificados e que não foram identificadas vulnerabilidades nesse escopo.
-- Não adicione complexidade criptográfica caseira; use primitivas padrão da plataforma.
+## Pronto quando
+- Nenhum segredo exposto e nenhuma vulnerabilidade crítica/alta aberta nos módulos entregues.
+- Escopo e limitações registrados.

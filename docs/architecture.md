@@ -11,8 +11,8 @@
 
 | Módulo / Caminho | Responsabilidade Principal | Entradas / Contratos | Não Faz (Fronteira) |
 | :--- | :--- | :--- | :--- |
-| `painel.html` | Interface offline (**Início** e **Meu projeto**) e motor determinístico de prompts Arkhe | Memória `docs/arkhe/` e formulários do usuário | Não executa IA nem backend |
-| `docs/arkhe/` | Memória versionada do projeto: estado, decisões, tarefas Kanban JSON, specs e métricas | Leitura/escrita por agentes e humanos | Não é dependência de runtime da aplicação |
+| `painel.html` + `panel/` | Interface offline (**Início** e **Meu projeto**), motor determinístico de prompts e métricas calculadas das transições. Scripts clássicos, um por responsabilidade, que funcionam via `file://` | Memória `docs/arkhe/` e formulários do usuário | Não executa IA nem backend |
+| `docs/arkhe/` | Memória versionada do projeto: estado, decisões, tarefas Kanban JSON, specs e diário de marcos | Leitura/escrita por agentes e humanos | Não é dependência de runtime da aplicação |
 | `.agents/skills/` | 16 procedimentos especializados carregados sob demanda | Acionadas conforme risco da tarefa | Não impõem stack ao software do usuário |
 
 *(Adicione abaixo os módulos de código-fonte da aplicação assim que forem criados.)*

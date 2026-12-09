@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Arkhe — sincronizador opcional (somente Node stdlib, zero dependências).
-//   node scripts/sync-arkhe.mjs               -> gera .arkhe/snapshot.js (painel via file://; arquivo local, fora do Git)
-//                                                e avisa se <projeto>/.claude/skills estiver desatualizado
-//   node scripts/sync-arkhe.mjs --sync-claude -> copia .agents/skills/ para <projeto>/.claude/skills/
-// Layout instalado: core em <projeto>/arkhe/, memória em <projeto>/docs/arkhe/.
-// Sem instalação (repositório do próprio Arkhe): usa docs/ e .arkhe/seed/ locais.
+// Arkhe — optional synchronizer (Node stdlib only, zero dependencies).
+//   node scripts/sync-arkhe.mjs               -> writes .arkhe/snapshot.js for the panel on file:// (local file, not in Git)
+//                                                and warns when <project>/.claude/skills is outdated
+//   node scripts/sync-arkhe.mjs --sync-claude -> copies .agents/skills/ to <project>/.claude/skills/
+// Installed layout: core in <project>/arkhe/, memory in <project>/docs/arkhe/.
+// Not installed (the Arkhe repository itself): uses the local docs/ and .arkhe/seed/.
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, mkdirSync, cpSync, rmSync } from "node:fs";
 import { join, dirname, relative, sep, basename } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,7 @@ import { findTaskTreeIssues } from "./task-tree.mjs";
 import { findOutdatedSkillCopies } from "./skills-drift.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-// Normaliza CRLF -> LF: o snapshot fica idêntico em Windows, Linux e macOS.
+// Normalize CRLF -> LF so the snapshot is identical on Windows, Linux and macOS.
 const read = (p) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 const toPosix = (p) => p.split(sep).join("/");
 
@@ -38,7 +38,7 @@ if (process.argv.includes("--sync-claude")) {
   const dest = join(projectRoot, ".claude/skills");
   mkdirSync(dest, { recursive: true });
   for (const skill of readdirSync(src)) {
-    rmSync(join(dest, skill), { recursive: true, force: true }); // remove arquivos obsoletos da skill
+    rmSync(join(dest, skill), { recursive: true, force: true }); // drop files the skill no longer has
     cpSync(join(src, skill), join(dest, skill), { recursive: true });
   }
   console.log(`Skills copiadas para ${toPosix(dest)} (fonte única continua em ${paths.skills_dir}/).`);
@@ -61,8 +61,8 @@ const snap = {
   diagrams: {},
   journal: {},
 };
-const m = snap.project_md.match(/\*\*Nome:\*\*\s*(.+)/);
-if (m && !m[1].includes("[A definir]")) snap.project_name = m[1].trim();
+const projectNameMatch = snap.project_md.match(/\*\*Nome:\*\*\s*(.+)/);
+if (projectNameMatch && !projectNameMatch[1].includes("[A definir]")) snap.project_name = projectNameMatch[1].trim();
 
 for (const p of walk(join(memDir, "tasks"), [".json"])) {
   try {

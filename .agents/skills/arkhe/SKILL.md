@@ -1,45 +1,43 @@
 ---
 name: arkhe
-description: Orquestrador central do processo Arkhe. Separa tarefas em JSON, classifica risco (simples, moderada, critica), seleciona skills sob demanda e governa transicoes Kanban e metricas reais.
+description: Orquestra o processo Arkhe: abre ou localiza a tarefa, classifica o risco, escolhe só as etapas e skills necessárias, conduz a pipeline e fecha a entrega; use no início de todo pedido, na retomada e no fechamento.
 ---
 
-# Skill: arkhe
+# arkhe
 
-## Descrição precisa
-Orquestrador central de engenharia orientada por IA. Governa o ciclo de vida das tarefas em `docs/arkhe/tasks/`, classifica a complexidade e seleciona apenas as skills e etapas proporcionais ao risco.
+Transformar o pedido em entrega validada e rastreável, com fluxo proporcional ao risco.
 
-## Condições de acionamento
-- Início de qualquer pedido do usuário (com ou sem prompt gerado pelo `painel.html`).
-- Retomada de desenvolvimento, mudança de escopo ou fechamento de entrega.
+## Faça
+1. Execute o ritual de `.arkhe/protocol.md` §1: intenção, `docs/arkhe/state.md`, `docs/arkhe/project.md`, tarefa `ARK-XXX`. Ambiguidade que muda escopo, dados ou segurança: `grill-me` antes de planejar.
+2. Crie ou localize a tarefa pela skill `tasks` e classifique (`simples`, `moderada`, `critica`; protocol §2). `simples` segue `simple-mode`; as demais seguem a tabela abaixo, com os papéis de protocol §3.
+3. Carregue só a skill da etapa ativa (`.agents/skills/<nome>/SKILL.md`).
+4. A cada mudança de estado, anexe uma transição em `transitions` com `timestamp` do relógio real do sistema, `from`, `to` e `reason` (`.arkhe/schemas/tasks.md`).
+5. Falhou em Testes, Revisão, Segurança ou Validação: aplique a regra de retorno abaixo. Se já há subagente na tarefa, reutilize-o.
+6. Feche: preencha `validation` (`status`, `evidence`, `tests_passed`/`tests_total` da saída real do runner), atualize `state.md` com o ponto exato de retomada e a documentação afetada (`documentation`), rode `node scripts/sync-arkhe.mjs` se houver Node e cumpra protocol §6. O trabalho fica na branch da tarefa (protocol §5).
+7. Uma sessão = um `ARK-XXX`. Recomende `/clear` só em `concluido` ou `bloqueado` (protocol §4).
 
-## Objetivo
-Transformar a intenção humana em software validado, documentado e rastreável, sem burocracia em tarefas simples e sem atalhos perigosos em tarefas críticas.
+## Pipeline
+| Etapa | Quando | Sai quando | Skill |
+| :--- | :--- | :--- | :--- |
+| Descoberta | Sempre | Escopo claro; dúvidas bloqueantes resolvidas ou delegadas | `arkhe`, `grill-me` |
+| Especificação | `moderada`/`critica` ou requisito novo/ambíguo | Spec verificável em `docs/arkhe/specs/`; com UI, `docs/design.md` existe | `spec-driven`, `frontend-design` |
+| Planejamento | Mudança estrutural, projeto novo, vários módulos | Tarefas criadas e ordenadas; ADR se houve decisão estrutural | `architecture`, `tasks` |
+| Implementação | Toda mudança de código/config | Código aderente ao contrato, sem refatoração fora do escopo | `implementation`, `debugging` |
+| Testes | Regra de negócio, cálculo, bug, auth, dados, fluxo crítico | Testes da tarefa rodados e verdes, sem asserção enfraquecida | `tdd` |
+| Revisão | `moderada`/`critica`; `simples` acima do limite | Nenhum achado bloqueante, feita por outro agente | `review` |
+| Simplificação | Sob demanda: revisor pediu ou complexidade acidental evidente | Complexidade removida, testes e contratos intactos | `simplifier` |
+| Segurança | `critica`, entrada externa, rede, arquivos, auth, PII, deploy | Riscos bloqueantes mitigados ou reportados | `security` |
+| Validação | Sempre | Critérios de aceite com status honesto | `arkhe` |
+| Documentação | Mudança estrutural, contrato, novo módulo/fluxo, marco | `docs/` e `state.md` coerentes com o código | `documentation` |
 
-## Entradas necessárias
-- Pedido ou prompt do usuário.
-- `.arkhe/protocol.md`, `docs/arkhe/state.md` e `docs/arkhe/project.md`.
-- Tarefas existentes em `docs/arkhe/tasks/` (quando houver).
+**Retorno:** falhou, volte só à etapa responsável (defeito de código: `validacao` → `implementacao`; requisito contraditório: `especificacao`). No máximo `limits.max_review_cycles` (3) ciclos para a mesma falha; depois, `bloqueado` com a evidência e pergunte ao humano.
 
-## Procedimento
-1. Leia `docs/arkhe/state.md` e `docs/arkhe/project.md` (carregamento progressivo; não leia todo o `journal/`).
-2. Verifique ambiguidades bloqueantes: se existirem, acione `grill-me` antes de planejar código.
-3. **Separe as tarefas antes do fluxo:** crie ou localize `docs/arkhe/tasks/ARK-XXX.json` seguindo `.arkhe/schemas/tasks.md`. Obtenha o horário real do relógio do sistema operacional.
-4. Classifique cada tarefa em `simples`, `moderada` ou `critica` conforme a Seção 2 de `.arkhe/protocol.md`. Crie e quebre tarefas pela skill `tasks` (tarefa única ou mãe com filhas). Tarefa `simples` segue a skill `simple-mode`; as demais, a pipeline com os papéis da Seção 6.
-5. Carregue **somente** os arquivos `.agents/skills/<skill>/SKILL.md` exigidos pelas etapas ativas da tarefa.
-6. Atualize o estado Kanban da tarefa (`backlog` → `especificacao` → `pronto` → `implementacao` → `validacao` → `concluido`, ou `bloqueado`/`cancelado`) registrando cada transição com `timestamp` real, `reason` e `agent`.
-7. Se uma validação/revisão falhar, retorne apenas à etapa responsável (ex.: `validacao` → `implementacao`) respeitando o limite máximo de 3 ciclos (`config.json`). Se houver subagente ativo na tarefa, reutilize-o em vez de abrir um novo.
-8. Ao concluir: registre métricas reais na tarefa e em `docs/arkhe/metrics/summary.json`, atualize `docs/arkhe/state.md` com o **ponto exato de retomada**, documentação afetada e `.arkhe/snapshot.js` (se `scripts/sync-arkhe.mjs` puder ser executado).
-9. **Uma sessão = uma tarefa:** Conduza um único `ARK-XXX` (tarefa única ou uma filha) até `concluido` (ou `bloqueado`) na mesma sessão; só então recomende `/clear` (ou novo chat) antes da próxima, para não acumular contexto morto nem reler a entrada no meio.
+## Não faça
+- Não carregue todas as skills nem pule etapas obrigatórias da classificação.
+- Não invente timestamps nem resultados; não calcule métricas (o painel as deriva das transições).
+- Não chame de revisão a leitura do próprio autor: sem outro agente, registre `sem revisão`.
 
-## Resultado esperado
-- Tarefa executada com fluxo proporcional, transições Kanban auditáveis, validações honestas e memória sincronizada.
-
-## Critérios de conclusão
-- Todos os critérios de aceitação da tarefa `ARK-XXX.json` atendidos.
-- Status de validação classificado explicitamente (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`).
-- `docs/arkhe/state.md` e documentos estruturais afetados atualizados.
-
-## Restrições
-- Nunca invente timestamps, contagens de tokens ou resultados de testes.
-- Nunca carregue todas as 16 skills simultaneamente sem necessidade.
-- Nunca faça commits, pushes, deploys ou exclusões destrutivas sem autorização explícita.
+## Pronto quando
+- Critérios de aceite verificados, cada validação com `Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`.
+- Toda mudança de estado tem transição com timestamp real.
+- `state.md` tem o ponto de retomada e a documentação afetada está atualizada.

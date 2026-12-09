@@ -1,43 +1,26 @@
 ---
 name: spec-driven
-description: Transforma intencoes humanas em especificacoes verificaveis (docs/arkhe/specs/), separando requisitos explicitos, decisoes delegadas e inferencias, com contratos e criterios de aceitacao.
+description: Transforma a intenção do usuário em especificação verificável em docs/arkhe/specs/, separando o explícito, o delegado e o inferido, com contratos e critérios de aceite; use em tarefa moderada ou crítica, feature nova, mudança de contrato/API ou regra de negócio com casos de borda.
 ---
 
-# Skill: spec-driven
+# spec-driven
 
-## Descrição precisa
-Converte intenções e resultados de descoberta em especificações concisas, testáveis e rastreáveis em `docs/arkhe/specs/`.
+Dar a implementação, testes e revisão critérios verificáveis, sem requisito inventado em silêncio.
 
-## Condições de acionamento
-- Tarefas classificadas como `moderada` ou `critica`.
-- Criação de novo projeto, nova funcionalidade, mudança de contrato/API ou regra de negócio com casos de borda.
+## Faça
+1. Leia a intenção, as respostas da descoberta (`grill-me`), `docs/arkhe/project.md`, `decisions.md` e os contratos dos módulos afetados.
+2. Dimensione: 1 página para `moderada`, completa para `critica`.
+3. Crie ou atualize `docs/arkhe/specs/<numero>-<slug>.md` a partir de `.arkhe/templates/spec.md` e preencha `spec_ref` na tarefa.
+4. Separe em blocos: **requisitos explícitos** (só mudam com nova autorização), **decisões delegadas e inferências** (justificadas, sem conflitar com o explícito) e **fora de escopo**.
+5. Numere os comportamentos com o resultado exato (status, erro, efeito) e uma lista **"Nunca:"** de negativas testáveis. Em condições abertas ("ativo", "válido"), diga o que não vale e pergunte: sobra algo solto ou abre brecha?
+6. Liste as funções/módulos existentes que devem ser reaproveitados (após busca).
+7. Escreva critérios de aceite binários para `tdd` e `review`. Em tarefa `critica` com regra nova e subagentes disponíveis, considere revisão independente do contrato antes de testar.
 
-## Objetivo
-Garantir que implementação, testes e revisão trabalhem sobre critérios verificáveis e sem requisitos inventados silenciosamente.
+## Não faça
+- Não escreva spec para tarefa `simples`: os critérios ficam no `ARK-XXX.json`.
+- Não prescreva implementação interna onde só o contrato importa.
 
-## Entradas necessárias
-- Intenção do usuário e respostas de descoberta (`grill-me` ou `painel.html`).
-- `docs/arkhe/project.md`, `docs/arkhe/decisions.md` e contratos existentes nos módulos afetados.
-
-## Procedimento
-1. Dimensione a profundidade: use especificação curta (1 página) para tarefas `moderadas` e completa para tarefas `criticas`.
-2. Crie ou atualize `docs/arkhe/specs/<numero>-<slug>.md` usando `.arkhe/templates/spec.md` e vincule `spec_ref` na tarefa `docs/arkhe/tasks/ARK-XXX.json`.
-3. Separe explicitamente em três blocos:
-   - **Requisitos explícitos do usuário** (imutáveis sem nova autorização).
-   - **Decisões delegadas ao agente** e **inferências adotadas** (justificadas e sem conflitar com o explícito).
-   - **Fora de escopo** (o que não será construído).
-4. Defina **comportamentos numerados** com o resultado exato (código/status, erro, efeito) e uma lista **"Nunca:"** com afirmações negativas testáveis. Explicite o que **não** vale em condições abertas (ex.: "ativo", "válido") e verifique: *"sobra algo solto ou abre brecha?"*.
-5. Liste no contrato funções/módulos já existentes que **devem ser reaproveitados** (após busca no repositório) para evitar duplicação.
-6. Escreva critérios de aceitação binários (passa/falha) que orientarão as skills `tdd` e `review`. Em tarefa `critica` com regra de negócio nova, se houver subagentes, considere revisão independente do contrato antes de testar.
-
-## Resultado esperado
-- Arquivo de especificação claro em `docs/arkhe/specs/` referenciado pela(s) tarefa(s) correspondente(s) no estado `pronto`.
-
-## Critérios de conclusão
-- Todo requisito essencial possui critério de aceitação verificável.
-- Nenhuma inferência do agente está misturada como se fosse ordem explícita do usuário.
-- Casos de falha relevantes estão previstos.
-
-## Restrições
-- Não gere especificações extensas para tarefas `simples` (basta `acceptance_criteria` direto no `ARK-XXX.json`).
-- Não prescreva detalhes internos de implementação onde apenas o contrato comportamental importa.
+## Pronto quando
+- Todo requisito essencial tem critério de aceite verificável e os casos de falha relevantes estão previstos.
+- Nenhuma inferência aparece como ordem do usuário.
+- A tarefa aponta a spec em `spec_ref`.

@@ -1,42 +1,27 @@
 ---
 name: implementation
-description: Executa alteracoes de codigo incrementais, limpas e fieis as especificacoes, contratos e convencoes do projeto, preservando comportamentos existentes sem refatoracoes fora do escopo.
+description: Escreve ou altera código de produção em passos pequenos e fiéis à tarefa, à spec e às convenções do projeto, sem refatorar fora do escopo; use quando a tarefa entra em implementação ou volta com falhas da validação.
 ---
 
-# Skill: implementation
+# implementation
 
-## Descrição precisa
-Escreve ou modifica código de produção em passos pequenos e verificáveis, guiado pela tarefa ativa (`ARK-XXX.json`), especificação e decisões do projeto.
+Entregar exatamente o comportamento pedido, com código legível e sem efeitos colaterais.
 
-## Condições de acionamento
-- Tarefa no estado `pronto` entrando em `implementacao`.
-- Correção de falhas apontadas durante `validacao` (`review`, `tdd` ou `security`).
+## Faça
+1. Confirme que `depends_on` está concluído, que você está na branch da tarefa (`.arkhe/protocol.md` §5) e anexe a transição para `implementacao`. O que este papel lê e não lê: protocol §3.
+2. Leia a tarefa `ARK-XXX.json`, a spec vinculada, `docs/arkhe/decisions.md` e só os arquivos dos módulos afetados.
+3. Antes de criar lógica, busque se ela já existe e reutilize ou estenda (`.arkhe/code-rules.md` §2).
+4. Siga o estilo, os nomes e o tratamento de erro dos arquivos vizinhos e as regras de `.arkhe/code-rules.md` §3–6.
+5. Rode build, tipos, linter e só os testes da tarefa; corrija o código de produção pela saída.
+6. Entregue no formato de `.arkhe/code-rules.md` §7.
 
-## Objetivo
-Entregar exatamente o comportamento especificado com código legível, idiomático e sem efeitos colaterais indesejados.
+## Não faça
+- Não refatore, renomeie ou formate arquivos fora da tarefa.
+- Não escreva código especulativo para o futuro (exceção: retrabalho conhecido da próxima tarefa, declarado na entrega).
+- Não adicione dependência não aprovada no planejamento.
+- Não faça commit direto na branch principal.
 
-## Entradas necessárias
-- Tarefa `docs/arkhe/tasks/ARK-XXX.json` (movida para `implementacao` com timestamp real).
-- Especificação vinculada (quando houver), `docs/arkhe/decisions.md` e apenas os arquivos dos módulos afetados.
-
-## Procedimento
-1. Confirme que as dependências (`depends_on`) da tarefa estão concluídas e transicione a tarefa para `implementacao`.
-2. **Varredura de reaproveitamento (`grep`/busca):** antes de criar qualquer lógica, verifique se já existe no projeto. Reutilize ou estenda (se um helper privado for útil em outro módulo, promova-o no lugar certo em vez de copiar).
-3. Inspecione os arquivos vizinhos afetados para seguir estilo, nomenclatura e padrões de erro do projeto.
-4. Implemente de forma incremental e legível, seguindo os princípios de `.arkhe/code-rules.md` (nomes claros, responsabilidade única, guia de tamanho): funções curtas e coesas, **retorno antecipado** (guard clauses em vez de `if` aninhado), constantes com nome no topo em vez de valores mágicos repetidos, tratamento explícito de erros e **YAGNI estrito**.
-5. **Comentário é exceção:** se precisa explicar *o que* o código faz, renomeie ou simplifique; comente apenas o *porquê* não óbvio.
-6. Execute verificações locais (build, tipos, linter e **apenas os testes da tarefa**, lendo a saída sem alterar testes em fluxo separado).
-
-## Resultado esperado
-- Alteração cirúrgica e funcional restrita aos módulos pertinentes ao escopo da tarefa.
-
-## Critérios de conclusão
-- Código compila/executa sem erros de sintaxe ou tipos.
-- Requisitos e contratos da tarefa foram implementados integralmente.
-- Funcionalidades adjacentes permanecem intactas.
-
-## Restrições
-- Não realize refatorações oportunistas, renomeações cosméticas globais ou formatação em arquivos não relacionados à tarefa.
-- Não adicione código especulativo ("para o futuro") fora dos requisitos atuais (única exceção: evitar retrabalho conhecido na próxima tarefa, declarado na entrega).
-- Quando houver subagente separado para testes, **nunca** abra, leia ou altere os arquivos de teste (apenas rode e corrija o código de produção).
-- Não introduza dependências externas não aprovadas na etapa de planejamento/arquitetura.
+## Pronto quando
+- Compila e executa sem erro de sintaxe ou tipo.
+- Requisitos e contratos da tarefa implementados por inteiro.
+- Testes da tarefa e funcionalidades vizinhas seguem passando.

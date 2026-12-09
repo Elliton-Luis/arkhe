@@ -2,12 +2,8 @@
 
 Diretrizes de engenharia independentes de linguagem ou framework. Aplicam-se a quem planeja, testa, implementa, simplifica e revisa.
 
-## 1. Separação de Papéis (Quando Houver Subagentes)
-- **Orquestrador:** analisa, define o contrato/tarefa, coordena e confere. Não escreve código de produção nem testes quando houver subagentes.
-- **Testes:** lê contrato + regras + código pré-existente (apenas para ligar imports/rotas); nunca lê o código novo escrito para a tarefa.
-- **Implementação / Designer (interface):** lê contrato + regras (o Designer também `docs/design.md`); nunca abre, lê ou altera os testes da tarefa (apenas roda e lê a saída do terminal).
-- **Simplificação:** atua sob demanda após testes verdes; nunca lê ou altera testes e nunca muda comportamento ou contratos.
-- **Revisão / Segurança:** lê código e testes da tarefa (`git diff`), roda verificações e aponta achados com `arquivo:linha` e gravidade. Nunca edita nada.
+## 1. Papéis
+O que cada papel lê, faz e não faz está só em `.arkhe/protocol.md` §3.
 
 ## 2. Antes de Criar ou Mudar Algo
 1. Confira a estrutura real do projeto (`ls`/busca); nunca suponha o que existe.

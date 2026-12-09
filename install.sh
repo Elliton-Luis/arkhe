@@ -1,9 +1,9 @@
 #!/bin/sh
-# Arkhe — instalador (POSIX sh: Linux, macOS, WSL, Git Bash; no Windows use install.cmd).
-# Uso: clone o Arkhe DENTRO do projeto e rode a partir da raiz do projeto:
+# Arkhe — installer (POSIX sh: Linux, macOS, WSL, Git Bash; on Windows use install.cmd).
+# Usage: clone Arkhe INSIDE the project and run it from the project root:
 #   git clone https://github.com/Elliton-Luis/arkhe.git arkhe && sh arkhe/install.sh
-# É idempotente: pode ser executado várias vezes. Nunca sobrescreve a memória do projeto
-# (docs/arkhe/) e nunca altera os arquivos do próprio Arkhe. Não faz commit nem push.
+# Idempotent: safe to run many times. Never overwrites the project memory (docs/arkhe/)
+# and never changes Arkhe's own files. Never commits or pushes.
 set -eu
 set -f # sem expansão de curingas ao separar a lista de IAs
 
@@ -59,14 +59,14 @@ if [ "$REL" = "$SELF_DIR" ] || [ "$SELF_DIR" = "$TARGET" ]; then
   fail "o Arkhe precisa estar numa subpasta do projeto (ex.: <projeto>/arkhe)."
 fi
 
-# Proteção: só altera a pasta pai se ela for um repositório Git (ou com --yes)
+# Safety: only touches the parent folder if it is a Git repository (or with --yes)
 if [ ! -e "$TARGET/.git" ] && [ "$YES" != 1 ]; then
   echo "Erro: '$TARGET' não é um repositório Git." >&2
   echo "Rode 'git init' no projeto ou use --yes para confirmar que este é o diretório do projeto." >&2
   exit 1
 fi
 
-# 0) Escolha da IA (interativo se terminal disponível e --ai não informado)
+# 0) AI choice (interactive when a terminal is available and --ai is missing)
 if [ -z "$AI_CHOICE" ]; then
   if [ -t 0 ]; then
     echo "Qual IA você planeja usar neste projeto?"
@@ -102,7 +102,7 @@ if [ -z "$AI_CHOICE" ]; then
   [ -n "$AI_CHOICE" ] || AI_CHOICE="agents"
 fi
 
-# Caminho escolhido pelo usuário: relativo, dentro do projeto, sem "..". Imprime normalizado.
+# User-chosen path: relative, inside the project, no "..". Prints it normalized.
 custom_md_path() {
   P=$(printf '%s' "$1" | tr '\\' '/')
   case "$P" in
@@ -114,7 +114,7 @@ custom_md_path() {
   printf '%s' "$P"
 }
 
-# Valida a lista inteira ANTES de alterar qualquer arquivo.
+# Validate the whole list BEFORE changing any file.
 OLD_IFS=$IFS
 IFS=','
 for item in $AI_CHOICE; do
@@ -125,7 +125,7 @@ for item in $AI_CHOICE; do
 done
 IFS=$OLD_IFS
 
-# 1) .gitignore: o core do Arkhe não entra no versionamento do projeto
+# 1) .gitignore: the Arkhe core stays out of the project's version control
 GI="$TARGET/.gitignore"
 touch "$GI"
 if ! grep -qxF "$REL/" "$GI" && ! grep -qxF "$REL" "$GI"; then
@@ -136,10 +136,10 @@ else
   echo "  .gitignore: '$REL/' já presente"
 fi
 
-# 2) Memória do projeto em docs/arkhe/ (versionada). Só cria o que não existe.
+# 2) Project memory in docs/arkhe/ (versioned). Only creates what is missing.
 MEM="$TARGET/docs/arkhe"
 mkdir -p "$MEM"
-# Migração do layout antigo (memória dentro de arkhe/.arkhe/)
+# Migration from the old layout (memory inside arkhe/.arkhe/)
 for old in state.md project.md decisions.md tasks specs journal metrics; do
   if [ -e "$SELF_DIR/.arkhe/$old" ] && [ ! -e "$MEM/$old" ]; then
     cp -R "$SELF_DIR/.arkhe/$old" "$MEM/$old"
@@ -157,7 +157,7 @@ done
 mkdir -p "$TARGET/docs"
 [ -f "$TARGET/docs/README.md" ] || printf '# Documentação do projeto\n\nMantida pelo agente conforme o protocolo Arkhe. Memória do processo em `docs/arkhe/`; modelos em `%s/docs/`.\n' "$REL" > "$TARGET/docs/README.md"
 
-# 3) Bloco mínimo gerenciado (reutilizado no MD da IA escolhida)
+# 3) Minimal managed block (reused in the chosen AI's .md file)
 BLOCK=$(cat <<EOF
 <!-- arkhe:start -->
 ## Arkhe
@@ -253,6 +253,6 @@ IFS=$OLD_IFS
 echo
 echo "Arkhe instalado. Memória do projeto: docs/arkhe/ (faça commit dela junto com o código)."
 PANEL="$SELF_DIR/painel.html"
-# Git Bash/MSYS: mostra o caminho no formato do Windows (C:\...), que o usuário consegue abrir.
+# Git Bash/MSYS: print the path in Windows format (C:\...), which the user can open.
 if command -v cygpath > /dev/null 2>&1; then PANEL=$(cygpath -w "$PANEL"); fi
 echo "Abra o painel: $PANEL"
