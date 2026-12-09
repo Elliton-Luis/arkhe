@@ -2,7 +2,7 @@
 
 ## 1. Entrada do Protocolo
 Aplique o protocolo Arkhe V1 (`AGENTS.md` e `.arkhe/protocol.md`) com carregamento progressivo de contexto (não leia o repositório nem o `journal/` inteiro de uma vez).
-Antes de codificar: consulte `.arkhe/state.md`, separe ou atualize a(s) tarefa(s) em `.arkhe/tasks/ARK-XXX.json` com horário real do sistema operacional, classifique a complexidade (`simples`, `moderada` ou `critica`) e execute apenas as etapas proporcionais.
+Antes de codificar: consulte `docs/arkhe/state.md`, separe ou atualize a(s) tarefa(s) em `docs/arkhe/tasks/ARK-XXX.json` com horário real do sistema operacional, classifique a complexidade (`simples`, `moderada` ou `critica`) e execute apenas as etapas proporcionais.
 
 ## 2. Definições Explícitas do Usuário
 - Nome do projeto: ContaClara
@@ -20,14 +20,14 @@ Antes de codificar: consulte `.arkhe/state.md`, separe ou atualize a(s) tarefa(s
 - Marcado como Não Aplicável (não implementar): Necessidade de autenticação (login); Existência de pagamentos.
 
 ## 4. Decisões Delegadas ao Agente
-Decida de forma proporcional e simples os itens abaixo, registrando as inferências relevantes em `.arkhe/decisions.md` sem contradizer requisitos explícitos:
+Decida de forma proporcional e simples os itens abaixo, registrando as inferências relevantes em `docs/arkhe/decisions.md` sem contradizer requisitos explícitos:
 - Requisitos de desempenho; Restrições técnicas; Preferências arquiteturais; Tecnologias desejadas; Ambiente de publicação.
 
 ## Arquivos e Skills de Referência (Carregar Sob Demanda)
-- Memória/Protocolo: `AGENTS.md`, `.arkhe/protocol.md`, `.arkhe/project.md`, `.arkhe/state.md`, `.arkhe/decisions.md`, `.arkhe/tasks/SCHEMA.md`
-- Skills candidatas em `.agents/skills/<skill>/SKILL.md`: `arkhe`, `grill-me`, `spec-driven`, `architecture`, `implementation`, `tdd`, `documentation`
+- Memória/Protocolo: `AGENTS.md`, `.arkhe/protocol.md`, `docs/arkhe/project.md`, `docs/arkhe/state.md`, `docs/arkhe/decisions.md`, `.arkhe/schemas/tasks.md`
+- Skills candidatas em `.agents/skills/<skill>/SKILL.md`: `arkhe`, `grill-me`, `spec-driven`, `frontend-design`, `architecture`, `implementation`, `tdd`, `documentation`
 
 ## Critérios de Conclusão
 - Atender aos requisitos explícitos preservando comportamentos existentes.
-- Registrar status real de validação (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`), transições e métricas reais na tarefa `.arkhe/tasks/ARK-XXX.json`.
-- Atualizar `.arkhe/state.md`, `.arkhe/decisions.md` (se houver decisão/inferência) e `docs/` afetados antes de marcar como `concluido`.
+- Registrar status real de validação (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`), transições e métricas reais na tarefa `docs/arkhe/tasks/ARK-XXX.json`.
+- Atualizar `docs/arkhe/state.md`, `docs/arkhe/decisions.md` (se houver decisão/inferência) e `docs/` afetados antes de marcar como `concluido`.

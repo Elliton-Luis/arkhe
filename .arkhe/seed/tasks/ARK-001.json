@@ -1,7 +1,8 @@
 {
   "id": "ARK-001",
+  "parent": null,
   "title": "Definir escopo inicial do projeto",
-  "summary": "Capturar intenção humana, preencher .arkhe/project.md, registrar decisões iniciais e decompor as primeiras tarefas de implementação.",
+  "summary": "Capturar intenção humana, preencher docs/arkhe/project.md, registrar decisões iniciais e decompor as primeiras tarefas de implementação.",
   "type": "discovery",
   "complexity": "moderada",
   "priority": "alta",
@@ -9,14 +10,14 @@
   "depends_on": [],
   "spec_ref": null,
   "affected_modules": [
-    ".arkhe/project.md",
-    ".arkhe/decisions.md",
-    ".arkhe/state.md"
+    "docs/arkhe/project.md",
+    "docs/arkhe/decisions.md",
+    "docs/arkhe/state.md"
   ],
   "acceptance_criteria": [
-    "Objetivo, problema e público-alvo registrados em .arkhe/project.md",
+    "Objetivo, problema e público-alvo registrados em docs/arkhe/project.md",
     "Decisões definidas pelo usuário separadas das decisões delegadas ao agente",
-    "Próximas tarefas criadas em .arkhe/tasks/ antes do início da implementação"
+    "Próximas tarefas criadas em docs/arkhe/tasks/ antes do início da implementação"
   ],
   "validation": {
     "status": "Não aplicável",

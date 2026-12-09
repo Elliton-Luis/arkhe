@@ -20,22 +20,22 @@ Alinhar decisões essenciais com o mínimo de atrito cognitivo para usuários le
 
 ## Entradas necessárias
 - Intenção inicial do usuário.
-- `.arkhe/project.md`, `.arkhe/decisions.md` e arquivos relevantes do repositório já inspecionados.
+- `docs/arkhe/project.md`, `docs/arkhe/decisions.md` e arquivos relevantes do repositório já inspecionados.
 
 ## Procedimento
-1. **Inspecione antes de perguntar:** verifique o repositório e `.arkhe/` primeiro. Nunca pergunte algo que o código ou os documentos já respondem.
+1. **Inspecione antes de perguntar:** verifique o repositório e `docs/arkhe/` primeiro. Nunca pergunte algo que o código ou os documentos já respondem.
 2. **Calibre a linguagem:** adapte o vocabulário ao perfil do usuário (evite jargão arquitetural desnecessário se o usuário descreveu o problema em termos de negócio).
 3. **Priorize por impacto:** ordene apenas dúvidas que alteram escopo, dados, segurança, contratos ou experiência central.
 4. **Uma pergunta por vez** (ou agrupadas por assunto no início de uma etapa). **Toda pergunta mostra o que é** em uma frase e o que muda com cada resposta, mesmo que já tenha sido explicado antes.
-5. **Formato de decisão (`.arkhe/conversation-rules.md`):** ao pedir uma escolha real, apresente: o que é, uma analogia, um cenário do projeto, alternativas com trade-offs e sua recomendação com o motivo. Nunca trate uma pergunta do usuário como resposta.
-6. **Respeite delegações:** se o usuário disser "decida por mim" ou marcar `Delegado ao agente`, encerre a pergunta, tome a decisão proporcional e registre-a como inferência em `.arkhe/decisions.md`.
+5. **Formato de decisão (`.arkhe/conversation-rules.md`):** ao pedir uma escolha real, apresente em poucas linhas o que está em jogo, as alternativas com o trade-off principal e sua recomendação com o motivo. Nunca trate uma pergunta do usuário como resposta.
+6. **Respeite delegações:** se o usuário disser "decida por mim" ou marcar `Delegado ao agente`, encerre a pergunta, tome a decisão proporcional e registre-a como inferência em `docs/arkhe/decisions.md`.
 
 ## Resultado esperado
 - Ambiguidades críticas resolvidas ou formalmente delegadas, prontas para `spec-driven` ou `implementation`.
 
 ## Critérios de conclusão
 - Não restam contradições ou lacunas bloqueantes para iniciar a tarefa atual.
-- Respostas e decisões delegadas foram consolidadas em `.arkhe/project.md`, `.arkhe/decisions.md` ou na especificação da tarefa.
+- Respostas e decisões delegadas foram consolidadas em `docs/arkhe/project.md`, `docs/arkhe/decisions.md` ou na especificação da tarefa.
 
 ## Restrições
 - Não faça interrogatórios longos sobre detalhes cosméticos ou decisões facilmente reversíveis.

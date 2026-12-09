@@ -17,7 +17,7 @@ Garante correção comportamental por meio de testes automatizados focados em co
 Fornecer evidência objetiva e repetível de que o sistema cumpre os critérios de aceitação e resiste a regressões.
 
 ## Entradas necessárias
-- Critérios de aceitação da tarefa `ARK-XXX.json` e especificação em `.arkhe/specs/`.
+- Critérios de aceitação da tarefa `ARK-XXX.json` e especificação em `docs/arkhe/specs/`.
 - Ferramental de testes existente no projeto (ou stdlib da linguagem quando zero-dependência).
 
 ## Procedimento

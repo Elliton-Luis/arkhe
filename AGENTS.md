@@ -4,27 +4,37 @@ Este projeto utiliza o **Arkhe V1** (scaffolding de engenharia de software orien
 
 ## 0. Layout
 
-O Arkhe vive numa pasta própria dentro do projeto do usuário (ex.: `<projeto>/arkhe/`, ignorada pelo Git; instalada por `install.sh`). Os caminhos `.arkhe/` e `.agents/skills/` deste arquivo são **relativos à pasta do Arkhe**. A documentação do projeto (`docs/` e diagramas) é escrita **fora** dela, na raiz do projeto (`docs_dir` em `.arkhe/config.json`; modelos em `docs/` da pasta do Arkhe).
+- **Core** (`<projeto>/arkhe/`, ignorado pelo Git, atualizado com `git pull`): protocolo, regras, skills e painel. Os caminhos `.arkhe/` e `.agents/skills/` deste arquivo são **relativos à pasta do Arkhe**. Nunca grave dados do projeto no core.
+- **Memória do projeto** (`docs/arkhe/` na raiz do projeto, **versionada** junto com o código): `state.md`, `project.md`, `decisions.md`, `tasks/`, `specs/`, `journal/` e `metrics/`. Criada pelo instalador a partir de `.arkhe/seed/`; modelos em `.arkhe/templates/` e schemas em `.arkhe/schemas/`.
+- **Documentação do projeto** (`docs/` na raiz do projeto): arquitetura, fluxos, módulos e diagramas (modelos em `docs/` da pasta do Arkhe).
+- **Não leia `painel.html` inteiro** (≈160 KB): ele é a interface humana, não instrução para o agente.
 
 ## 1. Como Operar Neste Repositório (Carregamento Progressivo)
 
-**Nunca leia o repositório inteiro nem todo o histórico de uma vez.** Antes de implementar qualquer alteração:
+**Leia só o que esta tabela manda, quando ela manda.** Nunca leia o repositório inteiro, o histórico inteiro ou todas as skills.
 
-1. Leia `.arkhe/protocol.md` (regras normativas do processo, pipeline, Kanban e métricas).
-2. Leia `.arkhe/state.md` e `.arkhe/project.md` (estado atual compacto e contexto).
-3. Consulte `.arkhe/code-rules.md` (ao escrever/revisar código) e `.arkhe/conversation-rules.md` (ao explicar, perguntar ou pedir decisões).
-4. Separe ou localize a(s) tarefa(s) em `.arkhe/tasks/ARK-XXX.json` **antes** de iniciar o fluxo (ver `.arkhe/tasks/SCHEMA.md`).
-5. Consulte `.arkhe/decisions.md`, `.arkhe/specs/` e apenas os arquivos dos módulos afetados.
-6. Carregue **somente** as skills pertinentes em `.agents/skills/<nome>/SKILL.md`.
+| Quando | Leia |
+| :--- | :--- |
+| Início da sessão (uma vez) | `.arkhe/protocol.md`, `docs/arkhe/state.md` e a tarefa ativa em `docs/arkhe/tasks/ARK-XXX.json` (crie-a antes do fluxo; formato em `.arkhe/schemas/tasks.md`). |
+| Feature nova ou contexto desconhecido | `docs/arkhe/project.md`. |
+| Especificação e planejamento | `docs/arkhe/specs/` e `docs/arkhe/decisions.md` (só os trechos da feature). |
+| Escrever ou revisar código | `.arkhe/code-rules.md` e só os arquivos dos módulos afetados. |
+| Perguntar, explicar ou pedir decisão | `.arkhe/conversation-rules.md`. |
+| Cada etapa da pipeline | **somente** a skill da etapa em `.agents/skills/<nome>/SKILL.md`. |
+
+**Uma sessão = uma feature.** Não encerre a sessão nem peça `/clear` no meio de uma feature: o custo de leitura acima é pago uma vez e reaproveitado até a tarefa chegar a `concluido` (ou `bloqueado`). Só então atualize `docs/arkhe/state.md` com o ponto de retomada e recomende `/clear` antes da próxima.
 
 ## 2. Catálogo Canônico de Skills (`.agents/skills/`)
 
 A única fonte de verdade das skills é `.agents/skills/<nome>/SKILL.md`:
 
 - `arkhe` — Orquestrador central, separação de tarefas Kanban, classificação (`simples | moderada | critica`) e métricas.
+- `tasks` — Criação e quebra de tarefas: tarefa única ou mãe com filhas (uma filha por responsabilidade e papel), `depends_on`, checklist e fechamento da mãe.
+- `simple-mode` — Modo simples do orquestrador: PRD simples na tarefa JSON, implementação direta e revisão só acima do limite de tamanho.
 - `grill-me` — Investigação de ambiguidades (1 pergunta por vez + recomendação).
-- `spec-driven` — Especificações verificáveis em `.arkhe/specs/` (explícito vs. delegado vs. inferido).
-- `architecture` — Estrutura proporcional e registro de decisões em `.arkhe/decisions.md`.
+- `spec-driven` — Especificações verificáveis em `docs/arkhe/specs/` (explícito vs. delegado vs. inferido).
+- `frontend-design` — Spec de design da interface (`design.md` gerado em `docs_dir`: tokens, componentes e estados, layout, acessibilidade); só em tarefas com UI.
+- `architecture` — Estrutura proporcional e registro de decisões em `docs/arkhe/decisions.md`.
 - `implementation` — Alterações incrementais fiéis aos contratos, sem refatoração fora do escopo.
 - `tdd` — Testes orientados a comportamento, contratos e regressão.
 - `debugging` — Reprodução, evidências e isolamento de causa raiz antes de editar código.
@@ -46,4 +56,5 @@ A única fonte de verdade das skills é `.agents/skills/<nome>/SKILL.md`:
 
 - Obtenha timestamps do **relógio real do sistema operacional** (nunca invente horários, tokens ou saídas de testes).
 - Diferencie validações em: `Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`.
-- Nunca armazene segredos/credenciais em `.arkhe/` e nunca execute `commit`, `push`, deploy ou operações destrutivas sem autorização explícita.
+- Nunca armazene segredos/credenciais no core nem em `docs/arkhe/` e nunca execute `commit`, `push`, deploy ou operações destrutivas sem autorização explícita.
+- Código (identificadores, comentários, arquivos) e mensagens de commit sempre em **inglês**, salvo pedido expresso do usuário (`.arkhe/code-rules.md` §3).

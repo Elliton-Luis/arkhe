@@ -1,0 +1,6 @@
+# Normaliza quebras de linha: LF no repositório e na cópia de trabalho (inclusive no Windows).
+# Evita CRLF quebrar install.sh (sh), regex de testes e snapshot.js.
+* text=auto eol=lf
+*.sh text eol=lf
+# Scripts do CMD precisam de CRLF.
+*.cmd text eol=crlf

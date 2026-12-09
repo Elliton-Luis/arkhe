@@ -12,10 +12,10 @@ Este protocolo define como agentes de IA operam neste repositório. É a única 
 Antes de escrever ou alterar qualquer código de produção, execute na ordem:
 
 1. **Identificar a intenção** real do usuário (o problema a resolver, não só o comando literal).
-2. **Consultar o estado compacto** lendo `.arkhe/state.md` e `.arkhe/project.md` (não leia o diário inteiro).
-3. **Separar ou localizar a tarefa** em `.arkhe/tasks/ARK-XXX.json`. Toda execução deve estar associada a pelo menos uma tarefa JSON versionável antes do início do fluxo. Se o pedido contiver múltiplas entregas independentes, quebre em tarefas distintas (`ARK-001`, `ARK-002`...).
+2. **Consultar o estado compacto** lendo `docs/arkhe/state.md` e `docs/arkhe/project.md` (não leia o diário inteiro).
+3. **Separar ou localizar a tarefa** em `docs/arkhe/tasks/ARK-XXX.json`. Toda execução deve estar associada a pelo menos uma tarefa JSON versionável antes do início do fluxo. Siga a skill `tasks`: ajuste pequeno vira tarefa única; feature com mais de uma entrega vira tarefa mãe (`ARK-012`) com filhas (`ARK-012-01`, `ARK-012-02`...), uma por responsabilidade e papel.
 4. **Identificar módulos afetados** inspecionando apenas os diretórios e pontos de entrada pertinentes.
-5. **Consultar decisões e especificações** relacionadas em `.arkhe/decisions.md` e `.arkhe/specs/`.
+5. **Consultar decisões e especificações** relacionadas em `docs/arkhe/decisions.md` e `docs/arkhe/specs/`.
 6. **Classificar complexidade e risco** da tarefa (`simples`, `moderada` ou `critica`).
 7. **Selecionar somente as skills necessárias** em `.agents/skills/<nome>/SKILL.md`.
 8. **Determinar critérios objetivos de conclusão** e executar **apenas o fluxo proporcional**.
@@ -28,7 +28,7 @@ Não transforme alterações simples em cerimônia burocrática.
 
 | Nível | Quando aplicar | Etapas obrigatórias da pipeline |
 | :--- | :--- | :--- |
-| **Simples** | Ajuste visual localizado, texto, config trivial, bug óbvio de 1 arquivo sem impacto em contratos ou segurança. | Descoberta → Implementação → Validação localizada → Atualizar tarefa/`state.md`. |
+| **Simples** | Ajuste visual localizado, texto, config trivial, bug óbvio de 1 arquivo sem impacto em contratos ou segurança. | **Modo simples** (`simple-mode`): PRD simples na tarefa JSON → Implementação → Validação localizada → Revisão só se o diff passar do limite de `config.json` → Atualizar tarefa/`state.md`. |
 | **Moderada** | Nova funcionalidade contida, refatoração interna, bug com causa não óbvia, alteração em API interna ou persistência simples. | Descoberta → Especificação enxuta → Planejamento → Implementação → Testes → Revisão → Simplificação (se aplicável) → Validação → Documentação afetada. |
 | **Crítica** | Novo projeto, autenticação/autorização, pagamentos, dados pessoais (LGPD), migração de dados, arquitetura central, integrações externas sensíveis. | Pipeline completa (todas as 10 etapas aplicáveis, com segurança e testes rigorosos). |
 
@@ -42,8 +42,8 @@ Fluxo máximo:
 | Etapa | Acionamento | Condição de Entrada | Condição de Saída | Skill Principal |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Descoberta** | Sempre; acione entrevista se houver ambiguidade material. | Intenção recebida + leitura de `state.md`. | Escopo claro, dúvidas bloqueantes resolvidas ou delegadas explicitamente. | `arkhe`, `grill-me` |
-| **2. Especificação** | Tarefas `moderadas`/`criticas` ou requisitos novos/ambíguos. | Escopo compreendido. | Especificação verificável em `.arkhe/specs/` diferenciando explícito vs. delegado vs. inferido. | `spec-driven` |
-| **3. Planejamento** | Mudança estrutural, novo projeto ou múltiplos módulos/tarefas. | Especificação ou requisitos claros. | Tarefas `.arkhe/tasks/ARK-XXX.json` criadas/ordenadas + ADR em `decisions.md` se houver decisão estrutural. | `architecture` |
+| **2. Especificação** | Tarefas `moderadas`/`criticas` ou requisitos novos/ambíguos. | Escopo compreendido. | Especificação verificável em `docs/arkhe/specs/` diferenciando explícito vs. delegado vs. inferido; com interface, `docs/design.md` existente. | `spec-driven`, `frontend-design` (só com UI) |
+| **3. Planejamento** | Mudança estrutural, novo projeto ou múltiplos módulos/tarefas. | Especificação ou requisitos claros. | Tarefas `docs/arkhe/tasks/ARK-XXX.json` criadas/ordenadas + ADR em `decisions.md` se houver decisão estrutural. | `architecture` |
 | **4. Implementação** | Toda tarefa que altera código/configuração. | Tarefa no estado `pronto` → movida para `implementacao`. | Código incremental aderente aos contratos, sem refatoração fora do escopo. | `implementation`, `debugging` |
 | **5. Testes** | Regras de negócio, cálculos, bugs (regressão), auth, dados, fluxos críticos. | Contratos definidos (antes ou junto da implementação via TDD). | Testes automatizados executados e aprovados sem enfraquecer asserções. | `tdd` |
 | **6. Revisão** | Tarefas `moderadas` e `criticas`. | Tarefa movida para `validacao`. | Verificação contra spec/contratos sem falhas bloqueantes. | `review` |
@@ -58,9 +58,9 @@ Fluxo máximo:
 
 ---
 
-## 4. Kanban e Ciclo de Vida de Tarefas (`.arkhe/tasks/`)
+## 4. Kanban e Ciclo de Vida de Tarefas (`docs/arkhe/tasks/`)
 
-Cada tarefa é um arquivo JSON independente (`.arkhe/tasks/ARK-XXX.json`), legível por humanos e agentes, sem banco de dados.
+Cada tarefa é um arquivo JSON independente (`docs/arkhe/tasks/ARK-XXX.json`), legível por humanos e agentes, sem banco de dados.
 
 ### Estados Permitidos
 - `backlog`: Tarefa identificada, ainda não especificada/planejada.
@@ -79,11 +79,11 @@ Cada tarefa é um arquivo JSON independente (`.arkhe/tasks/ARK-XXX.json`), legí
 
 ---
 
-## 5. Métricas Nativas e Relógio Real (`.arkhe/metrics/`)
+## 5. Métricas Nativas e Relógio Real (`docs/arkhe/metrics/`)
 
 - **Proibido inventar horários:** Obtenha sempre o horário real do relógio do sistema operacional (ex.: `date -Iseconds` no Linux/macOS ou `Get-Date -Format o` no Windows). Se o ambiente não tiver acesso ao relógio do sistema, registre `null` no timestamp e documente a limitação.
 - **Tempo decorrido vs. tempo efetivo:** Diferencie `elapsed_seconds` (intervalo total entre início e fim no relógio) de `active_seconds` (soma das janelas efetivas de trabalho ativo na tarefa, descontando pausas entre sessões e tempo em `bloqueado`).
-- **Métricas rastreadas por tarefa e consolidadas em `.arkhe/metrics/summary.json`:**
+- **Métricas rastreadas por tarefa e consolidadas em `docs/arkhe/metrics/summary.json`:**
   - Tempo por tarefa (`elapsed_seconds`, `active_seconds`) e tempo por etapa (`stage_seconds`).
   - Tempo bloqueado (`blocked_seconds`).
   - Ciclos de revisão (`review_cycles`) e aprovação na primeira revisão (`first_pass_approved`).
@@ -94,7 +94,21 @@ Cada tarefa é um arquivo JSON independente (`.arkhe/tasks/ARK-XXX.json`), legí
 
 ---
 
-## 6. Subagentes
+## 6. Papéis e Subagentes
+
+Cada papel carrega só as próprias skills, para não misturar roteiros (ex.: contexto de interface não polui o de backend).
+
+| Papel | Responsabilidade | Skills |
+| :--- | :--- | :--- |
+| **Orquestrador** | Sessão principal: classifica, decide o fluxo, conversa com o usuário, cria tarefas e fecha a feature. | `arkhe`, `tasks`, `simple-mode`, `grill-me`, `spec-driven`, `architecture`, `documentation` |
+| **Implementador** | Escreve o código fora da interface. | `implementation`, `debugging` |
+| **Designer** | Define `design.md` e implementa a interface. | `frontend-design`, `implementation` |
+| **Tester** | Escreve os testes a partir da spec/PRD. | `tdd` |
+| **Revisor** | Aponta falhas por gravidade; não edita. | `review` |
+| **Simplificador** | Remove complexidade acidental sob demanda. | `simplifier` |
+| **Segurança** | Analisa a superfície de ataque real. | `security` |
+
+`teaching` e `caveman` servem a qualquer papel. Sem subagentes, o orquestrador assume os papéis em sequência, carregando a skill de cada etapa.
 
 - Utilize subagentes apenas quando a plataforma suportar e houver ganho real (investigação paralela ampla, revisão independente sem viés do autor, auditoria de segurança dedicada).
 - **Proibido** usar subagentes para tarefas `simples`.
@@ -109,8 +123,8 @@ Cada tarefa é um arquivo JSON independente (`.arkhe/tasks/ARK-XXX.json`), legí
 ## 7. Economia de Tokens
 
 1. **Carregamento progressivo e leitura cirúrgica:** Leia primeiro `state.md` → tarefa `ARK-XXX.json` → `specs/` e `decisions.md` pertinentes → apenas os trechos necessários via `grep`/busca e faixas de linhas (`SKILL.md` sob demanda).
-2. **Nunca** leia o repositório inteiro, arquivos grandes inteiros sem precisar, todas as skills de uma vez ou todo o diretório `.arkhe/journal/`.
-3. **Higiene de sessão (`/clear` entre tarefas):** Ao concluir uma tarefa (`concluido`) ou fechar uma etapa, atualize `.arkhe/state.md` com o **ponto exato de retomada** e recomende explicitamente ao usuário rodar `/clear` (ou abrir nova sessão) antes da próxima tarefa, evitando arrastar 100k+ tokens de histórico morto.
+2. **Nunca** leia o repositório inteiro, arquivos grandes inteiros sem precisar, todas as skills de uma vez ou todo o diretório `docs/arkhe/journal/`.
+3. **Uma sessão = uma feature:** Não encerre a sessão nem recomende `/clear` no meio de uma feature, para não pagar de novo a leitura de entrada (`AGENTS.md` §1). Ao chegar a `concluido` (ou `bloqueado`), atualize `docs/arkhe/state.md` com o **ponto exato de retomada** e recomende `/clear` (ou nova sessão) antes da próxima feature, evitando arrastar histórico morto.
 4. **Escopo mínimo de testes:** Durante implementação e revisão, rode **apenas os testes da tarefa** (módulos afetados). Rode a suíte inteira apenas uma vez no fechamento ou quando a tarefa tocar núcleo compartilhado (autenticação, autorização, middleware, persistência base, configuração global). Nunca rode duas suítes ao mesmo tempo.
 5. **Simplificador só sob demanda:** Acione `simplifier` apenas quando o revisor pedir ou houver complexidade acidental evidente no diff.
 6. Aplique comunicação objetiva (use a skill `caveman` quando apropriado), sem omitir contratos, testes críticos, alertas de segurança ou explicações pedidas pelo usuário.
@@ -128,11 +142,11 @@ Escrever código **não** conclui uma tarefa. Uma tarefa só vai para `concluido
    - `Não testado` (explicando o motivo)
    - `Não aplicável`
 4. Não possui falhas bloqueantes abertas.
-5. Atualiza a documentação viva afetada em `docs/` (mudança estrutural sem doc atualizada está incompleta), `decisions.md` (se houve decisão relevante), `state.md` e, se o marco for relevante, cria entrada enxuta em `.arkhe/journal/`.
+5. Atualiza a documentação viva afetada em `docs/` (mudança estrutural sem doc atualizada está incompleta), `decisions.md` (se houve decisão relevante), `state.md` e, se o marco for relevante, cria entrada enxuta em `docs/arkhe/journal/`.
 6. Explica ao usuário **o que o código faz de verdade** nos arquivos alterados (conforme `.arkhe/conversation-rules.md`) e respeita os padrões de `.arkhe/code-rules.md`.
-7. Quando `scripts/sync-arkhe.mjs` (ou `python3`) estiver disponível no ambiente, atualize `.arkhe/snapshot.js` para manter o `painel.html` sincronizado para abertura direta via `file://`.
+7. Quando o Node estiver disponível no ambiente, rode `scripts/sync-arkhe.mjs` para atualizar `.arkhe/snapshot.js` para manter o `painel.html` sincronizado para abertura direta via `file://`.
 
 ### Operações Proibidas sem Autorização Explícita
 - Nunca invente saídas de testes, builds, linters, métricas ou auditorias.
-- Nunca armazene senhas, chaves de API, tokens ou dados pessoais reais dentro de `.arkhe/`.
-- Nunca execute `git commit`, `git push`, deploy, exclusão destrutiva ou chamadas externas mutáveis sem autorização explícita do usuário.
+- Nunca armazene senhas, chaves de API, tokens ou dados pessoais reais no core do Arkhe nem em `docs/arkhe/` (versionada e compartilhada).
+- Nunca execute `git commit`, `git push`, deploy, exclusão destrutiva ou chamadas externas mutáveis sem autorização explícita do usuário. Mensagens de commit são escritas em inglês, salvo pedido expresso do usuário.

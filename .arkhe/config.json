@@ -20,22 +20,22 @@
   ],
   "limits": {
     "max_review_cycles": 3,
+    "simple_review_max_lines": 150,
+    "simple_review_max_files": 3,
     "require_system_clock_timestamps": true,
     "forbid_simulated_independent_review": true
   },
   "paths": {
+    "_comment": "Caminhos do core relativos à pasta do Arkhe. docs_dir e memory_dir relativos à pasta do Arkhe no layout instalado (<projeto>/arkhe). O instalador NÃO altera este arquivo.",
     "protocol": ".arkhe/protocol.md",
     "code_rules": ".arkhe/code-rules.md",
     "conversation_rules": ".arkhe/conversation-rules.md",
-    "project": ".arkhe/project.md",
-    "state": ".arkhe/state.md",
-    "decisions": ".arkhe/decisions.md",
-    "tasks_dir": ".arkhe/tasks",
-    "specs_dir": ".arkhe/specs",
-    "journal_dir": ".arkhe/journal",
-    "metrics_dir": ".arkhe/metrics",
-    "docs_dir": "docs",
+    "schemas_dir": ".arkhe/schemas",
+    "templates_dir": ".arkhe/templates",
+    "seed_dir": ".arkhe/seed",
+    "skills_dir": ".agents/skills",
     "snapshot": ".arkhe/snapshot.js",
-    "skills_dir": ".agents/skills"
+    "docs_dir": "../docs",
+    "memory_dir": "../docs/arkhe"
   }
 }

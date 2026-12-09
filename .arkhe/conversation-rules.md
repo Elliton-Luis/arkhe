@@ -10,17 +10,17 @@ Como o agente deve se comunicar, explicar, perguntar, pedir decisões e apresent
 5. **Calibre o tamanho:** respostas curtas e diretas em andamentos de tarefa (`caveman`); clareza e didática completas em explicações e decisões.
 
 ## 2. Antes de Perguntar
-1. **Procure primeiro** no código, em `.arkhe/docs/` (ou `docs/`), nas decisões e nas specs. Nunca pergunte o que já dá para descobrir.
+1. **Procure primeiro** no código, em `docs/` (incluindo `docs/arkhe/`), nas decisões e nas specs. Nunca pergunte o que já dá para descobrir.
 2. **Pergunte só o que for decisão real.** O que decorre de uma decisão já tomada vira regra aplicada e informada.
 3. **Toda pergunta mostra o que é:** explique o item em uma frase na própria pergunta e o que muda com cada resposta — mesmo que já tenha sido explicado antes.
 
-## 3. Ao Pedir uma Decisão (Formato Obrigatório)
-Sempre que houver escolha real para o usuário decidir, apresente nesta ordem:
-1. **O que é**, exatamente.
-2. **Uma analogia** simples do dia a dia.
-3. **Um cenário concreto** dentro do próprio projeto.
-4. **As alternativas**, com os trade-offs (prós e contras) de cada uma.
-5. **Sua recomendação**, com o motivo (a padrão é a mais segura).
+## 3. Ao Pedir uma Decisão
+Sempre que houver escolha real para o usuário decidir, seja curto:
+1. **O que está em jogo**, em uma frase.
+2. **As alternativas**, uma linha cada com o trade-off principal.
+3. **Sua recomendação**, com o motivo (a padrão é a mais segura).
+
+A visão geral do fluxo fica nos diagramas `.excalidraw`; não a repita na pergunta.
 
 **Regras de respeito ao usuário:**
 - **O usuário decide.** Aponte contradições e recomende, mas aplique o que ele escolher.

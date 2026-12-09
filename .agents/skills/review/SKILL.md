@@ -17,12 +17,12 @@ Impedir que desvios de especificação, falhas lógicas, quebras de contrato ou 
 
 ## Entradas necessárias
 - Diff ou arquivos alterados pela tarefa `ARK-XXX.json`.
-- Especificação em `.arkhe/specs/`, `.arkhe/decisions.md` e resultados dos testes executados.
+- Especificação em `docs/arkhe/specs/`, `docs/arkhe/decisions.md` e resultados dos testes executados.
 
 ## Procedimento
 1. Caso a plataforma suporte subagentes e a tarefa seja `critica` (ou `moderada` extensa), delegue a um subagente revisor que não escreveu o código; caso contrário, execute revisão sequencial e registre honestamente como `auto-revisão sequencial`.
 2. Revise **apenas a diferença da tarefa** (`git diff` e arquivos novos) contra os critérios de aceitação e requisitos explícitos — não revise o repositório inteiro.
-3. Verifique: condições de corrida/borda, duplicação de lógica, papéis/fronteiras entre módulos, tratamento de erros, quebra de contratos existentes, cobertura dos testes (limites, vazios, recusas) e aderência a `.arkhe/decisions.md`.
+3. Verifique: condições de corrida/borda, duplicação de lógica, papéis/fronteiras entre módulos, tratamento de erros, quebra de contratos existentes, cobertura dos testes (limites, vazios, recusas) e aderência a `docs/arkhe/decisions.md`. Aplique os princípios de `.arkhe/code-rules.md`: nomes vagos que obrigam a inferir (§3), peças com mais de uma responsabilidade (§4) e tamanho muito acima do guia sem motivo declarado (§5). Em diff de UI com `docs/design.md`, aponte valores fora dos tokens, estados ausentes (foco, erro, vazio, carregando) e falhas de acessibilidade.
 4. Classifique cada achado com `arquivo:linha` e evidência (diferenciando fato observado no código de saída de comando ou inferência):
    - **Bloqueante:** bug lógico, requisito não atendido, regressão, perda de dados ou falha de segurança.
    - **Importante:** fragilidade de manutenção, duplicação indevida, falta de teste em regra crítica ou erro mal tratado.

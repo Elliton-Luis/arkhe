@@ -16,14 +16,14 @@ Escreve ou modifica código de produção em passos pequenos e verificáveis, gu
 Entregar exatamente o comportamento especificado com código legível, idiomático e sem efeitos colaterais indesejados.
 
 ## Entradas necessárias
-- Tarefa `.arkhe/tasks/ARK-XXX.json` (movida para `implementacao` com timestamp real).
-- Especificação vinculada (quando houver), `.arkhe/decisions.md` e apenas os arquivos dos módulos afetados.
+- Tarefa `docs/arkhe/tasks/ARK-XXX.json` (movida para `implementacao` com timestamp real).
+- Especificação vinculada (quando houver), `docs/arkhe/decisions.md` e apenas os arquivos dos módulos afetados.
 
 ## Procedimento
 1. Confirme que as dependências (`depends_on`) da tarefa estão concluídas e transicione a tarefa para `implementacao`.
 2. **Varredura de reaproveitamento (`grep`/busca):** antes de criar qualquer lógica, verifique se já existe no projeto. Reutilize ou estenda (se um helper privado for útil em outro módulo, promova-o no lugar certo em vez de copiar).
 3. Inspecione os arquivos vizinhos afetados para seguir estilo, nomenclatura e padrões de erro do projeto.
-4. Implemente de forma incremental e legível: funções curtas e coesas, **retorno antecipado** (guard clauses em vez de `if` aninhado), constantes com nome no topo em vez de valores mágicos repetidos, tratamento explícito de erros e **YAGNI estrito**.
+4. Implemente de forma incremental e legível, seguindo os princípios de `.arkhe/code-rules.md` (nomes claros, responsabilidade única, guia de tamanho): funções curtas e coesas, **retorno antecipado** (guard clauses em vez de `if` aninhado), constantes com nome no topo em vez de valores mágicos repetidos, tratamento explícito de erros e **YAGNI estrito**.
 5. **Comentário é exceção:** se precisa explicar *o que* o código faz, renomeie ou simplifique; comente apenas o *porquê* não óbvio.
 6. Execute verificações locais (build, tipos, linter e **apenas os testes da tarefa**, lendo a saída sem alterar testes em fluxo separado).
 

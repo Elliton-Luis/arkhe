@@ -1,12 +1,12 @@
 ---
 name: spec-driven
-description: Transforma intencoes humanas em especificacoes verificaveis (.arkhe/specs/), separando requisitos explicitos, decisoes delegadas e inferencias, com contratos e criterios de aceitacao.
+description: Transforma intencoes humanas em especificacoes verificaveis (docs/arkhe/specs/), separando requisitos explicitos, decisoes delegadas e inferencias, com contratos e criterios de aceitacao.
 ---
 
 # Skill: spec-driven
 
 ## Descrição precisa
-Converte intenções e resultados de descoberta em especificações concisas, testáveis e rastreáveis em `.arkhe/specs/`.
+Converte intenções e resultados de descoberta em especificações concisas, testáveis e rastreáveis em `docs/arkhe/specs/`.
 
 ## Condições de acionamento
 - Tarefas classificadas como `moderada` ou `critica`.
@@ -17,11 +17,11 @@ Garantir que implementação, testes e revisão trabalhem sobre critérios verif
 
 ## Entradas necessárias
 - Intenção do usuário e respostas de descoberta (`grill-me` ou `painel.html`).
-- `.arkhe/project.md`, `.arkhe/decisions.md` e contratos existentes nos módulos afetados.
+- `docs/arkhe/project.md`, `docs/arkhe/decisions.md` e contratos existentes nos módulos afetados.
 
 ## Procedimento
 1. Dimensione a profundidade: use especificação curta (1 página) para tarefas `moderadas` e completa para tarefas `criticas`.
-2. Crie ou atualize `.arkhe/specs/<numero>-<slug>.md` usando `.arkhe/specs/_template.md` e vincule `spec_ref` na tarefa `.arkhe/tasks/ARK-XXX.json`.
+2. Crie ou atualize `docs/arkhe/specs/<numero>-<slug>.md` usando `.arkhe/templates/spec.md` e vincule `spec_ref` na tarefa `docs/arkhe/tasks/ARK-XXX.json`.
 3. Separe explicitamente em três blocos:
    - **Requisitos explícitos do usuário** (imutáveis sem nova autorização).
    - **Decisões delegadas ao agente** e **inferências adotadas** (justificadas e sem conflitar com o explícito).
@@ -31,7 +31,7 @@ Garantir que implementação, testes e revisão trabalhem sobre critérios verif
 6. Escreva critérios de aceitação binários (passa/falha) que orientarão as skills `tdd` e `review`. Em tarefa `critica` com regra de negócio nova, se houver subagentes, considere revisão independente do contrato antes de testar.
 
 ## Resultado esperado
-- Arquivo de especificação claro em `.arkhe/specs/` referenciado pela(s) tarefa(s) correspondente(s) no estado `pronto`.
+- Arquivo de especificação claro em `docs/arkhe/specs/` referenciado pela(s) tarefa(s) correspondente(s) no estado `pronto`.
 
 ## Critérios de conclusão
 - Todo requisito essencial possui critério de aceitação verificável.

@@ -1,6 +1,6 @@
-# Métricas Nativas (`.arkhe/metrics/`)
+# Métricas Nativas (`docs/arkhe/metrics/`)
 
-O Arkhe coleta métricas objetivas de processo diretamente dos arquivos `.arkhe/tasks/*.json` e as consolida em `.arkhe/metrics/summary.json`.
+O Arkhe coleta métricas objetivas de processo diretamente dos arquivos `docs/arkhe/tasks/*.json` e as consolida em `docs/arkhe/metrics/summary.json`.
 
 ## Catálogo de Métricas
 

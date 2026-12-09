@@ -14,7 +14,7 @@
    - Passo a passo de casos de uso importantes ponta a ponta.
 5. **[Diagramas Editáveis (`diagrams/`)](./diagrams/README.md)**
    - Diagrama real do scaffolding: [`arkhe-architecture.excalidraw`](./diagrams/arkhe-architecture.excalidraw).
-6. **[Decisões Arquiteturais (`../.arkhe/decisions.md`)](../.arkhe/decisions.md)**
+6. **[Decisões Arquiteturais (`docs/arkhe/decisions.md`)](./arkhe/decisions.md)**
    - Histórico de escolhas técnicas, inferências delegadas e trade-offs.
 7. **[Guia de Contribuição](./contributing.md)**
    - Como humanos e agentes colaboram neste repositório.

@@ -26,6 +26,7 @@ Garantir que toda complexidade remanescente no código seja essencial ao domíni
    - Condicionais aninhadas profundas que podem ser substituídas por cláusulas de guarda diretas.
    - Duplicação de regra de negócio que possa divergir (evitando unificar códigos que apenas parecem iguais por coincidência).
    - Dependências adicionadas que poucas linhas da biblioteca padrão resolvem melhor.
+   - Nomes vagos (renomeie para o que a peça faz) e funções/arquivos que misturam responsabilidades (separe pela responsabilidade, não pelo número de linhas; `.arkhe/code-rules.md` §3–5).
 3. Reexecute os testes imediatamente após simplificar; se qualquer teste ou contrato falhar, reverta a simplificação problemática.
 
 ## Resultado esperado

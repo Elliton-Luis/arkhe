@@ -17,7 +17,7 @@ Construir compreensão real e autonomia do usuário sobre o próprio software, i
 
 ## Entradas necessárias
 - Pergunta/foco do usuário e nível de familiaridade percebido ou informado.
-- `.arkhe/project.md`, `docs/`, `.arkhe/decisions.md` e os arquivos de código reais do fluxo explicado.
+- `docs/arkhe/project.md`, `docs/`, `docs/arkhe/decisions.md` e os arquivos de código reais do fluxo explicado.
 
 ## Procedimento
 1. Siga `.arkhe/conversation-rules.md` (linguagem simples, explicar qualquer termo técnico novo em uma frase, usar analogias/exemplos reais do projeto, dizer *por que importa* e identificar o que é nativo da ferramenta).

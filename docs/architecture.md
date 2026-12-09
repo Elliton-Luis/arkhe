@@ -5,15 +5,15 @@
 ## 1. Resumo Arquitetural
 - **Estilo adotado:** [A definir conforme requisitos — ex.: Monólito modular / CLI / SPA estática / API REST]
 - **Diagrama principal:** [`docs/diagrams/arkhe-architecture.excalidraw`](./diagrams/arkhe-architecture.excalidraw) (substitua ou complemente com `system-architecture.excalidraw` do projeto desenvolvido)
-- **Decisões de referência:** [`../.arkhe/decisions.md`](../.arkhe/decisions.md)
+- **Decisões de referência:** [`docs/arkhe/decisions.md`](./arkhe/decisions.md)
 
 ## 2. Mapa de Responsabilidades dos Módulos
 
 | Módulo / Caminho | Responsabilidade Principal | Entradas / Contratos | Não Faz (Fronteira) |
 | :--- | :--- | :--- | :--- |
-| `painel.html` | Interface offline (**Início** e **Meu projeto**) e motor determinístico de prompts Arkhe | Estado `.arkhe/` e formulários do usuário | Não executa IA nem backend |
-| `.arkhe/` | Memória persistente, tarefas Kanban JSON, métricas e documentação viva | Leitura/escrita por agentes e humanos | Não é dependência de runtime da aplicação |
-| `.agents/skills/` | 13 procedimentos especializados carregados sob demanda | Acionadas conforme risco da tarefa | Não impõem stack ao software do usuário |
+| `painel.html` | Interface offline (**Início** e **Meu projeto**) e motor determinístico de prompts Arkhe | Memória `docs/arkhe/` e formulários do usuário | Não executa IA nem backend |
+| `docs/arkhe/` | Memória versionada do projeto: estado, decisões, tarefas Kanban JSON, specs e métricas | Leitura/escrita por agentes e humanos | Não é dependência de runtime da aplicação |
+| `.agents/skills/` | 16 procedimentos especializados carregados sob demanda | Acionadas conforme risco da tarefa | Não impõem stack ao software do usuário |
 
 *(Adicione abaixo os módulos de código-fonte da aplicação assim que forem criados.)*
 

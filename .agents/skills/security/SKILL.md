@@ -18,7 +18,7 @@ Identificar, mitigar ou reportar vulnerabilidades exploráveis reais antes da en
 
 ## Entradas necessárias
 - Arquivos alterados, pontos de entrada de dados externos, manifestos de dependências e configurações de ambiente.
-- Requisitos de segurança e dados pessoais registrados em `.arkhe/project.md` e `.arkhe/specs/`.
+- Requisitos de segurança e dados pessoais registrados em `docs/arkhe/project.md` e `docs/arkhe/specs/`.
 
 ## Procedimento
 1. Mapeie a superfície de ataque real (entradas não confiáveis, fronteiras de rede/arquivos/DOM, credenciais e privilégios). Não gaste tokens auditando vetores inexistentes (ex.: SQL injection em app estático sem banco).

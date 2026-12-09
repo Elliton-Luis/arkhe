@@ -2,7 +2,7 @@
 
 - **Ponto de entrada:** `[Arquivo / Rota / Ação de UI]`
 - **Módulos envolvidos:** `[Módulo A -> Módulo B -> Persistência]`
-- **Especificação de origem:** `[.arkhe/specs/XXX.md]`
+- **Especificação de origem:** `[docs/arkhe/specs/XXX.md]`
 
 ## Passo a Passo Real
 1. **Gatilho:** `[Como o fluxo inicia]`

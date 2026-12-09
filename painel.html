@@ -4,207 +4,382 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Arkhe</title>
+  <script>
+    (function () {
+      let saved = null;
+      try { saved = window.localStorage.getItem("arkhe_theme"); } catch (_e) { /* armazenamento indisponível */ }
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved === "light" || saved === "dark" ? saved : (prefersDark ? "dark" : "light"));
+    })();
+  </script>
   <style>
+    /* Tema vidro (claro e escuro). Contraste de texto >= 4,5:1 nos dois. */
     :root {
-      --bg: #f6f5f2;
-      --card: #ffffff;
-      --soft: #efede8;
-      --ink: #1c1c21;
-      --muted: #6a6a75;
-      --line: #e6e3dc;
-      --accent: #4338ca;
-      --accent-ink: #ffffff;
-      --accent-soft: #eceafc;
-      --ok: #1f7a4d;
-      --ok-soft: #e4f4ea;
-      --warn: #a15c07;
-      --warn-soft: #fcf1de;
-      --bad: #b42318;
-      --bad-soft: #fde8e6;
-      --shadow: 0 1px 2px rgba(20, 20, 30, .05), 0 6px 24px rgba(20, 20, 30, .06);
-      --r: 14px;
-      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      color-scheme: light;
+      --bg: #f2f2f7;
+      --blob-1: rgba(167, 139, 250, .38);
+      --blob-2: rgba(96, 165, 250, .24);
+      --blob-3: rgba(244, 114, 182, .16);
+      --glass: rgba(255, 255, 255, .62);
+      --glass-strong: rgba(255, 255, 255, .84);
+      --glass-border: rgba(255, 255, 255, .8);
+      --hairline: rgba(60, 60, 67, .14);
+      --field: rgba(255, 255, 255, .72);
+      --seg-active: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #636369;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-text: #6d28d9;
+      --accent-soft: rgba(124, 58, 237, .10);
+      --ok: #1b7f45;
+      --ok-soft: rgba(52, 199, 89, .16);
+      --warn: #a35400;
+      --warn-soft: rgba(255, 149, 0, .16);
+      --bad: #c4001a;
+      --bad-soft: rgba(255, 59, 48, .12);
+      --code-bg: rgba(118, 118, 128, .12);
+      --overlay: rgba(0, 0, 0, .22);
+      --diagram-bg: #ffffff;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, .14);
+      --r: 18px;
+      --ease: cubic-bezier(.22, .8, .26, 1);
+      --blur: blur(24px) saturate(180%);
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     }
     [data-theme="dark"] {
-      --bg: #131316;
-      --card: #1b1b20;
-      --soft: #25252b;
-      --ink: #f1f1f4;
-      --muted: #9b9ba6;
-      --line: #2d2d34;
-      --accent: #8b85ff;
-      --accent-ink: #14141a;
-      --accent-soft: #25244a;
-      --ok: #5fd39a;
-      --ok-soft: #14301f;
-      --warn: #f2b25c;
-      --warn-soft: #3a2a10;
-      --bad: #ff8b80;
-      --bad-soft: #3b1714;
-      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 24px rgba(0, 0, 0, .25);
+      color-scheme: dark;
+      --bg: #050507;
+      --blob-1: rgba(124, 58, 237, .34);
+      --blob-2: rgba(59, 130, 246, .14);
+      --blob-3: rgba(192, 38, 211, .12);
+      --glass: rgba(30, 30, 36, .55);
+      --glass-strong: rgba(38, 38, 46, .82);
+      --glass-border: rgba(255, 255, 255, .09);
+      --hairline: rgba(255, 255, 255, .10);
+      --field: rgba(255, 255, 255, .06);
+      --seg-active: rgba(255, 255, 255, .16);
+      --ink: #f5f5f7;
+      --muted: #a1a1a8;
+      --accent: #a78bfa;
+      --accent-hover: #6d28d9;
+      --accent-text: #c4b5fd;
+      --accent-soft: rgba(167, 139, 250, .16);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, .13);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, .13);
+      --bad: #ff8a80;
+      --bad-soft: rgba(255, 105, 97, .14);
+      --code-bg: rgba(255, 255, 255, .08);
+      --overlay: rgba(0, 0, 0, .55);
+      --diagram-bg: #f5f3ff;
+      --shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 10px 30px rgba(0, 0, 0, .45);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, .6);
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    html, body { margin: 0; min-height: 100%; color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    body {
+      background:
+        radial-gradient(42% 52% at 12% 8%, var(--blob-1), transparent 70%),
+        radial-gradient(36% 46% at 92% 12%, var(--blob-2), transparent 70%),
+        radial-gradient(44% 50% at 58% 104%, var(--blob-3), transparent 70%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    ::selection { background: rgba(124, 58, 237, .25); }
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
     .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; padding: 0; }
     .mono { font-family: var(--mono); font-size: .82em; }
     .muted { color: var(--muted); }
 
-    /* Barra superior */
-    .top { display: flex; align-items: center; gap: 8px; padding: 14px 24px; max-width: 1040px; margin: 0 auto; }
-    .brand { border: 0; background: none; font-weight: 800; font-size: 20px; letter-spacing: .02em; padding: 4px 8px; margin-right: 8px; }
-    .nav { display: flex; gap: 4px; flex: 1; }
-    .nav-btn { border: 0; background: none; color: var(--muted); padding: 8px 14px; border-radius: 999px; font-weight: 600; }
-    .nav-btn:hover { color: var(--ink); }
-    .nav-btn[aria-current="page"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
-    .icon-btn { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); display: inline-grid; place-items: center; list-style: none; font-size: 18px; }
-    .icon-btn::-webkit-details-marker { display: none; }
-    .menu { position: relative; }
-    .menu-pop { position: absolute; right: 0; top: 48px; min-width: 250px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 6px; z-index: 20; }
-    .menu-pop button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 12px; border-radius: 10px; }
-    .menu-pop button:hover { background: var(--soft); }
+    /* Superfícies de vidro */
+    .glass, .top-wrap, .mode, .qcard, .card, .tile, .kcol, .seg, .menu-pop, dialog, .bot-panel, .toast, .hero-badge, .icon-btn {
+      background: var(--glass);
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
+      border: 1px solid var(--glass-border);
+    }
 
-    main { max-width: 1040px; margin: 0 auto; padding: 8px 24px 80px; }
-    .narrow { max-width: 680px; margin: 0 auto; }
+    /* Animações (desligadas com prefers-reduced-motion no fim) */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes softPulse { 0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, .45), var(--shadow); } 70%, 100% { box-shadow: 0 0 0 14px rgba(124, 58, 237, 0), var(--shadow); } }
+    @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+    @keyframes typing { 0%, 80%, 100% { opacity: .35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    @keyframes ring { from { stroke-dashoffset: 326.73; } }
+    @keyframes grow { from { width: 0; } }
+    #app.enter .anim { animation: fadeUp .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
+
+    /* Barra superior */
+    .top-wrap { position: sticky; top: 0; z-index: 30; border-width: 0 0 1px; border-bottom-color: var(--hairline); }
+    .top { display: flex; align-items: center; gap: 8px; padding: 10px 24px; max-width: 1180px; margin: 0 auto; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; border: 0; background: none; font-weight: 700; font-size: 18px; letter-spacing: -.01em; padding: 4px 8px 4px 4px; margin-right: 10px; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); display: inline-grid; place-items: center; }
+    .brand-mark svg { width: 16px; height: 16px; }
+    .nav { display: flex; gap: 2px; flex: 1; }
+    .nav-btn { border: 0; background: none; color: var(--muted); padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 15px; transition: color .2s, background .2s; }
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn[aria-current="page"] { color: var(--ink); background: var(--seg-active); box-shadow: var(--shadow); }
+    .icon-btn { width: 38px; height: 38px; border-radius: 999px; display: inline-grid; place-items: center; list-style: none; font-size: 18px; color: var(--ink); transition: background .2s; }
+    .icon-btn:hover { background: var(--glass-strong); }
+    .icon-btn::-webkit-details-marker { display: none; }
+    .theme-sun { display: none; }
+    [data-theme="dark"] .theme-sun { display: block; }
+    [data-theme="dark"] .theme-moon { display: none; }
+    .menu { position: relative; }
+    .menu-pop { position: absolute; right: 0; top: 48px; min-width: 260px; background: var(--glass-strong); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 6px; z-index: 20; animation: popIn .2s var(--ease); }
+    .menu-pop button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 9px; }
+    .menu-pop button:hover { background: var(--accent-soft); }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 8px 24px 110px; }
+    .narrow { max-width: 700px; margin: 0 auto; }
 
     /* Botões */
-    .btn { border: 1px solid var(--line); background: var(--card); padding: 11px 20px; border-radius: 999px; font-weight: 600; }
-    .btn:hover { background: var(--soft); }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
-    .btn[disabled] { opacity: .45; cursor: not-allowed; }
-    .btn-quiet { border-color: transparent; background: none; color: var(--muted); padding: 11px 14px; }
-    .btn-sm { padding: 7px 14px; font-size: 14px; }
+    .btn { border: 1px solid var(--hairline); background: var(--glass-strong); padding: 10px 20px; border-radius: 999px; font-weight: 600; transition: background .2s, border-color .2s, transform .15s var(--ease); }
+    .btn:hover { border-color: var(--accent); }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: #7c3aed; color: #fff; border-color: transparent; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: transparent; }
+    .btn[disabled] { opacity: .4; cursor: not-allowed; transform: none; }
+    .btn-quiet { border-color: transparent; background: none; color: var(--muted); padding: 10px 14px; }
+    .btn-quiet:hover { color: var(--ink); border-color: transparent; background: var(--accent-soft); }
+    .btn-sm { padding: 6px 14px; font-size: 14px; }
     .link { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 4px; text-decoration: underline; text-underline-offset: 3px; }
 
     /* Início */
-    .hero { text-align: center; padding: 48px 0 28px; }
-    .hero h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 0 0 10px; letter-spacing: -.01em; }
-    .hero p { margin: 0; color: var(--muted); font-size: 17px; }
-    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 8px; }
-    .mode { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: var(--r); padding: 22px; box-shadow: var(--shadow); transition: transform .12s ease, border-color .12s ease; }
-    .mode:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .mode strong { display: block; font-size: 18px; margin-bottom: 4px; }
-    .mode span { display: block; color: var(--muted); font-size: 15px; }
+    .hero { text-align: center; padding: 30px 0 24px; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; color: var(--accent-text); font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.1; margin: 0 0 10px; letter-spacing: -.025em; font-weight: 700; }
+    .hero p { margin: 0 auto; color: var(--muted); font-size: 17px; max-width: 760px; }
+    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    @media (min-width: 900px) { .modes { grid-template-columns: repeat(3, 1fr); } }
+    .mode { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; border-radius: var(--r); padding: 20px; box-shadow: var(--shadow); transition: transform .25s var(--ease), box-shadow .25s, border-color .25s; }
+    .mode:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: rgba(124, 58, 237, .35); }
+    .mode-head { display: flex; align-items: center; gap: 12px; }
+    .mode-ico { width: 36px; height: 36px; border-radius: 10px; flex: none; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+    .mode-ico svg { width: 19px; height: 19px; }
+    .mode-title { font-size: 16.5px; font-weight: 650; line-height: 1.3; letter-spacing: -.01em; }
+    .mode-desc { color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+    .mode.featured .mode-ico { background: #7c3aed; color: #fff; }
+    main[data-view="home"] { padding-bottom: 12px; }
+    @media (max-height: 720px) and (min-width: 900px) {
+      .hero { padding: 18px 0 16px; }
+      .hero-badge { margin-bottom: 10px; }
+      .hero h1 { font-size: 34px; }
+      .mode { padding: 16px 18px; }
+    }
 
-    /* Assistente (uma pergunta por vez) */
-    .progress { height: 6px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 28px 0 36px; }
-    .progress > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .2s ease; }
-    .eyebrow { color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-    .q-title { font-size: clamp(24px, 4vw, 32px); line-height: 1.2; margin: 6px 0 8px; letter-spacing: -.01em; }
+    /* Assistente */
+    .wiz-meta { display: flex; justify-content: space-between; align-items: center; margin: 34px 0 10px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .progress { height: 6px; border-radius: 99px; background: var(--code-bg); overflow: hidden; margin: 0 0 24px; }
+    .progress > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .45s var(--ease); }
+    .qcard { border-radius: 24px; padding: 30px; box-shadow: var(--shadow); }
+    .eyebrow { color: var(--accent); font-weight: 600; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+    .q-title { font-size: clamp(24px, 4vw, 30px); line-height: 1.2; margin: 8px 0; letter-spacing: -.02em; }
     .q-hint { color: var(--muted); margin: 0 0 22px; }
-    .input, .textarea { width: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); font-size: 17px; box-shadow: var(--shadow); }
+    .input, .textarea { width: 100%; padding: 15px 17px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--field); font-size: 17px; transition: border-color .2s, box-shadow .2s; }
     .textarea { min-height: 150px; resize: vertical; }
-    .input:focus, .textarea:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+    .input:focus, .textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .input::placeholder, .textarea::placeholder { color: var(--muted); opacity: .8; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-    .chip { border: 1px solid var(--line); background: var(--card); padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); }
+    .chip { border: 1px solid var(--hairline); background: var(--field); padding: 7px 14px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: all .2s; }
     .chip:hover { color: var(--ink); }
-    .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
     .options { display: grid; gap: 10px; }
-    .option { text-align: left; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); font-size: 16px; }
+    .option { text-align: left; padding: 15px 17px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--field); font-size: 16px; transition: border-color .2s, background .2s; }
     .option:hover { border-color: var(--accent); }
-    .option[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
-    .note { margin-top: 18px; padding: 14px 16px; border-radius: var(--r); background: var(--soft); color: var(--muted); font-size: 15px; }
-    .actions { display: flex; align-items: center; gap: 8px; margin-top: 36px; }
+    .option[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .note { margin-top: 18px; padding: 13px 16px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-text); font-size: 15px; }
+    .actions { display: flex; align-items: center; gap: 8px; margin-top: 30px; }
     .actions .grow { flex: 1; text-align: center; }
 
     /* Revisão do prompt */
-    .alert { padding: 12px 16px; border-radius: var(--r); background: var(--warn-soft); color: var(--warn); margin-bottom: 12px; font-size: 15px; }
+    .alert { padding: 12px 16px; border-radius: 14px; background: var(--warn-soft); color: var(--warn); margin-bottom: 12px; font-size: 15px; }
     .alert.bad { background: var(--bad-soft); color: var(--bad); }
-    .prompt { width: 100%; min-height: 360px; resize: vertical; font-family: var(--mono); font-size: 13px; line-height: 1.6; padding: 18px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); box-shadow: var(--shadow); }
+    .prompt { width: 100%; min-height: 360px; resize: vertical; font-family: var(--mono); font-size: 13px; line-height: 1.65; padding: 20px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--shadow); }
+    .prompt:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .row.between { justify-content: space-between; }
-    details.more { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 14px; }
+    details.more { margin-top: 28px; border-top: 1px solid var(--hairline); padding-top: 14px; }
     details.more > summary { cursor: pointer; color: var(--muted); font-weight: 600; padding: 4px 0; }
     details.more .row { margin: 14px 0; }
     .hist { margin-top: 10px; }
-    .hist-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .hist-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--hairline); font-size: 14px; }
 
     /* Projeto */
-    .seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--soft); border-radius: 999px; margin: 20px 0 24px; flex-wrap: wrap; }
-    .seg button { border: 0; background: none; padding: 8px 18px; border-radius: 999px; font-weight: 600; color: var(--muted); }
-    .seg button[aria-current="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+    h1.page { font-size: clamp(26px, 4vw, 34px); margin: 0; letter-spacing: -.025em; }
+    .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; margin: 20px 0 22px; flex-wrap: wrap; }
+    .seg button { border: 0; background: none; padding: 6px 16px; border-radius: 999px; font-weight: 600; font-size: 14.5px; color: var(--muted); transition: color .2s, background .2s; }
+    .seg button:hover { color: var(--ink); }
+    .seg button[aria-current="true"] { background: var(--seg-active); color: var(--ink); box-shadow: var(--shadow); }
+    .card { border-radius: 20px; padding: 22px; box-shadow: var(--shadow); margin-bottom: 16px; }
     .card h2, .card h3 { margin: 0 0 12px; font-size: 17px; }
-    h1.page { font-size: 28px; margin: 24px 0 0; letter-spacing: -.01em; }
-    .big-progress { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
-    .bar { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 12px 0 6px; }
-    .bar > i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; }
-    .stat b { display: block; font-size: 26px; line-height: 1.2; }
-    .stat span { color: var(--muted); font-size: 14px; }
-    .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: var(--soft); color: var(--muted); white-space: nowrap; }
-    .pill.accent { background: var(--accent-soft); color: var(--accent); }
+    .card-title { display: flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 650; margin: 0 0 14px; }
+    .card-title svg { width: 18px; height: 18px; color: var(--accent); }
+    details.acc { transition: border-color .2s; }
+    details.acc:hover { border-color: rgba(124, 58, 237, .35); }
+    details.acc > summary { list-style: none; cursor: pointer; margin: 0; user-select: none; }
+    details.acc > summary::-webkit-details-marker { display: none; }
+    .acc-head > span { flex: 1; }
+    .card-title svg.acc-chev { color: var(--muted); transition: transform .3s var(--ease); }
+    details.acc[open] .acc-chev { transform: rotate(180deg); }
+    details.acc[open] > .acc-body { margin-top: 14px; animation: fadeUp .35s var(--ease) both; }
+
+    /* Resumo */
+    .dash-hero { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; padding: 26px; }
+    .ring { position: relative; width: 120px; height: 120px; flex: none; }
+    .ring svg { width: 120px; height: 120px; transform: rotate(-90deg); }
+    .ring .track { stroke: var(--code-bg); }
+    .ring .fill { stroke: url(#ringGrad); stroke-linecap: round; stroke-dasharray: 326.73; animation: ring 1.1s var(--ease) both; }
+    .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+    .big-progress { font-size: clamp(22px, 3vw, 28px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 6px 0; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .tile { display: flex; align-items: center; gap: 14px; border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow); }
+    .tile-ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+    .tile-ico svg { width: 20px; height: 20px; }
+    .tile b { display: block; font-size: 24px; line-height: 1.1; letter-spacing: -.02em; }
+    .tile span { color: var(--muted); font-size: 14px; }
+    .tile.ok .tile-ico { background: var(--ok-soft); color: var(--ok); }
+    .tile.bad .tile-ico { background: var(--bad-soft); color: var(--bad); }
+    .tile.muted-t .tile-ico { background: var(--code-bg); color: var(--muted); }
+    .dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
+    .bar { height: 8px; border-radius: 99px; background: var(--code-bg); overflow: hidden; margin: 12px 0 6px; }
+    .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; animation: grow 1s var(--ease) both; }
+
+    .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: var(--code-bg); color: var(--muted); white-space: nowrap; }
+    .pill.accent { background: var(--accent-soft); color: var(--accent-text); }
     .pill.ok { background: var(--ok-soft); color: var(--ok); }
     .pill.warn { background: var(--warn-soft); color: var(--warn); }
     .pill.bad { background: var(--bad-soft); color: var(--bad); }
-    .group-title { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 26px 0 10px; }
-    .task { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); margin-bottom: 8px; }
+    .group-title { font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 26px 0 10px; }
+    .task { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 15px; border: 1px solid var(--hairline); border-radius: 13px; background: var(--field); margin-bottom: 8px; transition: border-color .2s; }
     .task:hover { border-color: var(--accent); }
     .task .t { flex: 1; font-weight: 600; }
-    .empty { text-align: center; padding: 40px 16px; color: var(--muted); }
-    .docs { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 760px) { .docs { grid-template-columns: 1fr; } .top { padding: 10px 14px; } main { padding: 4px 14px 60px; } }
-    .docnav button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px; border-radius: 10px; color: var(--muted); font-size: 14px; word-break: break-all; }
-    .docnav button:hover { background: var(--soft); color: var(--ink); }
-    .docnav button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-    .docnav .grp { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 12px 4px; }
-    .md h1 { font-size: 24px; margin: 0 0 14px; } .md h2 { font-size: 19px; margin: 24px 0 8px; } .md h3 { font-size: 16px; margin: 18px 0 6px; }
-    .md pre { background: var(--soft); border-radius: 10px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
-    .md code { font-family: var(--mono); font-size: .88em; background: var(--soft); padding: 1px 6px; border-radius: 6px; }
+    .task .task-note { font-weight: 400; color: var(--muted); }
+    .empty { text-align: center; padding: 44px 16px; color: var(--muted); }
+
+    /* Kanban */
+    .kanban-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .kanban { display: grid; grid-template-columns: repeat(4, minmax(250px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+    .kcol { border-radius: 20px; padding: 12px; min-height: 220px; }
+    .kcol-head { display: flex; align-items: center; gap: 8px; padding: 4px 6px 12px; font-weight: 650; font-size: 14px; }
+    .kcol-head .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .kcol-andamento .dot { background: var(--accent); }
+    .kcol-bloqueadas .dot { background: var(--bad); }
+    .kcol-concluidas .dot { background: var(--ok); }
+    .kcount { margin-left: auto; min-width: 24px; padding: 1px 8px; border-radius: 99px; background: var(--code-bg); color: var(--muted); font-size: 12.5px; text-align: center; }
+    .kcards { display: grid; gap: 10px; }
+    .kempty { border: 1px dashed var(--hairline); border-radius: 14px; padding: 18px; text-align: center; color: var(--muted); font-size: 14px; }
+    .kcard { background: var(--glass-strong); border: 1px solid var(--glass-border); border-radius: 15px; overflow: hidden; box-shadow: var(--shadow); transition: transform .2s var(--ease), border-color .2s; }
+    .kcard:hover { transform: translateY(-2px); border-color: rgba(124, 58, 237, .4); }
+    .kcol-concluidas .kcard { opacity: .75; }
+    .kcard-main { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 13px 14px 12px; }
+    .kc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .kc-id { color: var(--muted); }
+    .kc-title { display: block; font-weight: 650; line-height: 1.35; }
+    .kc-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 9px; color: var(--muted); font-size: 13px; }
+    .kc-tag { padding: 1px 8px; border-radius: 6px; background: var(--code-bg); font-size: 12px; font-weight: 600; }
+    .mini-bar { display: block; height: 4px; border-radius: 99px; background: var(--code-bg); overflow: hidden; margin-top: 10px; }
+    .mini-bar > i { display: block; height: 100%; background: var(--accent); animation: grow .9s var(--ease) both; }
+    .kc-children { border-top: 1px solid var(--hairline); padding: 6px; display: grid; gap: 2px; }
+    .kc-child { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 7px 8px; border-radius: 9px; font-size: 13.5px; }
+    .kc-child:hover { background: var(--accent-soft); }
+    .kc-child .mono { color: var(--muted); }
+    .kc-child .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sdot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+    .sdot.accent { background: var(--accent); } .sdot.ok { background: var(--ok); } .sdot.warn { background: var(--warn); } .sdot.bad { background: var(--bad); }
+
+    /* Documentos e histórico */
+    .docs { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 760px) { .docs { grid-template-columns: 1fr; } .top { padding: 8px 14px; } main { padding: 4px 14px 100px; } .qcard { padding: 22px; } }
+    .docnav button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 12px; border-radius: 9px; color: var(--muted); font-size: 14px; word-break: break-all; }
+    .docnav button:hover { background: var(--accent-soft); color: var(--ink); }
+    .docnav button[aria-current="true"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+    .docnav .grp { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 12px 4px; }
+    .md h1 { font-size: 24px; margin: 0 0 14px; letter-spacing: -.02em; } .md h2 { font-size: 19px; margin: 24px 0 8px; } .md h3 { font-size: 16px; margin: 18px 0 6px; }
+    .md pre { background: var(--code-bg); border-radius: 12px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+    .md code { font-family: var(--mono); font-size: .88em; background: var(--code-bg); padding: 1px 6px; border-radius: 6px; }
     .md pre code { background: none; padding: 0; }
-    .md blockquote { margin: 12px 0; padding: 10px 16px; border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 10px 10px 0; color: var(--muted); }
+    .md blockquote { margin: 12px 0; padding: 10px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 12px 12px 0; color: var(--muted); }
     .md a { color: var(--accent); }
     table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
-    table.t th, table.t td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    table.t th, table.t td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
     table.t th { color: var(--muted); font-weight: 600; font-size: 13px; }
-    .diagram { background: #fff; border: 1px solid var(--line); border-radius: var(--r); overflow: auto; padding: 8px; }
-    .tl { border-left: 2px solid var(--line); margin-left: 8px; padding-left: 22px; }
+    .diagram { background: var(--diagram-bg); border: 1px solid var(--hairline); border-radius: 16px; overflow: auto; padding: 8px; }
+    .tl { border-left: 2px solid var(--hairline); margin-left: 8px; padding-left: 22px; }
     .tl-item { position: relative; padding-bottom: 20px; }
     .tl-item::before { content: ""; position: absolute; left: -29px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); }
 
-    dialog { border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); padding: 26px; width: min(680px, calc(100% - 28px)); max-height: 88vh; box-shadow: var(--shadow); }
-    dialog::backdrop { background: rgba(10, 10, 20, .45); }
+    dialog { background: var(--glass-strong); color: var(--ink); border-radius: 22px; padding: 26px; width: min(680px, calc(100% - 28px)); max-height: 88vh; box-shadow: var(--shadow-lg); }
+    dialog[open] { animation: popIn .25s var(--ease); }
+    dialog::backdrop { background: var(--overlay); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
-    .select { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
-    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; display: none; z-index: 100; }
-    .toast.show { display: block; }
+    .select { width: 100%; padding: 11px 14px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--field); }
+    .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--glass-strong); padding: 10px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; display: none; z-index: 100; box-shadow: var(--shadow-lg); }
+    .toast.show { display: block; animation: fadeUp .25s var(--ease); }
 
-    /* Bot guia (offline, respostas por número) */
-    .bot-fab { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px; box-shadow: var(--shadow); }
-    .bot-fab:hover { filter: brightness(1.08); }
-    .bot-panel { position: fixed; right: 20px; bottom: 76px; width: min(390px, calc(100vw - 24px)); height: min(540px, calc(100vh - 100px)); background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); display: none; flex-direction: column; z-index: 45; overflow: hidden; }
-    .bot-panel.open { display: flex; }
-    .bot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 13px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
-    .bot-head-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-    .bot-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .bot-msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .bot-msg { max-width: 92%; padding: 10px 13px; border-radius: 14px; font-size: 14px; line-height: 1.45; white-space: pre-line; }
-    .bot-msg.bot { align-self: flex-start; background: var(--soft); color: var(--ink); border-bottom-left-radius: 4px; }
-    .bot-msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; font-weight: 600; }
-    .bot-opts { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; align-self: stretch; }
-    .bot-opt { text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 13.5px; display: flex; align-items: baseline; gap: 8px; }
+    /* Avatar do guia */
+    .avatar { position: relative; width: 34px; height: 34px; border-radius: 50%; flex: none; display: inline-grid; place-items: center; background: radial-gradient(circle at 32% 28%, #c4b5fd 0%, #8b5cf6 42%, #6d28d9 100%); box-shadow: 0 2px 8px rgba(109, 40, 217, .35); }
+    .avatar svg { width: 72%; height: 72%; }
+    .avatar .eye { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+    .avatar.sm { width: 28px; height: 28px; }
+    .avatar.lg { width: 42px; height: 42px; }
+
+    /* Botão da ajuda: flutua e pulsa de leve para chamar atenção */
+    .bot-fab { position: fixed; right: 22px; bottom: 22px; z-index: 40; display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border-radius: 999px; border: 0; background: #7c3aed; color: #fff; font-weight: 600; font-size: 15px; animation: float 3.4s ease-in-out infinite, softPulse 2.6s ease-out infinite; }
+    .bot-fab .avatar { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+    .bot-fab:hover { animation-play-state: paused; background: var(--accent-hover); }
+    .bot-fab[aria-expanded="true"] { animation: none; box-shadow: var(--shadow); }
+    .bot-panel { position: fixed; right: 22px; bottom: 84px; width: min(390px, calc(100vw - 24px)); height: min(580px, calc(100vh - 110px)); background: var(--glass-strong); border-radius: 22px; box-shadow: var(--shadow-lg); display: none; flex-direction: column; z-index: 45; overflow: hidden; transform-origin: bottom right; }
+    .bot-panel.open { display: flex; animation: popIn .3s var(--ease); }
+    .bot-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 15px; border-bottom: 1px solid var(--hairline); }
+    .bot-id { display: flex; align-items: center; gap: 11px; }
+    .bot-head-title { font-weight: 650; font-size: 15px; }
+    .bot-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .bot-sub::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .bot-msgs { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+    .bot-row { display: flex; align-items: flex-end; gap: 8px; max-width: 94%; }
+    .bot-msg { padding: 9px 13px; border-radius: 18px; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+    .bot-msg.bot { background: var(--code-bg); color: var(--ink); border-bottom-left-radius: 6px; }
+    .bot-msg.user { align-self: flex-end; max-width: 85%; background: #7c3aed; color: #fff; border-bottom-right-radius: 6px; }
+    .bot-row.fresh, .bot-msg.user.fresh { animation: popIn .3s var(--ease) both; }
+    .bot-msg.typing { display: inline-flex; gap: 5px; padding: 12px 14px; }
+    .bot-msg.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: typing 1.1s infinite; }
+    .bot-msg.typing i:nth-child(2) { animation-delay: .15s; } .bot-msg.typing i:nth-child(3) { animation-delay: .3s; }
+    .bot-opts { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 0 36px; }
+    .bot-opts.fresh .bot-opt { animation: fadeUp .35s var(--ease) both; animation-delay: calc(100ms + var(--i, 0) * 70ms); }
+    .bot-opt { text-align: left; padding: 8px 12px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--field); font-size: 13.5px; display: flex; align-items: baseline; gap: 9px; transition: border-color .2s, background .2s; }
     .bot-opt:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .bot-num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 12px; font-family: var(--mono); }
-    .bot-form { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--card); }
-    .bot-in { flex: 1; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 14px; }
-    .bot-in:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
-    @media (max-width: 520px) { .bot-fab { right: 14px; bottom: 14px; } .bot-panel { right: 12px; bottom: 68px; } }
+    .bot-num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 7px; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; font-size: 12px; font-family: var(--mono); }
+    .bot-form { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--hairline); }
+    .bot-in { flex: 1; min-width: 0; padding: 8px 14px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--field); font-size: 14px; }
+    .bot-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    @media (max-width: 520px) { .bot-fab { right: 14px; bottom: 14px; } .bot-panel { right: 12px; bottom: 74px; } .nav-btn { padding: 6px 10px; } .brand { margin-right: 2px; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
+  <div class="top-wrap">
   <header class="top">
-    <button type="button" class="brand" data-action="home" aria-label="Arkhe — início">Arkhe</button>
+    <button type="button" class="brand" data-action="home" aria-label="Arkhe — início"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L12 5l7 14"/><path d="M8.5 13h7"/></svg></span>Arkhe</button>
     <nav class="nav" aria-label="Principal">
       <button type="button" class="nav-btn" data-action="nav" data-view="home" id="navHome">Início</button>
       <button type="button" class="nav-btn" data-action="nav" data-view="project" id="navProject">Meu projeto</button>
     </nav>
-    <button type="button" class="icon-btn" data-action="theme" aria-label="Alternar tema claro/escuro"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 2a7 7 0 0 0 0 14z" fill="currentColor"/></svg></button>
+    <button type="button" class="icon-btn" data-action="theme" aria-label="Alternar tema claro/escuro"><svg class="theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
     <details class="menu" id="menu">
       <summary class="icon-btn" aria-label="Mais opções">⋯</summary>
       <div class="menu-pop">
@@ -214,6 +389,7 @@
       </div>
     </details>
   </header>
+  </div>
 
   <main id="app"></main>
 
@@ -223,15 +399,18 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <button type="button" class="bot-fab" id="botFab" aria-expanded="false" aria-controls="botPanel">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="4"/><path d="M12 2v6"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></svg>
+    <span class="avatar sm" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse class="eye" cx="11.5" cy="14" rx="2.2" ry="2.8" fill="#fff"/><ellipse class="eye" cx="20.5" cy="14" rx="2.2" ry="2.8" fill="#fff"/><path d="M11 20.5c1.4 1.7 3 2.5 5 2.5s3.6-.8 5-2.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
     <span>Ajuda rápida</span>
   </button>
 
   <section class="bot-panel" id="botPanel" role="dialog" aria-label="Guia rápido Arkhe">
     <header class="bot-head">
-      <div>
-        <div class="bot-head-title">Guia Arkhe</div>
-        <div class="bot-sub">Offline · responda com números</div>
+      <div class="bot-id">
+        <span class="avatar lg" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse class="eye" cx="11.5" cy="14" rx="2.2" ry="2.8" fill="#fff"/><ellipse class="eye" cx="20.5" cy="14" rx="2.2" ry="2.8" fill="#fff"/><path d="M11 20.5c1.4 1.7 3 2.5 5 2.5s3.6-.8 5-2.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        <div>
+          <div class="bot-head-title">Guia Arkhe</div>
+          <div class="bot-sub">Offline · responda com números</div>
+        </div>
       </div>
       <div style="display:flex;gap:4px;">
         <button type="button" class="btn btn-sm" id="botReset" title="Voltar ao início">Menu</button>
@@ -325,42 +504,45 @@
           { id: "restricoes_checkup", label: "Restrições durante o check-up", required: false, type: "text", placeholder: "Ex.: Apenas auditar e listar problemas antes de alterar código; ou já corrigir falhas bloqueantes." }
         ],
         retomar: [
-          { id: "foco_retomada", label: "Foco desta sessão (opcional)", required: false, type: "textarea", placeholder: "Deixe em branco para retomar a próxima tarefa prioritária de .arkhe/state.md, ou indique uma tarefa ARK-XXX específica." },
+          { id: "foco_retomada", label: "Foco desta sessão (opcional)", required: false, type: "textarea", placeholder: "Deixe em branco para retomar a próxima tarefa prioritária de docs/arkhe/state.md, ou indique uma tarefa ARK-XXX específica." },
           { id: "mudanca_contexto", label: "Alguma decisão mudou desde a última sessão?", required: false, type: "textarea", placeholder: "Ex.: Mudamos o prazo ou descartamos a funcionalidade Y." },
           { id: "limite_sessao", label: "Escopo desejado para agora", required: false, type: "select", options: ["", "Concluir apenas a próxima tarefa pronta", "Revisar estado atual e propor plano antes de codificar", "Avançar na fila de tarefas prontas até o próximo marco"] }
         ]
       };
 
+      // Plataformas que indicam interface gráfica (aciona a skill frontend-design).
+      const UI_PLATFORM_RE = /naveg|web|site|front|interface|\btela|mobile|celular|android|ios\b|desktop|app\b|aplicativo|pwa|dashboard|painel/i;
+
       const MODE_META = {
         novo_projeto: {
           title: "Criar um novo projeto",
           skills: ["arkhe", "grill-me", "spec-driven", "architecture", "implementation", "tdd", "documentation"],
-          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/project.md", ".arkhe/state.md", ".arkhe/decisions.md", ".arkhe/tasks/SCHEMA.md"]
+          refs: ["AGENTS.md", ".arkhe/protocol.md", "docs/arkhe/project.md", "docs/arkhe/state.md", "docs/arkhe/decisions.md", ".arkhe/schemas/tasks.md"]
         },
         funcionalidade: {
           title: "Criar ou modificar uma funcionalidade",
           skills: ["arkhe", "spec-driven", "implementation", "tdd", "review", "simplifier", "documentation"],
-          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/state.md", ".arkhe/decisions.md", ".arkhe/tasks/"]
+          refs: ["AGENTS.md", ".arkhe/protocol.md", "docs/arkhe/state.md", "docs/arkhe/decisions.md", "docs/arkhe/tasks/"]
         },
         bugfix: {
           title: "Corrigir um problema",
           skills: ["arkhe", "debugging", "tdd", "implementation", "review"],
-          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/state.md", ".arkhe/tasks/"]
+          refs: ["AGENTS.md", ".arkhe/protocol.md", "docs/arkhe/state.md", "docs/arkhe/tasks/"]
         },
         entender: {
           title: "Entender o projeto",
           skills: ["teaching"],
-          refs: ["AGENTS.md", ".arkhe/project.md", ".arkhe/state.md", ".arkhe/decisions.md", "docs/index.md"]
+          refs: ["AGENTS.md", "docs/arkhe/project.md", "docs/arkhe/state.md", "docs/arkhe/decisions.md", "docs/index.md"]
         },
         checkup: {
           title: "Realizar um check-up antes da publicação",
           skills: ["arkhe", "review", "security", "tdd", "simplifier", "documentation"],
-          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/project.md", ".arkhe/state.md", ".arkhe/tasks/", "docs/index.md"]
+          refs: ["AGENTS.md", ".arkhe/protocol.md", "docs/arkhe/project.md", "docs/arkhe/state.md", "docs/arkhe/tasks/", "docs/index.md"]
         },
         retomar: {
           title: "Retomar o desenvolvimento",
           skills: ["arkhe", "caveman"],
-          refs: ["AGENTS.md", ".arkhe/protocol.md", ".arkhe/state.md", ".arkhe/tasks/"]
+          refs: ["AGENTS.md", ".arkhe/protocol.md", "docs/arkhe/state.md", "docs/arkhe/tasks/"]
         }
       };
 
@@ -524,10 +706,10 @@
         lines.push("");
         lines.push("## 1. Entrada do Protocolo");
         if (mode === "entender") {
-          lines.push("Opere em modo **somente leitura** seguindo `AGENTS.md` e `.agents/skills/teaching/SKILL.md`. Consulte `.arkhe/state.md`, `docs/` e o código real antes de explicar. Não altere arquivos sem autorização explícita.");
+          lines.push("Opere em modo **somente leitura** seguindo `AGENTS.md` e `.agents/skills/teaching/SKILL.md`. Consulte `docs/arkhe/state.md`, `docs/` e o código real antes de explicar. Não altere arquivos sem autorização explícita.");
         } else {
           lines.push("Aplique o protocolo Arkhe V1 (`AGENTS.md` e `.arkhe/protocol.md`) com carregamento progressivo de contexto (não leia o repositório nem o `journal/` inteiro de uma vez).");
-          lines.push("Antes de codificar: consulte `.arkhe/state.md`, separe ou atualize a(s) tarefa(s) em `.arkhe/tasks/ARK-XXX.json` com horário real do sistema operacional, classifique a complexidade (`simples`, `moderada` ou `critica`) e execute apenas as etapas proporcionais.");
+          lines.push("Antes de codificar: consulte `docs/arkhe/state.md`, separe ou atualize a(s) tarefa(s) em `docs/arkhe/tasks/ARK-XXX.json` com horário real do sistema operacional, classifique a complexidade (`simples`, `moderada` ou `critica`) e execute apenas as etapas proporcionais (tarefa `simples` segue a skill `simple-mode`).");
         }
 
         if (definedLines.length > 0) {
@@ -537,7 +719,7 @@
         } else if (mode === "retomar") {
           lines.push("");
           lines.push("## 2. Diretriz de Retomada");
-          lines.push("- Inspecione `.arkhe/state.md` e `.arkhe/tasks/` para identificar a tarefa ativa ou a próxima tarefa `pronto` de maior prioridade e prossiga.");
+          lines.push("- Inspecione `docs/arkhe/state.md` e `docs/arkhe/tasks/` para identificar a tarefa ativa ou a próxima tarefa `pronto` de maior prioridade e prossiga.");
         }
 
         if (constraintLines.length > 0 || notApplicableLabels.length > 0) {
@@ -552,7 +734,7 @@
         if (delegatedLabels.length > 0) {
           lines.push("");
           lines.push("## 4. Decisões Delegadas ao Agente");
-          lines.push("Decida de forma proporcional e simples os itens abaixo, registrando as inferências relevantes em `.arkhe/decisions.md` sem contradizer requisitos explícitos:");
+          lines.push("Decida de forma proporcional e simples os itens abaixo, registrando as inferências relevantes em `docs/arkhe/decisions.md` sem contradizer requisitos explícitos:");
           lines.push("- " + delegatedLabels.join("; ") + ".");
         }
 
@@ -575,7 +757,14 @@
         lines.push("");
         lines.push("## Arquivos e Skills de Referência (Carregar Sob Demanda)");
         lines.push("- Memória/Protocolo: " + meta.refs.map(function (r) { return "`" + r + "`"; }).join(", "));
-        lines.push("- Skills candidatas em `.agents/skills/<skill>/SKILL.md`: " + meta.skills.map(function (s) { return "`" + s + "`"; }).join(", "));
+        const skillList = meta.skills.slice();
+        let uiNote = "";
+        if (mode === "novo_projeto" || mode === "funcionalidade") {
+          const plat = mode === "novo_projeto" && modeAnswers.plataformas && modeAnswers.plataformas.state !== FIELD_STATES.NAO_APLICAVEL ? (modeAnswers.plataformas.value || "") : "";
+          if (UI_PLATFORM_RE.test(plat)) skillList.splice(skillList.indexOf("spec-driven") + 1, 0, "frontend-design");
+          else uiNote = " (e `frontend-design` somente se houver interface)";
+        }
+        lines.push("- Skills candidatas em `.agents/skills/<skill>/SKILL.md`: " + skillList.map(function (s) { return "`" + s + "`"; }).join(", ") + uiNote);
 
         lines.push("");
         lines.push("## Critérios de Conclusão");
@@ -586,8 +775,8 @@
           lines.push("- Classificar cada verificação honestamente (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`), sem declarar segurança absoluta inexistente.");
         } else {
           lines.push("- Atender aos requisitos explícitos preservando comportamentos existentes.");
-          lines.push("- Registrar status real de validação (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`), transições e métricas reais na tarefa `.arkhe/tasks/ARK-XXX.json`.");
-          lines.push("- Atualizar `.arkhe/state.md`, `.arkhe/decisions.md` (se houver decisão/inferência) e `docs/` afetados antes de marcar como `concluido`, indicando o ponto exato de retomada para o usuário rodar `/clear` antes da próxima tarefa.");
+          lines.push("- Registrar status real de validação (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`), transições e métricas reais na tarefa `docs/arkhe/tasks/ARK-XXX.json`.");
+          lines.push("- Atualizar `docs/arkhe/state.md`, `docs/arkhe/decisions.md` (se houver decisão/inferência) e `docs/` afetados antes de marcar como `concluido`, indicando o ponto exato de retomada. Conduza a feature até o fim nesta sessão e só então recomende `/clear` antes da próxima.");
         }
 
         return {
@@ -602,10 +791,10 @@
           "# Execução de Tarefa Kanban — " + task.id + ": " + (task.title || ""),
           "",
           "Siga `AGENTS.md` e `.arkhe/protocol.md`.",
-          "1. Leia `.arkhe/state.md` e `.arkhe/tasks/" + task.id + ".json`.",
-          task.spec_ref ? "2. Consulte a especificação vinculada em `" + task.spec_ref + "`." : "2. Verifique `.arkhe/decisions.md` e apenas os módulos afetados.",
+          "1. Leia `docs/arkhe/state.md` e `docs/arkhe/tasks/" + task.id + ".json`.",
+          task.spec_ref ? "2. Consulte a especificação vinculada em `" + task.spec_ref + "`." : "2. Verifique `docs/arkhe/decisions.md` e apenas os módulos afetados.",
           "3. Complexidade classificada: `" + (task.complexity || "moderada") + "` | Estado atual: `" + (task.state || "backlog") + "`.",
-          "4. Avance a tarefa pelo fluxo proporcional registrando transições com horário real do sistema operacional, validações honestas e atualização de `.arkhe/state.md`."
+          "4. Avance a tarefa pelo fluxo proporcional registrando transições com horário real do sistema operacional, validações honestas e atualização de `docs/arkhe/state.md`."
         ];
         if (Array.isArray(task.acceptance_criteria) && task.acceptance_criteria.length > 0) {
           lines.push("");
@@ -758,24 +947,24 @@
        3. DADOS PADRÃO E PROJETO EXEMPLO (Para inspeção imediata offline)
        ========================================================================= */
     const DEFAULT_EMPTY_SNAPSHOT = {
-      source_label: "Estado inicial (.arkhe/)",
+      source_label: "Estado inicial (docs/arkhe/)",
       project_name: "Projeto Arkhe (Aguardando Inicialização)",
       state_md: "# Estado Atual do Projeto\n\n- **Fase atual:** Pronto para inicialização\n- **Tarefa ativa:** `ARK-001` (`backlog`)\n\nAbra a aba **Playground** para gerar seu primeiro prompt ou clique em **Abrir pasta (.arkhe/)** no topo para carregar os arquivos de um projeto do disco.",
-      project_md: "# Contexto do Projeto\n\nNenhum projeto específico foi preenchido ainda em `.arkhe/project.md`.",
-      decisions_md: "# Registro de Decisões\n\n### ADR-000: Adoção do Scaffolding Arkhe V1\n- **Data:** 2026-12-06\n- **Origem:** Definido pelo usuário\n- **Status:** Aceita\n- **Decisão:** Utilizar `.arkhe/` para memória, tarefas Kanban e documentação viva.",
+      project_md: "# Contexto do Projeto\n\nNenhum projeto específico foi preenchido ainda em `docs/arkhe/project.md`.",
+      decisions_md: "# Registro de Decisões\n\n### ADR-000: Adoção do Scaffolding Arkhe V1\n- **Data:** 2026-12-06\n- **Origem:** Definido pelo usuário\n- **Status:** Aceita\n- **Decisão:** Utilizar `docs/arkhe/` para memória, tarefas Kanban e documentação viva.",
       tasks: [
         {
           id: "ARK-001",
           title: "Definir escopo inicial do projeto",
-          summary: "Capturar intenção humana, preencher .arkhe/project.md e separar primeiras tarefas.",
+          summary: "Capturar intenção humana, preencher docs/arkhe/project.md e separar primeiras tarefas.",
           type: "discovery",
           complexity: "moderada",
           priority: "alta",
           state: "backlog",
           depends_on: [],
           spec_ref: null,
-          affected_modules: [".arkhe/project.md", ".arkhe/decisions.md"],
-          acceptance_criteria: ["Objetivo registrado em .arkhe/project.md", "Decisões explícitas separadas das delegadas"],
+          affected_modules: ["docs/arkhe/project.md", "docs/arkhe/decisions.md"],
+          acceptance_criteria: ["Objetivo registrado em docs/arkhe/project.md", "Decisões explícitas separadas das delegadas"],
           validation: { status: "Não aplicável", evidence: "Aguardando início." },
           created_at: "2026-12-06T23:35:00-03:00",
           updated_at: "2026-12-06T23:35:00-03:00",
@@ -791,7 +980,7 @@
         }
       ],
       docs: {
-        "docs/index.md": "# Documentação Viva\n\nUse **Abrir pasta (.arkhe/)** ou mantenha `.arkhe/snapshot.js` atualizado para visualizar todos os documentos e diagramas `.excalidraw` do repositório."
+        "docs/index.md": "# Documentação Viva\n\nUse **Carregar pasta do projeto** ou mantenha `.arkhe/snapshot.js` atualizado para visualizar todos os documentos e diagramas `.excalidraw` do repositório."
       },
       diagrams: {},
       journal: {}
@@ -809,7 +998,7 @@
           title: "Implementar cálculo de recibos e alerta de teto MEI",
           summary: "Regras de cálculo em centavos inteiros com alerta ao atingir 80% e 100% do limite anual proporcional.",
           type: "feature", complexity: "critica", priority: "alta", state: "concluido",
-          depends_on: [], spec_ref: ".arkhe/specs/001-calculo-mei.md",
+          depends_on: [], spec_ref: "docs/arkhe/specs/001-calculo-mei.md",
           affected_modules: ["src/domain/calculator.js", "tests/calculator.test.js"],
           acceptance_criteria: ["Zero erro de arredondamento em centavos", "Alerta disparado exatamente em >= 80%"],
           validation: { status: "Testado e aprovado", evidence: "node --test tests/calculator.test.js (12/12 aprovados)" },
@@ -832,7 +1021,7 @@
           title: "Criar repositório SQLite de recibos emitidos",
           summary: "Persistência transacional em arquivo único com migração inicial idempotente.",
           type: "feature", complexity: "moderada", priority: "alta", state: "concluido",
-          depends_on: ["ARK-001"], spec_ref: ".arkhe/specs/002-persistencia.md",
+          depends_on: ["ARK-001"], spec_ref: "docs/arkhe/specs/002-persistencia.md",
           affected_modules: ["src/db/sqlite.js", "tests/sqlite.test.js"],
           acceptance_criteria: ["Escrita atômica", "Listagem por mês de competência"],
           validation: { status: "Testado e aprovado", evidence: "node --test tests/sqlite.test.js (6/6 aprovados)" },
@@ -896,7 +1085,7 @@
       ],
       docs: {
         "docs/architecture.md": "# Arquitetura — ContaClara\n\nMonólito local em Node.js sem dependências de runtime externas (`node:sqlite` + UI HTML local).\n\n## Módulos\n- `src/domain/calculator.js` — Regras fiscais e cálculo em centavos.\n- `src/db/sqlite.js` — Persistência atômica.\n- `src/export/csv.js` — Exportação contábil segura.",
-        ".arkhe/specs/001-calculo-mei.md": "# Spec 001 — Cálculo de Recibos e Teto MEI\n\n## Requisitos Explícitos\n- Alertar o autônomo antes de estourar o limite anual.\n\n## Decisões Delegadas\n- Uso de centavos inteiros (`ADR-002`)."
+        "docs/arkhe/specs/001-calculo-mei.md": "# Spec 001 — Cálculo de Recibos e Teto MEI\n\n## Requisitos Explícitos\n- Alertar o autônomo antes de estourar o limite anual.\n\n## Decisões Delegadas\n- Uso de centavos inteiros (`ADR-002`)."
       },
       diagrams: {
         "docs/diagrams/contaclara-flow.excalidraw": {
@@ -915,7 +1104,7 @@
         }
       },
       journal: {
-        ".arkhe/journal/2026-12-05-fundacao.md": "# 2026-12-05 — Motor de cálculo e SQLite concluídos\n\n- **Tarefas:** `ARK-001`, `ARK-002`\n- **O que mudou:** Implementado cálculo em centavos e repositório SQLite parametrizado após 1 ciclo de revisão.\n- **Validações:** `Testado e aprovado` (18/18 testes)."
+        "docs/arkhe/journal/2026-12-05-fundacao.md": "# 2026-12-05 — Motor de cálculo e SQLite concluídos\n\n- **Tarefas:** `ARK-001`, `ARK-002`\n- **O que mudou:** Implementado cálculo em centavos e repositório SQLite parametrizado após 1 ciclo de revisão.\n- **Validações:** `Testado e aprovado` (18/18 testes)."
       }
     };
 
@@ -929,6 +1118,14 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    /* Lista de permitidos: http(s), mailto, âncora e caminho relativo. O navegador ignora
+       espaços e controles dentro do esquema (java<TAB>script:), então eles são removidos antes. */
+    function isSafeHref(href) {
+      const compact = String(href || "").replace(/[\u0000- \u007f]/g, "");
+      const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(compact);
+      return !scheme || /^(https?|mailto)$/i.test(scheme[1]);
     }
 
     function formatDuration(sec) {
@@ -1021,7 +1218,7 @@
         s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
         s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
         s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_m, label, href) {
-          if (/^\s*javascript:/i.test(href)) return label;
+          if (!isSafeHref(href)) return label;
           return '<a href="' + href + '" data-doc-link="' + href + '">' + label + "</a>";
         });
         return s;
@@ -1071,7 +1268,7 @@
         }
         if (/^---+$/.test(line.trim())) {
           closeList();
-          out.push('<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">');
+          out.push('<hr style="border:none;border-top:1px solid var(--hairline);margin:14px 0;">');
           continue;
         }
         const bq = line.match(/^>\s?(.*)$/);
@@ -1261,7 +1458,7 @@
           ]
         },
         triage_resume: {
-          text: "Use «Retomar o desenvolvimento». O agente lê .arkhe/state.md e continua da próxima tarefa pronta.",
+          text: "Use «Retomar o desenvolvimento». O agente lê docs/arkhe/state.md e continua da próxima tarefa pronta.",
           options: [
             { num: "1", label: "Abrir «Retomar o desenvolvimento» agora", next: "triage_resume", action: { type: "open_mode", mode: "retomar" } },
             { num: "0", label: "Voltar", next: "triage" }
@@ -1292,20 +1489,20 @@
           ]
         },
         install_sh: {
-          text: "Na raiz do seu repositório Git, rode:\ngit clone https://github.com/Elliton-Luis/arkhe.git arkhe\nsh arkhe/install.sh\n\nDepois abra arkhe/painel.html no navegador.",
+          text: "Na raiz do seu repositório Git, rode:\ngit clone https://github.com/Elliton-Luis/arkhe.git arkhe\nsh arkhe/install.sh\n\nNo Windows (PowerShell ou CMD), use «arkhe\\install.cmd» no lugar do sh. Depois abra arkhe/painel.html no navegador.",
           options: [
             { num: "1", label: "O que o install.sh cria?", next: "install_next" },
             { num: "0", label: "Voltar", next: "install" }
           ]
         },
         install_win: {
-          text: "Baixe/clone o Arkhe dentro da pasta «arkhe» do seu projeto. Adicione «arkhe/» ao seu .gitignore e crie um AGENTS.md na raiz apontando para «arkhe/AGENTS.md» (ou rode install.sh pelo Git Bash).",
+          text: "Clone o Arkhe na pasta «arkhe» do seu projeto e rode, no PowerShell ou no CMD:\narkhe\\install.cmd\n\nEle usa o sh que já vem com o Git for Windows, sem instalar nada novo.",
           options: [
             { num: "0", label: "Voltar", next: "install" }
           ]
         },
         install_next: {
-          text: "O install.sh adiciona «arkhe/» ao .gitignore, cria um AGENTS.md curto na raiz e cria a pasta «docs/» fora do Arkhe para a documentação do seu software.",
+          text: "O instalador adiciona «arkhe/» ao .gitignore, cria o arquivo de entrada da sua IA (ex.: AGENTS.md) na raiz e cria «docs/arkhe/» com a memória do projeto (estado, decisões, tarefas), versionada junto com o seu código. Para atualizar o Arkhe depois, basta «git pull» dentro de «arkhe/».",
           options: [
             { num: "0", label: "Voltar", next: "install" }
           ]
@@ -1321,7 +1518,7 @@
           ]
         },
         agent_claude: {
-          text: "Rode «sh arkhe/install.sh --adapters» para criar CLAUDE.md na raiz. Para comandos /skill nativos no Claude Code, rode também:\nnode arkhe/scripts/sync-arkhe.mjs --sync-claude",
+          text: "Rode «sh arkhe/install.sh --ai claude» (no Windows: «arkhe\\install.cmd --ai claude»). Ele cria CLAUDE.md na raiz e copia as skills para .claude/skills/, habilitando os comandos /skill. Rode de novo após atualizar o Arkhe.",
           options: [
             { num: "0", label: "Voltar", next: "agents" }
           ]
@@ -1339,7 +1536,7 @@
           ]
         },
         agent_web: {
-          text: "Sem acesso ao disco, você precisa colar/anexar no chat os arquivos «.arkhe/protocol.md», «.arkhe/state.md» e a skill da tarefa. Testes nunca devem ser marcados como aprovados sem rodar localmente.",
+          text: "Sem acesso ao disco, você precisa colar/anexar no chat os arquivos «.arkhe/protocol.md», «docs/arkhe/state.md» e a skill da tarefa. Testes nunca devem ser marcados como aprovados sem rodar localmente.",
           options: [
             { num: "0", label: "Voltar", next: "agents" }
           ]
@@ -1389,7 +1586,7 @@
           ]
         },
         faq_tokens: {
-          text: "Regra de ouro: ao terminar uma tarefa, dê /clear (ou abra um chat novo) e use o modo «Retomar o desenvolvimento». Isso evita arrastar 100k+ tokens de histórico morto. Além disso, o agente lê só state.md, a tarefa atual e os testes dela.",
+          text: "Regra de ouro: uma sessão por feature. Deixe o agente terminar a feature no mesmo chat; quando ela estiver concluída, dê /clear (ou abra um chat novo) e use o modo «Retomar o desenvolvimento». Assim a leitura inicial é paga uma vez e você não arrasta histórico morto. Além disso, o agente lê só state.md, a tarefa atual e os testes dela.",
           options: [
             { num: "1", label: "Abrir «Retomar o desenvolvimento» agora", next: "faq_tokens", action: { type: "open_mode", mode: "retomar" } },
             { num: "0", label: "Voltar", next: "faq" }
@@ -1510,11 +1707,32 @@
           ["retomar", "Retomar o desenvolvimento", "Continue de onde parou, usando o estado salvo."]
         ];
 
-        /* ---------- preferências locais (com fallback) ---------- */
-        const savedTheme = SafeStorage.get("arkhe_theme");
-        if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-          document.documentElement.setAttribute("data-theme", "dark");
+        const ICON_PATHS = {
+          novo_projeto: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+          funcionalidade: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
+          bugfix: '<path d="M8 9h8v6a4 4 0 0 1-8 0z"/><path d="M12 5.5V9M9.5 6.5L8 5M14.5 6.5L16 5M4 13h4M16 13h4M5 18l3-1.5M19 18l-3-1.5"/>',
+          entender: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+          checkup: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/>',
+          retomar: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/><path d="M10.5 9.5l4 2.5-4 2.5z"/>',
+          play: '<path d="M8 5.5v13l10-6.5z"/>',
+          queue: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+          block: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+          check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>',
+          pin: '<path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+          bolt: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+          chart: '<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',
+          chevron: '<path d="M6 9l6 6 6-6"/>'
+        };
+        function accordionHead(iconName, title) {
+          return '<summary class="card-title acc-head">' + icon(iconName) + "<span>" + title + "</span>" + icon("chevron").replace("<svg ", '<svg class="acc-chev" ') + "</summary>";
         }
+        function icon(name) {
+          return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || "") + "</svg>";
+        }
+        const AVATAR_FACE = '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse class="eye" cx="11.5" cy="14" rx="2.2" ry="2.8" fill="#fff"/><ellipse class="eye" cx="20.5" cy="14" rx="2.2" ry="2.8" fill="#fff"/><path d="M11 20.5c1.4 1.7 3 2.5 5 2.5s3.6-.8 5-2.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+        function avatarHtml(size) { return '<span class="avatar' + (size ? " " + size : "") + '" aria-hidden="true">' + AVATAR_FACE + "</span>"; }
+
+        /* ---------- preferências locais (com fallback) ---------- */
         app.persist = SafeStorage.get("arkhe_persist_enabled") === "1";
         if (app.persist) {
           const raw = SafeStorage.get("arkhe_draft_v1");
@@ -1560,9 +1778,9 @@
         function entry(f) { return app.formState.answers[app.formState.mode][f.id]; }
 
         function renderHome() {
-          return '<section class="hero"><h1>O que você quer fazer agora?</h1><p>Escolha uma opção. Vamos fazer poucas perguntas, uma de cada vez.</p></section>' +
-            '<div class="modes">' + MODE_CARDS.map(function (m) {
-              return '<button type="button" class="mode" data-action="mode" data-mode="' + m[0] + '"><strong>' + esc(m[1]) + "</strong><span>" + esc(m[2]) + "</span></button>";
+          return '<section class="hero anim" style="--i:0"><span class="hero-badge">Engenharia de software guiada por IA</span><h1>O que você quer fazer agora?</h1><p>Poucas perguntas, uma de cada vez, e o prompt sai pronto para o seu agente.</p></section>' +
+            '<div class="modes">' + MODE_CARDS.map(function (m, i) {
+              return '<button type="button" class="mode anim' + (i === 0 ? " featured" : "") + '" style="--i:' + (i + 1) + '" data-action="mode" data-mode="' + m[0] + '"><span class="mode-head"><span class="mode-ico">' + icon(m[0]) + '</span><span class="mode-title">' + esc(m[1]) + '</span></span><span class="mode-desc">' + esc(m[2]) + '</span></button>';
             }).join("") + "</div>";
         }
 
@@ -1574,14 +1792,15 @@
           const mode = app.formState.mode;
           const pct = Math.round(((app.idx + 1) / items.length) * 100);
           const last = app.idx === items.length - 1;
-          const h = ['<div class="narrow"><div class="progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>'];
+          const h = ['<div class="narrow"><div class="wiz-meta anim" style="--i:0"><span>' + esc(E.MODE_META[mode].title) + "</span><span>Pergunta " + (app.idx + 1) + " de " + items.length + "</span></div>" +
+            '<div class="progress" role="progressbar" aria-label="Progresso" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + (app.lastPct || 0) + '%" data-to="' + pct + '"></i></div><div class="qcard anim" style="--i:1">'];
 
           if (item.kind === "gate") {
             h.push('<div class="eyebrow">Técnico</div><h1 class="q-title">Você tem preferências técnicas?</h1>');
             h.push('<p class="q-hint">Linguagem, banco de dados, arquitetura, desempenho, onde publicar… Se não souber, tudo bem: o agente escolhe o mais simples e registra o que decidiu.</p>');
             h.push('<div class="options"><button type="button" class="option" data-action="gate-delegar"><strong>Não, deixe o agente decidir</strong><br><span class="muted">Recomendado para quem não é técnico</span></button>');
             h.push('<button type="button" class="option" data-action="gate-informar"><strong>Sim, quero informar</strong><br><span class="muted">Mais algumas perguntas rápidas</span></button></div>');
-            h.push('<div class="actions"><button type="button" class="btn btn-quiet" data-action="prev">← Voltar</button></div></div>');
+            h.push('<div class="actions"><button type="button" class="btn btn-quiet" data-action="prev">← Voltar</button></div></div></div>');
             return h.join("");
           }
 
@@ -1618,7 +1837,7 @@
           h.push('<div class="actions"><button type="button" class="btn btn-quiet" data-action="prev">← ' + (app.idx === 0 ? "Início" : "Voltar") + "</button>");
           h.push('<span class="grow"><button type="button" class="link" data-action="review">Ver prompt agora</button></span>');
           if (!f.required) h.push('<button type="button" class="btn btn-quiet" data-action="next">Pular</button>');
-          h.push('<button type="button" class="btn btn-primary" id="btnNext" data-action="next"' + (canNext ? "" : " disabled") + ">" + (last ? "Ver prompt" : "Continuar") + "</button></div></div>");
+          h.push('<button type="button" class="btn btn-primary" id="btnNext" data-action="next"' + (canNext ? "" : " disabled") + ">" + (last ? "Ver prompt" : "Continuar") + "</button></div></div></div>");
           return h.join("");
         }
 
@@ -1629,11 +1848,11 @@
         }
         function renderReview() {
           const p = currentPrompt();
-          const h = ['<div class="narrow"><div style="margin:36px 0 18px"><div class="eyebrow">Pronto</div><h1 class="q-title">Seu prompt está pronto</h1><p class="q-hint">Copie e cole no seu agente (Claude Code, Codex, Cursor, Gemini CLI, Antigravity…).</p></div>'];
+          const h = ['<div class="narrow"><div class="anim" style="--i:0;margin:40px 0 18px"><div class="eyebrow">Pronto</div><h1 class="q-title">Seu prompt está pronto</h1><p class="q-hint">Copie e cole no seu agente (Claude Code, Codex, Cursor, Gemini CLI, Antigravity…).</p></div>'];
           p.warnings.forEach(function (w) {
             h.push('<div class="alert' + (w.level === "contradiction" ? " bad" : "") + '">' + esc(w.message) + "</div>");
           });
-          h.push('<label class="sr-only" for="promptOut">Prompt gerado</label><textarea id="promptOut" class="prompt" ' + (app.manual !== null ? "" : "readonly") + ' spellcheck="false">' + esc(p.text) + "</textarea>");
+          h.push('<label class="sr-only" for="promptOut">Prompt gerado</label><textarea id="promptOut" class="prompt anim" style="--i:1" ' + (app.manual !== null ? "" : "readonly") + ' spellcheck="false">' + esc(p.text) + "</textarea>");
           h.push('<div class="row between" style="margin-top:14px"><span class="muted mono" id="pStats">' + p.text.length + " caracteres · ~" + Math.ceil(p.text.length / 4) + ' tokens</span>');
           h.push('<div class="row"><button type="button" class="btn" data-action="back-wizard">← Ajustar respostas</button><button type="button" class="btn btn-primary" data-action="copy">Copiar prompt</button></div></div>');
           h.push('<details class="more"><summary>Mais opções</summary>');
@@ -1652,8 +1871,8 @@
         function renderProject() {
           const snap = app.activeSnapshot;
           const tabs = [["resumo", "Resumo"], ["tarefas", "Tarefas"], ["docs", "Documentos"], ["historico", "Histórico"]];
-          const h = ['<h1 class="page">' + esc(snap.project_name || "Meu projeto") + '</h1><div class="muted" style="font-size:14px">' + esc(snap.source_label || "") + (app.isDemo ? " — exemplo" : "") + "</div>"];
-          h.push('<div class="seg" role="tablist">' + tabs.map(function (t) {
+          const h = ['<div class="page-head anim" style="--i:0"><div><div class="eyebrow">Meu projeto</div><h1 class="page">' + esc(snap.project_name || "Meu projeto") + '</h1><div class="muted" style="font-size:14px">' + esc(snap.source_label || "") + (app.isDemo ? " — exemplo" : "") + "</div></div></div>"];
+          h.push('<div class="seg anim" style="--i:0" role="tablist">' + tabs.map(function (t) {
             return '<button type="button" role="tab" data-action="ptab" data-t="' + t[0] + '" aria-current="' + (app.ptab === t[0]) + '">' + t[1] + "</button>";
           }).join("") + "</div>");
           h.push({ resumo: pResumo, tarefas: pTarefas, docs: pDocs, historico: pHistorico }[app.ptab](snap));
@@ -1662,14 +1881,26 @@
 
         function pResumo(snap) {
           const m = computeMetricsFromTasks(snap.tasks);
-          if (m.total === 0) return '<div class="card empty">Nenhuma tarefa ainda.<br>Comece em <button type="button" class="link" data-action="home">Início</button>.</div>';
+          if (m.total === 0) return '<div class="card empty anim" style="--i:1">Nenhuma tarefa ainda.<br>Comece em <button type="button" class="link" data-action="home">Início</button>.</div>';
           const pct = Math.round((m.byState.concluido / m.total) * 100);
           const doing = m.byState.especificacao + m.byState.implementacao + m.byState.validacao;
-          const h = ['<div class="card"><div class="big-progress">' + m.byState.concluido + " de " + m.total + ' tarefas concluídas</div><div class="bar"><i style="width:' + pct + '%"></i></div><span class="muted">' + pct + "%</span></div>"];
-          h.push('<div class="stats"><div class="stat"><b>' + doing + "</b><span>em andamento</span></div><div class=\"stat\"><b>" + (m.byState.pronto + m.byState.backlog) + "</b><span>na fila</span></div><div class=\"stat\"><b>" + m.byState.bloqueado + "</b><span>bloqueadas</span></div><div class=\"stat\"><b>" + m.testsPassed + "/" + m.testsTotal + "</b><span>testes aprovados</span></div></div>");
-          h.push('<div class="card"><h2>Onde estamos</h2><div class="md">' + renderMarkdownSafe(snap.state_md || "_Sem state.md._") + "</div></div>");
+          const queued = m.byState.pronto + m.byState.backlog;
+          const RING_LENGTH = 326.73;
+          const ringOffset = (RING_LENGTH * (1 - pct / 100)).toFixed(2);
+          const h = [];
+          h.push('<section class="card dash-hero anim" style="--i:1"><div class="ring" role="img" aria-label="' + pct + '% das tarefas concluídas"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="fill" cx="60" cy="60" r="52" fill="none" stroke-width="10" style="stroke-dashoffset:' + ringOffset + '"/></svg><b>' + pct + "%</b></div>" +
+            '<div><div class="eyebrow">Progresso</div><div class="big-progress">' + m.byState.concluido + " de " + m.total + ' tarefas concluídas</div><p class="muted" style="margin:0">' + doing + " em andamento · " + queued + " na fila" + (m.byState.bloqueado ? " · " + m.byState.bloqueado + " bloqueada(s)" : "") + "</p></div></section>");
+          const tiles = [["play", "", doing, "em andamento"], ["queue", "muted-t", queued, "na fila"], ["block", "bad", m.byState.bloqueado, "bloqueadas"], ["check", "ok", m.testsPassed + "/" + m.testsTotal, "testes aprovados"]];
+          h.push('<div class="tiles">' + tiles.map(function (t, i) {
+            return '<div class="tile anim ' + t[1] + '" style="--i:' + (i + 2) + '"><span class="tile-ico">' + icon(t[0]) + "</span><div><b>" + esc(String(t[2])) + "</b><span>" + t[3] + "</span></div></div>";
+          }).join("") + "</div>");
+          const activeTasks = (snap.tasks || []).filter(function (t) { return ["especificacao", "implementacao", "validacao", "bloqueado"].indexOf(t.state) !== -1; }).slice(0, 5);
+          h.push('<div class="dash-grid"><details class="card acc anim" style="--i:6">' + accordionHead("pin", "Onde estamos") + '<div class="md acc-body">' + renderMarkdownSafe(snap.state_md || "_Sem state.md._") + "</div></details>" +
+            '<div class="card anim" style="--i:7"><div class="card-title">' + icon("bolt") + "Em andamento agora</div>" +
+            (activeTasks.length ? activeTasks.map(function (t) { return taskRow(t); }).join("") : '<p class="muted" style="margin:0 0 8px">Nada em andamento.</p>') +
+            '<button type="button" class="btn btn-sm" style="margin-top:6px" data-action="ptab" data-t="tarefas">Abrir o quadro →</button></div></div>');
           const fp = m.firstPassEval > 0 ? Math.round((m.firstPassTrue / m.firstPassEval) * 100) + "% (" + m.firstPassTrue + "/" + m.firstPassEval + ")" : "—";
-          h.push('<details class="card"><summary style="cursor:pointer;font-weight:700">Métricas do processo</summary><table class="t" style="margin-top:12px"><tbody>' +
+          h.push('<details class="card acc anim" style="--i:8">' + accordionHead("chart", "Métricas do processo") + '<table class="t acc-body"><tbody>' +
             "<tr><td>Tempo efetivo / decorrido</td><td class=\"mono\">" + formatDuration(m.active) + " / " + formatDuration(m.elapsed) + "</td></tr>" +
             "<tr><td>Por etapa (spec / impl / validação)</td><td class=\"mono\">" + formatDuration(m.stages.especificacao) + " / " + formatDuration(m.stages.implementacao) + " / " + formatDuration(m.stages.validacao) + "</td></tr>" +
             "<tr><td>Ciclos de revisão</td><td class=\"mono\">" + m.reviewCycles + "</td></tr>" +
@@ -1682,36 +1913,72 @@
           return h.join("");
         }
 
-        function taskRow(t) {
+        function taskRow(t, opts) {
           const s = TASK_STATE[t.state] || [t.state, ""];
-          return '<button type="button" class="task" data-action="open-task" data-id="' + esc(t.id) + '"><span class="mono muted">' + esc(t.id) + '</span><span class="t">' + esc(t.title || "") + '</span><span class="pill ' + s[1] + '">' + esc(s[0]) + "</span></button>";
+          const o = opts || {};
+          const note = o.note ? ' <span class="task-note">' + esc(o.note) + "</span>" : "";
+          return '<button type="button" class="task' + (o.child ? " child" : "") + '" data-action="open-task" data-id="' + esc(t.id) + '"><span class="mono muted">' + esc(t.id) + '</span><span class="t">' + esc(t.title || "") + note + '</span><span class="pill ' + s[1] + '">' + esc(s[0]) + "</span></button>";
+        }
+        /* Mãe e filhas (.arkhe/schemas/tasks.md): a filha aponta para a mãe em "parent"; a mãe não lista as filhas. */
+        function isClosedTask(t) { return t.state === "concluido" || t.state === "cancelado"; }
+        function childrenOf(tasks, parentId) { return tasks.filter(function (t) { return t.parent === parentId; }); }
+        function hasTask(tasks, id) { return tasks.some(function (t) { return t.id === id; }); }
+        function isTopLevelTask(tasks, t) { return !t.parent || !hasTask(tasks, t.parent); }
+        function nextTopLevelTaskId(tasks) {
+          let max = 0;
+          tasks.forEach(function (t) { const m = /^ARK-(\d+)$/.exec(t.id || ""); if (m) max = Math.max(max, Number(m[1])); });
+          return "ARK-" + String(max + 1).padStart(3, "0");
+        }
+        function nextChildTaskId(tasks, parentId) {
+          const prefix = parentId + "-";
+          let max = 0;
+          tasks.forEach(function (t) {
+            const id = String(t.id || "");
+            const suffix = id.indexOf(prefix) === 0 ? id.slice(prefix.length) : "";
+            if (/^\d+$/.test(suffix)) max = Math.max(max, Number(suffix));
+          });
+          return prefix + String(max + 1).padStart(2, "0");
+        }
+        const KANBAN_COLUMNS = [
+          ["fila", "Na fila", ["pronto", "backlog"]],
+          ["andamento", "Em andamento", ["especificacao", "implementacao", "validacao"]],
+          ["bloqueadas", "Bloqueadas", ["bloqueado"]],
+          ["concluidas", "Concluídas", ["concluido", "cancelado"]]
+        ];
+        const MAX_STAGGER = 12;
+        function taskCard(tasks, t, order) {
+          const s = TASK_STATE[t.state] || [t.state, ""];
+          const children = childrenOf(tasks, t.id);
+          const closedCount = children.filter(isClosedTask).length;
+          const meta = [];
+          if (t.complexity) meta.push('<span class="kc-tag">' + esc(t.complexity) + "</span>");
+          if (children.length) meta.push("<span>" + closedCount + "/" + children.length + " filhas concluídas</span>");
+          if (t.parent) meta.push("<span>mãe " + esc(t.parent) + " não encontrada</span>");
+          const progressBar = children.length ? '<span class="mini-bar"><i style="width:' + Math.round((closedCount / children.length) * 100) + '%"></i></span>' : "";
+          const childList = children.length ? '<div class="kc-children">' + children.map(function (c) {
+            const cs = TASK_STATE[c.state] || [c.state, ""];
+            return '<button type="button" class="kc-child" data-action="open-task" data-id="' + esc(c.id) + '" title="' + esc(cs[0]) + '"><span class="sdot ' + cs[1] + '"></span><span class="mono">' + esc(c.id) + '</span><span class="t">' + esc(c.title || "") + "</span></button>";
+          }).join("") + "</div>" : "";
+          return '<article class="kcard anim" style="--i:' + Math.min(order, MAX_STAGGER) + '"><button type="button" class="kcard-main" data-action="open-task" data-id="' + esc(t.id) + '"><span class="kc-top"><span class="mono kc-id">' + esc(t.id) + '</span><span class="pill ' + s[1] + '">' + esc(s[0]) + '</span></span><span class="kc-title">' + esc(t.title || "") + "</span>" +
+            (meta.length ? '<span class="kc-meta">' + meta.join("") + "</span>" : "") + progressBar + "</button>" + childList + "</article>";
         }
         function pTarefas(snap) {
           const tasks = snap.tasks || [];
-          const groups = [
-            ["Em andamento", ["especificacao", "implementacao", "validacao"]],
-            ["Na fila", ["pronto", "backlog"]],
-            ["Bloqueadas", ["bloqueado"]],
-            ["Concluídas", ["concluido", "cancelado"]]
-          ];
-          const h = ['<div class="row between"><span class="muted">Cada tarefa é um arquivo em <span class="mono">.arkhe/tasks/</span></span><button type="button" class="btn btn-sm" data-action="new-task">+ Nova tarefa</button></div>'];
-          if (!tasks.length) h.push('<div class="card empty" style="margin-top:16px">Nenhuma tarefa ainda.</div>');
-          groups.forEach(function (g) {
-            const list = tasks.filter(function (t) { return g[1].indexOf(t.state || "backlog") !== -1; });
-            if (!list.length) return;
-            if (g[0] === "Concluídas") {
-              h.push('<details style="margin-top:8px"><summary class="group-title" style="cursor:pointer">' + g[0] + " (" + list.length + ")</summary>" + list.map(taskRow).join("") + "</details>");
-            } else {
-              h.push('<div class="group-title">' + g[0] + " (" + list.length + ")</div>" + list.map(taskRow).join(""));
-            }
-          });
+          const h = ['<div class="kanban-head anim" style="--i:1"><span class="muted">Cada tarefa é um arquivo em <span class="mono">docs/arkhe/tasks/</span>. As filhas aparecem dentro da mãe.</span><button type="button" class="btn btn-primary btn-sm" data-action="new-task">+ Nova tarefa</button></div>'];
+          if (!tasks.length) { h.push('<div class="card empty anim" style="--i:2">Nenhuma tarefa ainda.</div>'); return h.join(""); }
+          let order = 2;
+          h.push('<div class="kanban">' + KANBAN_COLUMNS.map(function (col) {
+            const list = tasks.filter(function (t) { return isTopLevelTask(tasks, t) && col[2].indexOf(t.state || "backlog") !== -1; });
+            const cards = list.length ? list.map(function (t) { return taskCard(tasks, t, order++); }).join("") : '<div class="kempty">Nada aqui</div>';
+            return '<section class="kcol kcol-' + col[0] + ' anim" style="--i:1" aria-label="' + col[1] + '"><header class="kcol-head"><span class="dot"></span>' + col[1] + '<span class="kcount">' + list.length + '</span></header><div class="kcards">' + cards + "</div></section>";
+          }).join("") + "</div>");
           return h.join("");
         }
 
         function docMap(snap) {
           const m = Object.assign({}, snap.docs || {});
-          if (snap.project_md && !m[".arkhe/project.md"]) m[".arkhe/project.md"] = snap.project_md;
-          if (snap.decisions_md && !m[".arkhe/decisions.md"]) m[".arkhe/decisions.md"] = snap.decisions_md;
+          if (snap.project_md && !m["docs/arkhe/project.md"]) m["docs/arkhe/project.md"] = snap.project_md;
+          if (snap.decisions_md && !m["docs/arkhe/decisions.md"]) m["docs/arkhe/decisions.md"] = snap.decisions_md;
           return m;
         }
         function pDocs(snap) {
@@ -1775,20 +2042,32 @@
           const v = t.validation || {};
           const crit = t.acceptance_criteria || [];
           const tr = t.transitions || [];
+          const allTasks = app.activeSnapshot.tasks || [];
+          const parentTask = t.parent ? findTask(t.parent) : null;
+          const children = childrenOf(allTasks, t.id);
+          const checklist = Array.isArray(t.checklist) ? t.checklist : [];
+          const parentHtml = !t.parent ? "" : parentTask
+            ? '<p class="muted">Filha de</p>' + taskRow(parentTask)
+            : '<p class="muted">Filha de ' + esc(t.parent) + " (mãe não encontrada)</p>";
+          const childrenHtml = children.length ? "<h3>Filhas</h3>" + children.map(function (c) { return taskRow(c); }).join("") : "";
+          const checklistHtml = checklist.length ? "<h3>Checklist</h3><ul>" + checklist.map(function (c) { return "<li>" + (c && c.done ? "✓ " : "○ ") + esc(c && c.item) + "</li>"; }).join("") + "</ul>" : "";
           dlg.innerHTML =
             '<div class="row between" style="align-items:flex-start"><div><h2 id="dlgTitle" style="margin:0 0 6px">' + esc(t.id) + " — " + esc(t.title || "") + '</h2><span class="pill ' + s[1] + '">' + esc(s[0]) + '</span> <span class="pill">' + esc(t.complexity || "") + '</span></div><button type="button" class="btn btn-sm" data-action="close-dlg">Fechar</button></div>' +
-            "<p>" + esc(t.summary || "") + "</p>" +
+            "<p>" + esc(t.summary || "") + "</p>" + parentHtml +
             (crit.length ? "<h3>O que precisa ser verdade</h3><ul>" + crit.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : "") +
             '<h3>Validação</h3><p><span class="pill">' + esc(v.status || "Não testado") + "</span> " + esc(v.evidence || "") + '</p><p class="muted mono">Efetivo ' + formatDuration(m.active_seconds) + " · decorrido " + formatDuration(m.elapsed_seconds) + " · revisões " + (m.review_cycles || 0) + "</p>" +
             (tr.length ? '<details><summary style="cursor:pointer;font-weight:600">Histórico de estados</summary><table class="t"><tbody>' + tr.map(function (x) { return '<tr><td class="mono">' + esc(x.timestamp || "null") + '</td><td class="mono">' + esc((x.from || "início") + " → " + x.to) + "</td><td>" + esc(x.reason || "") + "</td></tr>"; }).join("") + "</tbody></table></details>" : "") +
+            checklistHtml + childrenHtml +
             '<div class="row" style="justify-content:flex-end;margin-top:20px"><button type="button" class="btn btn-sm" data-action="dl-task" data-id="' + esc(t.id) + '">Baixar JSON</button><button type="button" class="btn btn-primary btn-sm" data-action="task-prompt" data-id="' + esc(t.id) + '">Gerar prompt desta tarefa</button></div>';
-          dlg.showModal();
+          if (!dlg.open) dlg.showModal();
         }
         function openNewTask() {
-          const n = (app.activeSnapshot.tasks || []).length + 1;
+          const tasks = app.activeSnapshot.tasks || [];
+          const parentOptions = tasks.filter(function (t) { return !t.parent && !isClosedTask(t); }).map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.id + " — " + (t.title || "")) + "</option>"; }).join("");
           dlg.innerHTML =
             '<div class="row between"><h2 id="dlgTitle" style="margin:0">Nova tarefa</h2><button type="button" class="btn btn-sm" data-action="close-dlg">Fechar</button></div><div style="margin-top:16px">' +
-            '<div class="field"><label for="ntId">ID</label><input id="ntId" class="input mono" style="padding:12px" value="ARK-' + String(n).padStart(3, "0") + '"></div>' +
+            '<div class="field"><label for="ntId">ID</label><input id="ntId" class="input mono" style="padding:12px" value="' + esc(nextTopLevelTaskId(tasks)) + '"></div>' +
+            '<div class="field"><label for="ntParent">Tarefa mãe</label><select id="ntParent" class="select"><option value="">Nenhuma (tarefa única ou nova mãe)</option>' + parentOptions + '</select><p class="q-hint">Com mãe, o ID vira o da mãe + número (ex.: ARK-012-01).</p></div>' +
             '<div class="field"><label for="ntTitle">Título *</label><input id="ntTitle" class="input" style="padding:12px" placeholder="Ex.: Validar formulário de cadastro"></div>' +
             '<div class="field"><label for="ntSummary">Resumo</label><textarea id="ntSummary" class="textarea" style="min-height:80px"></textarea></div>' +
             '<div class="field"><label for="ntCrit">Critérios de aceitação (um por linha)</label><textarea id="ntCrit" class="textarea" style="min-height:80px"></textarea></div>' +
@@ -1804,7 +2083,7 @@
         const DIR_ALLOW = [".arkhe", "arkhe", "docs", "tasks", "specs", "journal", "metrics", "diagrams", "modules", "flows"];
         async function loadFromFileEntries(entries) {
           const snap = {
-            source_label: "Disco local (.arkhe/ carregado)",
+            source_label: "Disco local (docs/arkhe/ carregado)",
             project_name: "Projeto Local",
             state_md: "",
             project_md: "",
@@ -1815,52 +2094,60 @@
             journal: {}
           };
 
-          // Projeto com Arkhe aninhado (<raiz>/arkhe/.arkhe): usa docs/ da raiz e ignora os modelos do Arkhe
-          let nestedRoot = "";
+          // Layout instalado: core em <raiz>/arkhe/ (só o protocolo interessa; seus docs/ são modelos)
+          // e memória do projeto em <raiz>/docs/arkhe/.
+          let coreRoot = "";
           for (let k = 0; k < entries.length; k++) {
-            const mN = entries[k].path.replace(/\\/g, "/").match(/^(?:.*\/)?([^\/]+)\/\.arkhe\/protocol\.md$/);
-            if (mN) { nestedRoot = entries[k].path.replace(/\\/g, "/").replace(/\/\.arkhe\/protocol\.md$/, ""); break; }
+            const pk = entries[k].path.replace(/\\/g, "/");
+            if (/(^|\/)\.arkhe\/protocol\.md$/.test(pk)) { coreRoot = pk.replace(/\.arkhe\/protocol\.md$/, ""); break; }
           }
           for (let i = 0; i < entries.length; i++) {
             const item = entries[i];
             const rel = item.path.replace(/\\/g, "/");
             if (rel.indexOf(".git/") !== -1 || rel.indexOf("node_modules/") !== -1) continue;
 
-            if (nestedRoot && rel.indexOf(nestedRoot + "/") === 0 && rel.indexOf(nestedRoot + "/.arkhe/") !== 0) continue;
-            const mRoot = rel.match(/(^|\/)(\.arkhe\/|docs\/)/);
-            const norm = mRoot ? rel.slice(mRoot.index + mRoot[1].length) : rel;
+            let norm;
+            if (coreRoot !== "" && rel.indexOf(coreRoot) === 0) {
+              const inCore = rel.slice(coreRoot.length);
+              if (inCore !== ".arkhe/protocol.md" && inCore !== "AGENTS.md") continue;
+              norm = inCore;
+            } else {
+              const mRoot = rel.match(/(^|\/)docs\//);
+              norm = mRoot ? rel.slice(mRoot.index + mRoot[1].length) : rel;
+            }
 
-            if (norm === ".arkhe/state.md") snap.state_md = item.text;
-            else if (norm === ".arkhe/project.md") {
+            if (norm === "docs/arkhe/state.md") snap.state_md = item.text;
+            else if (norm === "docs/arkhe/project.md") {
               snap.project_md = item.text;
               const mName = item.text.match(/\*\*Nome:\*\*\s*(.+)/);
               if (mName && mName[1] && mName[1].indexOf("[A definir]") === -1) {
                 snap.project_name = mName[1].trim();
               }
-            } else if (norm === ".arkhe/decisions.md") {
+            } else if (norm === "docs/arkhe/decisions.md") {
               snap.decisions_md = item.text;
               snap.docs[norm] = item.text;
             } else if (norm === ".arkhe/protocol.md" || norm === "AGENTS.md") {
               snap.docs[norm] = item.text;
-            } else if (norm.indexOf(".arkhe/tasks/") === 0 && /\.json$/i.test(norm)) {
+            } else if (norm.indexOf("docs/arkhe/tasks/") === 0 && /\.json$/i.test(norm)) {
               try {
                 const tObj = JSON.parse(item.text);
                 if (tObj && tObj.id) snap.tasks.push(tObj);
               } catch (_e) { /* ignora json malformado */ }
-            } else if (/\.excalidraw$/i.test(norm) && (norm.indexOf("docs/") === 0 || norm.indexOf(".arkhe/") === 0)) {
+            } else if (/\.excalidraw$/i.test(norm) && norm.indexOf("docs/") === 0) {
               try {
                 snap.diagrams[norm] = JSON.parse(item.text);
               } catch (_e2) { /* ignore */ }
-            } else if (norm.indexOf(".arkhe/journal/") === 0 && /\.md$/i.test(norm) && norm.indexOf("_template.md") === -1) {
+            } else if (norm.indexOf("docs/arkhe/journal/") === 0 && /\.md$/i.test(norm)) {
               snap.journal[norm] = item.text;
-            } else if ((norm.indexOf("docs/") === 0 || norm.indexOf(".arkhe/specs/") === 0) && /\.md$/i.test(norm)) {
+            } else if (norm.indexOf("docs/") === 0 && /\.md$/i.test(norm) && (norm.indexOf("docs/arkhe/") !== 0 || norm.indexOf("docs/arkhe/specs/") === 0)) {
               snap.docs[norm] = item.text;
             }
           }
 
           snap.tasks.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
-          if (snap.tasks.length === 0 && !snap.state_md && Object.keys(snap.docs).length === 0) {
-            showToast("Nenhum arquivo .arkhe/ encontrado na pasta selecionada.");
+          const projectDocs = Object.keys(snap.docs).filter(function (k) { return k !== ".arkhe/protocol.md" && k !== "AGENTS.md"; });
+          if (snap.tasks.length === 0 && !snap.state_md && projectDocs.length === 0) {
+            showToast("Nada encontrado. Selecione a pasta raiz do projeto (a que contém docs/arkhe/ e arkhe/).");
             return;
           }
           app.realSnapshot = snap;
@@ -1868,7 +2155,7 @@
           app.activeSnapshot = snap;
           app.selectedDocKey = null;
           app.view = "project"; app.ptab = "resumo"; render();
-          showToast("Pasta .arkhe/ carregada com sucesso (" + snap.tasks.length + " tarefas).");
+          showToast("Projeto carregado com sucesso (" + snap.tasks.length + " tarefas).");
         }
 
         async function walkDirectoryHandle(dirHandle, prefix, collector) {
@@ -1924,6 +2211,11 @@
         /* ---------- renderização ---------- */
         function render() {
           const root = $("#app");
+          const viewKey = [app.view, app.ptab, app.idx, app.formState.mode, app.isDemo].join("|");
+          const entering = viewKey !== app.lastViewKey;
+          app.lastViewKey = viewKey;
+          root.classList.remove("enter");
+          root.dataset.view = app.view;
           root.innerHTML = app.view === "home" ? renderHome() : app.view === "wizard" ? renderWizard() : app.view === "review" ? renderReview() : renderProject();
           $("#navHome").setAttribute("aria-current", app.view !== "project" ? "page" : "false");
           $("#navProject").setAttribute("aria-current", app.view === "project" ? "page" : "false");
@@ -1932,7 +2224,12 @@
             const el = $("#in");
             if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); }
           }
-          window.scrollTo(0, 0);
+          if (entering) { void root.offsetWidth; root.classList.add("enter"); window.scrollTo(0, 0); }
+          const wizardBar = root.querySelector(".progress > i[data-to]");
+          if (wizardBar) {
+            app.lastPct = Number(wizardBar.dataset.to);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { wizardBar.style.width = wizardBar.dataset.to + "%"; }); });
+          }
         }
         function go(view) { app.view = view; render(); }
 
@@ -1955,9 +2252,9 @@
           home: function () { go("home"); },
           nav: function (el) { go(el.dataset.view); },
           theme: function () {
-            const dark = document.documentElement.getAttribute("data-theme") === "dark";
-            if (dark) document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", "dark");
-            SafeStorage.set("arkhe_theme", dark ? "light" : "dark");
+            const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            SafeStorage.set("arkhe_theme", next);
           },
           mode: function (el) { app.formState.mode = el.dataset.mode; app.idx = 0; app.manual = null; app.techGate = null; saveDraft(); go("wizard"); },
           next: next, prev: prev,
@@ -2044,18 +2341,22 @@
             const title = ($("#ntTitle").value || "").trim();
             if (!title) { toast("Informe o título."); return; }
             const now = new Date().toISOString();
-            const id = ($("#ntId").value || "").trim() || "ARK-001";
+            const tasks = app.activeSnapshot.tasks || [];
+            const parentId = $("#ntParent").value || null;
+            let id = ($("#ntId").value || "").trim() || nextTopLevelTaskId(tasks);
+            if (parentId && id.indexOf(parentId + "-") !== 0) id = nextChildTaskId(tasks, parentId);
+            if (hasTask(tasks, id)) { toast("Já existe uma tarefa " + id + "."); return; }
             const task = {
-              id: id, title: title, summary: ($("#ntSummary").value || "").trim(), type: "feature",
+              id: id, parent: parentId, title: title, summary: ($("#ntSummary").value || "").trim(), type: "feature",
               complexity: $("#ntCx").value, priority: "media", state: "backlog", depends_on: [], spec_ref: null, affected_modules: [],
-              acceptance_criteria: ($("#ntCrit").value || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean),
+              acceptance_criteria: ($("#ntCrit").value || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean), checklist: [],
               validation: { status: "Não testado", evidence: "Criada pelo painel." }, created_at: now, updated_at: now,
               transitions: [{ timestamp: now, from: null, to: "backlog", reason: "Criada via painel.html", agent: "humano" }],
               metrics: { elapsed_seconds: 0, active_seconds: 0, blocked_seconds: 0, stage_seconds: { especificacao: 0, implementacao: 0, validacao: 0 }, review_cycles: 0, first_pass_approved: null, regressions_count: 0, reopened_count: 0, tests_passed: 0, tests_total: 0, tokens_used: null, human_interventions: 0 }
             };
             app.activeSnapshot.tasks.push(task);
             downloadBlob(id + ".json", JSON.stringify(task, null, 2), "application/json");
-            dlg.close(); render(); toast("Salve o arquivo baixado em .arkhe/tasks/.");
+            dlg.close(); render(); toast("Salve o arquivo baixado em docs/arkhe/tasks/.");
           }
         };
 
@@ -2097,40 +2398,65 @@
         render();
 
         /* ---------- bot guia offline (respostas por número) ---------- */
-        const botState = { open: false, session: ArkheGuideBot.createSession() };
+        const botState = { open: false, session: ArkheGuideBot.createSession(), typing: false, freshFrom: 0, greeted: false, timer: null };
         const botFab = $("#botFab");
         const botPanel = $("#botPanel");
         const botMsgs = $("#botMsgs");
         const botInput = $("#botInput");
+        const REDUCED_MOTION = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        const BOT_TYPING_MS = 650;
 
         function renderBot() {
           const msgs = botState.session.messages;
           const out = [];
           msgs.forEach(function (m, idx) {
-            out.push('<div class="bot-msg ' + (m.from === "user" ? "user" : "bot") + '">' + esc(m.text) + "</div>");
-            if (m.from === "bot" && idx === msgs.length - 1 && Array.isArray(m.options)) {
-              out.push('<div class="bot-opts">' + m.options.map(function (o) {
-                return '<button type="button" class="bot-opt" data-bot-num="' + esc(o.num) + '"><span class="bot-num">' + esc(o.num) + "</span><span>" + esc(o.label) + "</span></button>";
+            const fresh = idx >= botState.freshFrom;
+            if (m.from === "user") { out.push('<div class="bot-msg user' + (fresh ? " fresh" : "") + '">' + esc(m.text) + "</div>"); return; }
+            if (botState.typing && fresh) return;
+            out.push('<div class="bot-row' + (fresh ? " fresh" : "") + '">' + avatarHtml("sm") + '<div class="bot-msg bot">' + esc(m.text) + "</div></div>");
+            if (idx === msgs.length - 1 && Array.isArray(m.options)) {
+              out.push('<div class="bot-opts' + (fresh ? " fresh" : "") + '">' + m.options.map(function (o, i) {
+                return '<button type="button" class="bot-opt" style="--i:' + i + '" data-bot-num="' + esc(o.num) + '"><span class="bot-num">' + esc(o.num) + "</span><span>" + esc(o.label) + "</span></button>";
               }).join("") + "</div>");
             }
           });
+          if (botState.typing) out.push('<div class="bot-row fresh">' + avatarHtml("sm") + '<div class="bot-msg bot typing" role="status" aria-label="O guia está digitando"><i></i><i></i><i></i></div></div>');
           botMsgs.innerHTML = out.join("");
           botMsgs.scrollTop = botMsgs.scrollHeight;
+        }
+
+        /* Mostra as mensagens a partir de fromIndex: "digitando…" e depois a resposta, com as opções surgindo uma a uma. */
+        function botReveal(fromIndex) {
+          clearTimeout(botState.timer);
+          botState.freshFrom = fromIndex;
+          botState.typing = !REDUCED_MOTION;
+          renderBot();
+          if (!botState.typing) return;
+          botState.timer = setTimeout(function () {
+            const msgs = botState.session.messages;
+            let firstBotIndex = fromIndex;
+            while (firstBotIndex < msgs.length && msgs[firstBotIndex].from !== "bot") firstBotIndex++;
+            botState.typing = false;
+            botState.freshFrom = firstBotIndex;
+            renderBot();
+          }, BOT_TYPING_MS);
         }
 
         function setBotOpen(flag) {
           botState.open = Boolean(flag);
           botPanel.classList.toggle("open", botState.open);
           botFab.setAttribute("aria-expanded", botState.open ? "true" : "false");
-          if (botState.open) {
-            renderBot();
-            botInput.focus();
-          }
+          if (!botState.open) return;
+          if (!botState.greeted) { botState.greeted = true; botReveal(0); }
+          else { if (!botState.typing) botState.freshFrom = Infinity; renderBot(); }
+          botInput.focus();
         }
 
         function handleBotInput(raw) {
+          const before = botState.session.messages.length;
           const res = ArkheGuideBot.step(botState.session, raw);
-          renderBot();
+          if (botState.session.messages.length === before) return;
+          botReveal(before);
           if (res.action) {
             const act = res.action;
             if (act.type === "open_mode" && act.mode) {
@@ -2151,7 +2477,7 @@
         $("#botClose").addEventListener("click", function () { setBotOpen(false); });
         $("#botReset").addEventListener("click", function () {
           botState.session = ArkheGuideBot.createSession();
-          renderBot();
+          botReveal(0);
           botInput.focus();
         });
         $("#botForm").addEventListener("submit", function (ev) {

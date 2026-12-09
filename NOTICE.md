@@ -1,6 +1,6 @@
 # Atribuições e Licenças de Referências Upstream (`NOTICE.md`)
 
-O **Arkhe V1** é uma implementação original e autocontida. Duas de suas 13 skills (`.agents/skills/grill-me/SKILL.md` e `.agents/skills/caveman/SKILL.md`) foram escritas em português para o protocolo Arkhe inspirando-se nos conceitos operacionais dos projetos open-source abaixo. Nenhum código binário, CLI, proxy, hook ou extensão externa desses repositórios é instalado ou executado pelo Arkhe.
+O **Arkhe V1** é uma implementação original e autocontida. Duas de suas 16 skills (`.agents/skills/grill-me/SKILL.md` e `.agents/skills/caveman/SKILL.md`) foram escritas em português para o protocolo Arkhe inspirando-se nos conceitos operacionais dos projetos open-source abaixo. Nenhum código binário, CLI, proxy, hook ou extensão externa desses repositórios é instalado ou executado pelo Arkhe.
 
 ---
 

@@ -10,14 +10,16 @@ Na raiz do **seu projeto** (qualquer pasta que seja um repositório Git):
 
 ```bash
 git clone https://github.com/Elliton-Luis/arkhe.git arkhe
-sh arkhe/install.sh            # Linux, macOS, WSL ou Git Bash no Windows
+sh arkhe/install.sh            # Linux, macOS, WSL ou Git Bash
+arkhe\install.cmd              # Windows (PowerShell ou CMD), usa o sh do Git for Windows
 ```
 
 O instalador (idempotente, sem commit/push):
 
 - adiciona `arkhe/` ao `.gitignore` do projeto;
 - pergunta qual IA você vai usar (ou aceita `--ai agents,claude,gemini,cursor,all` / `arquivo:<caminho.md>`) e cria/atualiza o arquivo de entrada correspondente (`AGENTS.md`, `CLAUDE.md` + `.claude/skills/`, `GEMINI.md`, `.cursor/rules/arkhe.mdc`, etc.);
-- cria `docs/` na raiz, **fora** do Arkhe, e aponta o Arkhe para ele.
+- cria `docs/arkhe/` na raiz: a **memória do projeto** (estado, decisões, tarefas), versionada com o seu código. Nunca sobrescreve o que já existe;
+- não altera nenhum arquivo do próprio Arkhe: para atualizar, basta `git pull` dentro de `arkhe/`.
 
 Depois, **abra `arkhe/painel.html`** no navegador (duplo clique, offline), escolha o que quer fazer na tela **Início** e cole o prompt gerado no seu agente. Ou fale direto com o agente: ele lê o `AGENTS.md` da raiz.
 
@@ -26,10 +28,11 @@ Depois, **abra `arkhe/painel.html`** no navegador (duplo clique, offline), escol
 | Parte | Função |
 | :--- | :--- |
 | `painel.html` | Painel offline: **Início** (assistente passo a passo que gera prompts) e **Meu projeto** (Resumo, Tarefas, Documentos e Histórico). |
-| `AGENTS.md` + `.agents/skills/` | Protocolo de entrada e 13 skills carregadas só quando necessárias. |
-| `.arkhe/` | Memória enxuta: estado, decisões, tarefas (`tasks/ARK-XXX.json`), specs, diário e métricas. |
+| `AGENTS.md` + `.agents/skills/` | Protocolo de entrada e 16 skills carregadas só quando necessárias. |
+| `.arkhe/` | Core do processo: protocolo, regras, schemas, modelos e a semente da memória (`seed/`). |
+| `docs/arkhe/` (no seu projeto) | Memória enxuta e versionada: estado, decisões, tarefas (`tasks/ARK-XXX.json`), specs, diário e métricas. |
 | `docs/` | Modelos de documentação viva. A documentação real do seu projeto é escrita em `docs/` na **raiz do projeto**, fora do Arkhe. |
-| `install.sh` | Configura `.gitignore`, `AGENTS.md` e `docs/` do projeto. |
+| `install.sh` / `install.cmd` | Configura `.gitignore`, o arquivo de entrada da IA e `docs/arkhe/` do projeto. |
 
 ## Os seis modos do painel
 
@@ -52,7 +55,7 @@ Testa o motor de prompts e a consistência de skills, links, JSONs e diagramas. 
 
 ## Compatibilidade (o que foi e não foi verificado)
 
-`AGENTS.md` é o ponto de entrada comum. Claude Code lê `CLAUDE.md` e usa `.claude/skills/` (crie com `node scripts/sync-arkhe.mjs --sync-claude`). Cursor usa `.cursor/rules/arkhe.mdc`. **Não foi testado com cada agente real**; quando a descoberta automática falhar, peça ao agente para ler `AGENTS.md`. Sem acesso a arquivos (chat web): veja [`docs/limitations-no-fs.md`](./docs/limitations-no-fs.md).
+`AGENTS.md` é o ponto de entrada comum. Claude Code lê `CLAUDE.md` e usa `.claude/skills/` (criadas por `install.sh --ai claude`; rode de novo após atualizar o Arkhe). Cursor usa `.cursor/rules/arkhe.mdc`. **Não foi testado com cada agente real**; quando a descoberta automática falhar, peça ao agente para ler `AGENTS.md`. Sem acesso a arquivos (chat web): veja [`docs/limitations-no-fs.md`](./docs/limitations-no-fs.md).
 
 ## Créditos e licença
 
