@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import { findTaskTreeIssues } from "../scripts/task-tree.mjs";
+import { findOutdatedSkillCopies } from "../scripts/skills-drift.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -287,6 +288,27 @@ test("nenhum segredo óbvio em .arkhe/", () => {
   const bad = /(api[_-]?key|secret|password|token)\s*[:=]\s*["'][^"']{8,}/i;
   const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); statSync(p).isDirectory() ? walk(p) : assert.doesNotMatch(readFileSync(p, "utf8"), bad, p); } };
   walk(join(root, ".arkhe"));
+});
+test("snapshot.js é local: ignorado e fora do Git (git pull do core sem conflito)", () => {
+  assert.match(read(".gitignore"), /^\.arkhe\/snapshot\.js$/m);
+  const tracked = spawnSync("git", ["ls-files", ".arkhe/snapshot.js"], { cwd: root, encoding: "utf8" });
+  if (tracked.status === 0) assert.equal(tracked.stdout.trim(), "", "snapshot.js não deve ser versionado");
+});
+test("skills copiadas desatualizadas são detectadas", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "arkhe-drift-"));
+  try {
+    const source = join(tmp, "source"), copy = join(tmp, "copy");
+    for (const dir of [join(source, "alpha"), join(source, "beta"), join(copy, "alpha"), join(copy, "beta")]) mkdirSync(dir, { recursive: true });
+    writeFileSync(join(source, "alpha", "SKILL.md"), "a\n");
+    writeFileSync(join(copy, "alpha", "SKILL.md"), "a\r\n");
+    writeFileSync(join(source, "beta", "SKILL.md"), "b novo\n");
+    writeFileSync(join(copy, "beta", "SKILL.md"), "b velho\n");
+    assert.deepEqual(findOutdatedSkillCopies(source, join(tmp, "nao-existe")), []);
+    assert.deepEqual(findOutdatedSkillCopies(source, copy), ["beta"]);
+    mkdirSync(join(source, "gamma"));
+    writeFileSync(join(source, "gamma", "SKILL.md"), "g\n");
+    assert.deepEqual(findOutdatedSkillCopies(source, copy), ["beta", "gamma"]);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
 test("install.sh: gitignore, escolha de IA, memória em docs/arkhe sem sobrescrever, core intocado e idempotência", () => {

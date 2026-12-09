@@ -1,4 +1,6 @@
 .claude/
+# Gerado por scripts/sync-arkhe.mjs com dados do projeto local; nunca versionar (evita conflito no git pull do core).
+.arkhe/snapshot.js
 node_modules/
 .DS_Store
 *.log

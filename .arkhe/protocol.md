@@ -124,7 +124,7 @@ Cada papel carrega só as próprias skills, para não misturar roteiros (ex.: co
 
 1. **Carregamento progressivo e leitura cirúrgica:** Leia primeiro `state.md` → tarefa `ARK-XXX.json` → `specs/` e `decisions.md` pertinentes → apenas os trechos necessários via `grep`/busca e faixas de linhas (`SKILL.md` sob demanda).
 2. **Nunca** leia o repositório inteiro, arquivos grandes inteiros sem precisar, todas as skills de uma vez ou todo o diretório `docs/arkhe/journal/`.
-3. **Uma sessão = uma feature:** Não encerre a sessão nem recomende `/clear` no meio de uma feature, para não pagar de novo a leitura de entrada (`AGENTS.md` §1). Ao chegar a `concluido` (ou `bloqueado`), atualize `docs/arkhe/state.md` com o **ponto exato de retomada** e recomende `/clear` (ou nova sessão) antes da próxima feature, evitando arrastar histórico morto.
+3. **Uma sessão = uma tarefa:** Cada sessão cuida de um único `ARK-XXX` (tarefa única ou uma filha). Não encerre a sessão nem recomende `/clear` no meio da tarefa, para não pagar de novo a leitura de entrada (`AGENTS.md` §1). Ao chegar a `concluido` (ou `bloqueado`), atualize `docs/arkhe/state.md` com o **ponto exato de retomada** e recomende `/clear` (ou nova sessão) antes da próxima tarefa, evitando arrastar histórico morto. Se o contexto encher antes, salve o ponto de retomada no `state.md` primeiro.
 4. **Escopo mínimo de testes:** Durante implementação e revisão, rode **apenas os testes da tarefa** (módulos afetados). Rode a suíte inteira apenas uma vez no fechamento ou quando a tarefa tocar núcleo compartilhado (autenticação, autorização, middleware, persistência base, configuração global). Nunca rode duas suítes ao mesmo tempo.
 5. **Simplificador só sob demanda:** Acione `simplifier` apenas quando o revisor pedir ou houver complexidade acidental evidente no diff.
 6. Aplique comunicação objetiva (use a skill `caveman` quando apropriado), sem omitir contratos, testes críticos, alertas de segurança ou explicações pedidas pelo usuário.
@@ -144,7 +144,7 @@ Escrever código **não** conclui uma tarefa. Uma tarefa só vai para `concluido
 4. Não possui falhas bloqueantes abertas.
 5. Atualiza a documentação viva afetada em `docs/` (mudança estrutural sem doc atualizada está incompleta), `decisions.md` (se houve decisão relevante), `state.md` e, se o marco for relevante, cria entrada enxuta em `docs/arkhe/journal/`.
 6. Explica ao usuário **o que o código faz de verdade** nos arquivos alterados (conforme `.arkhe/conversation-rules.md`) e respeita os padrões de `.arkhe/code-rules.md`.
-7. Quando o Node estiver disponível no ambiente, rode `scripts/sync-arkhe.mjs` para atualizar `.arkhe/snapshot.js` para manter o `painel.html` sincronizado para abertura direta via `file://`.
+7. Quando o Node estiver disponível no ambiente, rode `scripts/sync-arkhe.mjs` para atualizar `.arkhe/snapshot.js` (arquivo local, fora do Git) e manter o `painel.html` sincronizado. Se ele avisar que as skills em `.claude/skills/` estão desatualizadas, informe o usuário.
 
 ### Operações Proibidas sem Autorização Explícita
 - Nunca invente saídas de testes, builds, linters, métricas ou auditorias.

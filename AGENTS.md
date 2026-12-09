@@ -22,7 +22,7 @@ Este projeto utiliza o **Arkhe V1** (scaffolding de engenharia de software orien
 | Perguntar, explicar ou pedir decisão | `.arkhe/conversation-rules.md`. |
 | Cada etapa da pipeline | **somente** a skill da etapa em `.agents/skills/<nome>/SKILL.md`. |
 
-**Uma sessão = uma feature.** Não encerre a sessão nem peça `/clear` no meio de uma feature: o custo de leitura acima é pago uma vez e reaproveitado até a tarefa chegar a `concluido` (ou `bloqueado`). Só então atualize `docs/arkhe/state.md` com o ponto de retomada e recomende `/clear` antes da próxima.
+**Uma sessão = uma tarefa** (um `ARK-XXX`: tarefa única ou uma filha). Não encerre a sessão nem peça `/clear` no meio da tarefa: o custo de leitura acima é pago uma vez e reaproveitado até ela chegar a `concluido` (ou `bloqueado`). Só então atualize `docs/arkhe/state.md` com o ponto de retomada e recomende `/clear` antes da próxima. Se o contexto encher antes, salve o ponto de retomada no `state.md` primeiro.
 
 ## 2. Catálogo Canônico de Skills (`.agents/skills/`)
 

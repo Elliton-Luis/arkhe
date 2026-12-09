@@ -43,7 +43,7 @@ Veja prompts reais gerados em [`examples/`](./examples/README.md).
 ## Para o painel mostrar o seu projeto
 
 - Abra o menu `⋯` → **Carregar pasta do projeto…** no painel e escolha a raiz do projeto, **ou**
-- rode `node arkhe/scripts/sync-arkhe.mjs` (gera `arkhe/.arkhe/snapshot.js`; só precisa do Node).
+- rode `node arkhe/scripts/sync-arkhe.mjs` (gera `arkhe/.arkhe/snapshot.js`, arquivo local fora do Git; só precisa do Node). Ele também avisa quando as skills copiadas em `.claude/skills/` ficaram para trás depois de um `git pull` do Arkhe.
 
 ## Validar o Arkhe
 

@@ -227,7 +227,11 @@
     details.acc:hover { border-color: rgba(124, 58, 237, .35); }
     details.acc > summary { list-style: none; cursor: pointer; margin: 0; user-select: none; }
     details.acc > summary::-webkit-details-marker { display: none; }
-    .acc-head > span { flex: 1; }
+    .acc-head { display: block; }
+    .acc-head > .card-title { margin: 0; }
+    .acc-head .card-title > span { flex: 1; }
+    .acc-preview { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-top: 12px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    details.acc[open] .acc-preview { display: none; }
     .card-title svg.acc-chev { color: var(--muted); transition: transform .3s var(--ease); }
     details.acc[open] .acc-chev { transform: rotate(180deg); }
     details.acc[open] > .acc-body { margin-top: 14px; animation: fadeUp .35s var(--ease) both; }
@@ -249,7 +253,8 @@
     .tile.ok .tile-ico { background: var(--ok-soft); color: var(--ok); }
     .tile.bad .tile-ico { background: var(--bad-soft); color: var(--bad); }
     .tile.muted-t .tile-ico { background: var(--code-bg); color: var(--muted); }
-    .dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+    .dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: stretch; margin-bottom: 16px; }
+    .dash-grid > .card { margin-bottom: 0; }
     @media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
     .bar { height: 8px; border-radius: 99px; background: var(--code-bg); overflow: hidden; margin: 12px 0 6px; }
     .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; animation: grow 1s var(--ease) both; }
@@ -300,10 +305,21 @@
     /* Documentos e histórico */
     .docs { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: start; }
     @media (max-width: 760px) { .docs { grid-template-columns: 1fr; } .top { padding: 8px 14px; } main { padding: 4px 14px 100px; } .qcard { padding: 22px; } }
-    .docnav button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 12px; border-radius: 9px; color: var(--muted); font-size: 14px; word-break: break-all; }
+    .docnav { padding: 8px; position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow: auto; }
+    .doc-group + .doc-group { margin-top: 2px; }
+    .doc-group > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; cursor: pointer; user-select: none; }
+    .doc-group > summary::-webkit-details-marker { display: none; }
+    .doc-group > summary:hover { background: var(--accent-soft); }
+    .doc-group > summary svg { width: 16px; height: 16px; flex: none; color: var(--accent); }
+    .doc-group > summary .acc-chev { width: 14px; height: 14px; color: var(--muted); transform: rotate(-90deg); transition: transform .25s var(--ease); }
+    .doc-group[open] > summary .acc-chev { transform: none; }
+    .doc-group-name { flex: 1; font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+    .doc-count { min-width: 22px; padding: 0 7px; border-radius: 99px; background: var(--code-bg); color: var(--muted); font-size: 12px; text-align: center; }
+    .docnav button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 6px 10px 6px 28px; border-radius: 9px; color: var(--muted); font-size: 14px; word-break: break-word; }
+    .docnav button svg { width: 14px; height: 14px; flex: none; opacity: .75; }
     .docnav button:hover { background: var(--accent-soft); color: var(--ink); }
     .docnav button[aria-current="true"] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
-    .docnav .grp { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 12px 4px; }
+    .doc-sub { opacity: .7; }
     .md h1 { font-size: 24px; margin: 0 0 14px; letter-spacing: -.02em; } .md h2 { font-size: 19px; margin: 24px 0 8px; } .md h3 { font-size: 16px; margin: 18px 0 6px; }
     .md pre { background: var(--code-bg); border-radius: 12px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
     .md code { font-family: var(--mono); font-size: .88em; background: var(--code-bg); padding: 1px 6px; border-radius: 6px; }
@@ -776,7 +792,7 @@
         } else {
           lines.push("- Atender aos requisitos explícitos preservando comportamentos existentes.");
           lines.push("- Registrar status real de validação (`Testado e aprovado`, `Testado e reprovado`, `Não testado` ou `Não aplicável`), transições e métricas reais na tarefa `docs/arkhe/tasks/ARK-XXX.json`.");
-          lines.push("- Atualizar `docs/arkhe/state.md`, `docs/arkhe/decisions.md` (se houver decisão/inferência) e `docs/` afetados antes de marcar como `concluido`, indicando o ponto exato de retomada. Conduza a feature até o fim nesta sessão e só então recomende `/clear` antes da próxima.");
+          lines.push("- Atualizar `docs/arkhe/state.md`, `docs/arkhe/decisions.md` (se houver decisão/inferência) e `docs/` afetados antes de marcar como `concluido`, indicando o ponto exato de retomada. Conduza esta tarefa até o fim nesta sessão e só então recomende `/clear` antes da próxima.");
         }
 
         return {
@@ -949,7 +965,7 @@
     const DEFAULT_EMPTY_SNAPSHOT = {
       source_label: "Estado inicial (docs/arkhe/)",
       project_name: "Projeto Arkhe (Aguardando Inicialização)",
-      state_md: "# Estado Atual do Projeto\n\n- **Fase atual:** Pronto para inicialização\n- **Tarefa ativa:** `ARK-001` (`backlog`)\n\nAbra a aba **Playground** para gerar seu primeiro prompt ou clique em **Abrir pasta (.arkhe/)** no topo para carregar os arquivos de um projeto do disco.",
+      state_md: "# Estado Atual do Projeto\n\n- **Fase atual:** Pronto para inicialização\n- **Tarefa ativa:** `ARK-001` (`backlog`)\n\nPara ver o seu projeto aqui, use o menu **⋯ → Carregar pasta do projeto…** ou rode `node arkhe/scripts/sync-arkhe.mjs` e recarregue a página. Para começar, escolha uma opção em **Início**.",
       project_md: "# Contexto do Projeto\n\nNenhum projeto específico foi preenchido ainda em `docs/arkhe/project.md`.",
       decisions_md: "# Registro de Decisões\n\n### ADR-000: Adoção do Scaffolding Arkhe V1\n- **Data:** 2026-12-06\n- **Origem:** Definido pelo usuário\n- **Status:** Aceita\n- **Decisão:** Utilizar `docs/arkhe/` para memória, tarefas Kanban e documentação viva.",
       tasks: [
@@ -1586,7 +1602,7 @@
           ]
         },
         faq_tokens: {
-          text: "Regra de ouro: uma sessão por feature. Deixe o agente terminar a feature no mesmo chat; quando ela estiver concluída, dê /clear (ou abra um chat novo) e use o modo «Retomar o desenvolvimento». Assim a leitura inicial é paga uma vez e você não arrasta histórico morto. Além disso, o agente lê só state.md, a tarefa atual e os testes dela.",
+          text: "Regra de ouro: uma sessão por tarefa. Deixe o agente terminar a tarefa no mesmo chat; quando ela estiver concluída, dê /clear (ou abra um chat novo) e use o modo «Retomar o desenvolvimento». Assim a leitura inicial é paga uma vez e você não arrasta histórico morto. Além disso, o agente lê só state.md, a tarefa atual e os testes dela.",
           options: [
             { num: "1", label: "Abrir «Retomar o desenvolvimento» agora", next: "faq_tokens", action: { type: "open_mode", mode: "retomar" } },
             { num: "0", label: "Voltar", next: "faq" }
@@ -1683,7 +1699,7 @@
           view: "home", ptab: "resumo", idx: 0, techGate: null, review: false,
           formState: E.createInitialState(), manual: null, persist: false, history: [],
           realSnapshot: snap0, activeSnapshot: snap0, isDemo: false,
-          selectedDocKey: null, zoom: 1, tlFilter: "all"
+          selectedDocKey: null, closedDocGroups: {}, zoom: 1, tlFilter: "all"
         };
 
         const SECTIONS = { 1: "Essência", 2: "Escopo e aparência", 3: "Dados e acesso", 4: "Técnico" };
@@ -1721,10 +1737,22 @@
           pin: '<path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
           bolt: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
           chart: '<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',
-          chevron: '<path d="M6 9l6 6 6-6"/>'
+          chevron: '<path d="M6 9l6 6 6-6"/>',
+          folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+          file: '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M9 13h6M9 16.5h4"/>',
+          diagram: '<rect x="3.5" y="4" width="7" height="6" rx="1.5"/><rect x="13.5" y="14" width="7" height="6" rx="1.5"/><path d="M7 10v4a3 3 0 0 0 3 3h3.5"/>'
         };
-        function accordionHead(iconName, title) {
-          return '<summary class="card-title acc-head">' + icon(iconName) + "<span>" + title + "</span>" + icon("chevron").replace("<svg ", '<svg class="acc-chev" ') + "</summary>";
+        function accordionHead(iconName, title, preview) {
+          const previewHtml = preview ? '<span class="acc-preview">' + esc(preview) + "</span>" : "";
+          return '<summary class="acc-head"><span class="card-title">' + icon(iconName) + "<span>" + title + "</span>" + icon("chevron").replace("<svg ", '<svg class="acc-chev" ') + "</span>" + previewHtml + "</summary>";
+        }
+        /* Primeiras linhas de conteúdo do markdown, sem títulos nem marcação, para a prévia da sanfona fechada. */
+        function markdownPreview(md) {
+          return String(md || "").split("\n").map(function (l) { return l.trim(); })
+            .filter(function (l) { return l && !/^(#|```|---|\|)/.test(l); })
+            .slice(0, 3)
+            .map(function (l) { return l.replace(/^([-*>]|\d+\.)\s+/, "").replace(/[*_`]/g, ""); })
+            .join(" · ");
         }
         function icon(name) {
           return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || "") + "</svg>";
@@ -1895,7 +1923,7 @@
             return '<div class="tile anim ' + t[1] + '" style="--i:' + (i + 2) + '"><span class="tile-ico">' + icon(t[0]) + "</span><div><b>" + esc(String(t[2])) + "</b><span>" + t[3] + "</span></div></div>";
           }).join("") + "</div>");
           const activeTasks = (snap.tasks || []).filter(function (t) { return ["especificacao", "implementacao", "validacao", "bloqueado"].indexOf(t.state) !== -1; }).slice(0, 5);
-          h.push('<div class="dash-grid"><details class="card acc anim" style="--i:6">' + accordionHead("pin", "Onde estamos") + '<div class="md acc-body">' + renderMarkdownSafe(snap.state_md || "_Sem state.md._") + "</div></details>" +
+          h.push('<div class="dash-grid"><details class="card acc anim" style="--i:6">' + accordionHead("pin", "Onde estamos", markdownPreview(snap.state_md)) + '<div class="md acc-body">' + renderMarkdownSafe(snap.state_md || "_Sem state.md._") + "</div></details>" +
             '<div class="card anim" style="--i:7"><div class="card-title">' + icon("bolt") + "Em andamento agora</div>" +
             (activeTasks.length ? activeTasks.map(function (t) { return taskRow(t); }).join("") : '<p class="muted" style="margin:0 0 8px">Nada em andamento.</p>') +
             '<button type="button" class="btn btn-sm" style="margin-top:6px" data-action="ptab" data-t="tarefas">Abrir o quadro →</button></div></div>');
@@ -1990,11 +2018,29 @@
           if (!app.selectedDocKey || all.indexOf(app.selectedDocKey) === -1) {
             app.selectedDocKey = dKeys.indexOf("docs/index.md") !== -1 ? "docs/index.md" : all[0];
           }
-          const btn = function (k) { return '<button type="button" data-action="doc" data-k="' + esc(k) + '" aria-current="' + (app.selectedDocKey === k) + '">' + esc(k.replace(/^\.arkhe\//, "")) + "</button>"; };
-          let nav = '<div class="docnav card" style="padding:10px">';
-          nav += '<div class="grp" style="margin-top:4px">Documentos</div>' + dKeys.map(btn).join("");
-          if (gKeys.length) nav += '<div class="grp">Diagramas</div>' + gKeys.map(btn).join("");
-          nav += "</div>";
+          /* Agrupa pela primeira pasta depois de docs/: "" = raiz de docs/, "arkhe", "diagrams"... */
+          const groups = {};
+          all.forEach(function (key) {
+            const rel = key.replace(/^docs\//, "");
+            const slash = rel.indexOf("/");
+            const group = slash === -1 ? "" : rel.slice(0, slash);
+            (groups[group] = groups[group] || []).push({ key: key, rel: slash === -1 ? rel : rel.slice(slash + 1) });
+          });
+          const groupNames = Object.keys(groups).sort(function (a, b) { return a === "" ? -1 : b === "" ? 1 : a.localeCompare(b); });
+          const docButton = function (item) {
+            const cut = item.rel.lastIndexOf("/");
+            const label = cut === -1 ? esc(item.rel) : '<span class="doc-sub">' + esc(item.rel.slice(0, cut + 1)) + "</span>" + esc(item.rel.slice(cut + 1));
+            const isDiagram = Boolean(snap.diagrams && snap.diagrams[item.key]);
+            return '<button type="button" data-action="doc" data-k="' + esc(item.key) + '" aria-current="' + (app.selectedDocKey === item.key) + '">' + icon(isDiagram ? "diagram" : "file") + "<span>" + label + "</span></button>";
+          };
+          let nav = '<nav class="docnav card" aria-label="Documentos por pasta">';
+          groupNames.forEach(function (group) {
+            const items = groups[group];
+            nav += '<details class="doc-group"' + (app.closedDocGroups[group] ? "" : " open") + '><summary data-action="doc-group" data-g="' + esc(group) + '">' +
+              icon("chevron").replace("<svg ", '<svg class="acc-chev" ') + icon("folder") + '<span class="doc-group-name">docs/' + esc(group ? group + "/" : "") + '</span><span class="doc-count">' + items.length + "</span></summary>" +
+              items.map(docButton).join("") + "</details>";
+          });
+          nav += "</nav>";
           let view;
           if (snap.diagrams && snap.diagrams[app.selectedDocKey]) {
             view = '<div class="row between" style="margin-bottom:12px"><span class="mono muted">' + esc(app.selectedDocKey) + '</span><span class="row"><button type="button" class="btn btn-sm" data-action="zoom" data-d="-0.2" aria-label="Diminuir">−</button><button type="button" class="btn btn-sm" data-action="zoom" data-d="0">100%</button><button type="button" class="btn btn-sm" data-action="zoom" data-d="0.2" aria-label="Aumentar">+</button><button type="button" class="btn btn-sm" data-action="dl-diagram">Baixar .excalidraw</button></span></div><div class="diagram">' + renderExcalidrawSVG(snap.diagrams[app.selectedDocKey], app.zoom) + "</div>";
@@ -2322,6 +2368,11 @@
             app.selectedDocKey = null; app.view = "project"; app.ptab = "resumo"; render();
           },
           ptab: function (el) { app.ptab = el.dataset.t; render(); },
+          "doc-group": function (el) {
+            const group = el.dataset.g;
+            app.closedDocGroups[group] = !app.closedDocGroups[group];
+            render();
+          },
           doc: function (el) { app.selectedDocKey = el.dataset.k; app.zoom = 1; render(); },
           zoom: function (el) { const d = Number(el.dataset.d); app.zoom = d === 0 ? 1 : Math.min(2.2, Math.max(0.5, app.zoom + d)); render(); },
           "dl-diagram": function () {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Arkhe — sincronizador opcional (somente Node stdlib, zero dependências).
-//   node scripts/sync-arkhe.mjs               -> gera .arkhe/snapshot.js (painel via file://)
+//   node scripts/sync-arkhe.mjs               -> gera .arkhe/snapshot.js (painel via file://; arquivo local, fora do Git)
+//                                                e avisa se <projeto>/.claude/skills estiver desatualizado
 //   node scripts/sync-arkhe.mjs --sync-claude -> copia .agents/skills/ para <projeto>/.claude/skills/
 // Layout instalado: core em <projeto>/arkhe/, memória em <projeto>/docs/arkhe/.
 // Sem instalação (repositório do próprio Arkhe): usa docs/ e .arkhe/seed/ locais.
@@ -8,6 +9,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, mkdirSy
 import { join, dirname, relative, sep, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findTaskTreeIssues } from "./task-tree.mjs";
+import { findOutdatedSkillCopies } from "./skills-drift.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Normaliza CRLF -> LF: o snapshot fica idêntico em Windows, Linux e macOS.
@@ -82,3 +84,9 @@ for (const p of walk(docsDir, [".excalidraw"])) {
 
 writeFileSync(join(arkhe, "snapshot.js"), "window.ARKHE_SNAPSHOT = " + JSON.stringify(snap, null, 1) + ";\n");
 console.log(`snapshot.js atualizado: ${snap.tasks.length} tarefa(s), ${Object.keys(snap.docs).length} doc(s), ${Object.keys(snap.diagrams).length} diagrama(s).`);
+
+const outdatedClaudeSkills = findOutdatedSkillCopies(join(root, paths.skills_dir), join(projectRoot, ".claude/skills"));
+if (outdatedClaudeSkills.length) {
+  console.warn(`Aviso: skills do Claude desatualizadas em .claude/skills/ (${outdatedClaudeSkills.join(", ")}).`);
+  console.warn(`Atualize com: node ${toPosix(relative(projectRoot, join(root, "scripts/sync-arkhe.mjs"))) || "scripts/sync-arkhe.mjs"} --sync-claude`);
+}

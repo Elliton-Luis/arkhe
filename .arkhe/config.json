@@ -2,7 +2,6 @@
   "arkhe_version": "1.0.0",
   "protocol_version": "1.0.0",
   "language": "pt-BR",
-  "task_prefix": "ARK",
   "kanban_states": [
     "backlog",
     "especificacao",

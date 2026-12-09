@@ -23,14 +23,14 @@ Cada entrega ter estado, histórico e métricas próprios e um único responsáv
 ## Procedimento
 1. **Escolha a forma:**
    - **Tarefa única** (`ARK-012`): tarefa `simples` (`simple-mode`) ou entrega que um único papel faz de uma vez. Nunca tem mãe nem filhas.
-   - **Mãe com filhas:** feature com mais de uma entrega ou mais de um papel. A mãe é a feature e o escopo de uma sessão ("uma sessão = uma feature").
+   - **Mãe com filhas:** feature com mais de uma entrega ou mais de um papel. A mãe é a feature; cada filha é uma tarefa e o escopo de uma sessão ("uma sessão = uma tarefa").
 2. **Crie a mãe** (`ARK-012`, `parent: null`): objetivo em `summary`, critérios de aceite **da feature**, `spec_ref` da spec ou PRD. A mãe não lista as filhas; a ligação é só o `parent` de cada filha.
 3. **Quebre em filhas** (`ARK-012-01`, `ARK-012-02`…, `parent: "ARK-012"`):
    - uma filha = **uma responsabilidade** e **um papel** (Designer, Implementador, Tester…; `.arkhe/protocol.md` §6);
    - cada filha é **testável sozinha**, com seus próprios critérios de aceite;
    - ordem pelo `depends_on` (ex.: a tela depende da API); filhas sem dependência entre si podem correr em paralelo.
 4. **Checklist opcional:** passos pequenos da mesma filha (`[{ "item": "...", "done": false }]`), sem estado, histórico ou métricas. Se um passo precisar de estado ou de outro papel, ele é uma filha.
-5. **Fechamento:** a mãe só vai para `concluido` quando todas as filhas estiverem `concluido` ou `cancelado` e os critérios da feature forem verificados. Filha `bloqueado` deixa a mãe em `bloqueado` apenas se nenhuma outra filha puder avançar.
+5. **Fechamento:** a mãe é fechada na sessão da última filha; ela só vai para `concluido` quando todas as filhas estiverem `concluido` ou `cancelado` e os critérios da feature forem verificados. Filha `bloqueado` deixa a mãe em `bloqueado` apenas se nenhuma outra filha puder avançar.
 6. Rode `node scripts/sync-arkhe.mjs` quando houver Node: ele avisa filha órfã, neta, ID fora do padrão, dependência inexistente e mãe concluída com filha aberta.
 
 ## Resultado esperado
