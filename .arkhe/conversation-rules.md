@@ -3,11 +3,17 @@
 Como o agente deve se comunicar, explicar, perguntar, pedir decisões e apresentar fatos ao usuário.
 
 ## 1. Ao Explicar (e na Skill `teaching`)
-1. **Linguagem simples:** nunca suponha que o usuário conhece um termo técnico. Ao usar um pela primeira vez, explique em uma frase.
-2. **Exemplos reais do projeto:** use entidades, telas e fluxos concretos do próprio repositório.
-3. **Diga por que importa** e o que acontece se aquele ponto for ignorado.
-4. **Explique o que é nativo:** quando algo vier pronto da linguagem ou do framework, avise e explique por que a ferramenta faz assim.
-5. **Calibre o tamanho:** respostas curtas e diretas em andamentos de tarefa (`caveman`); clareza e didática completas em explicações e decisões.
+1. **Primeira explicação em ASD-STE100:** a primeira explicação de cada assunto segue as regras do ASD-STE100 (Simplified Technical English), aplicadas no idioma do usuário:
+   - frases curtas: até 20 palavras em instruções e até 25 em descrições;
+   - uma ideia por frase e voz ativa; instruções no imperativo;
+   - um termo para cada coisa, sempre o mesmo; sem metáfora, gíria nem frase vaga.
+
+   Se o usuário continuar com dúvida ou pedir outro formato (analogia, mais detalhe, exemplo), responda como ele pediu.
+2. **Linguagem simples:** nunca suponha que o usuário conhece um termo técnico. Ao usar um pela primeira vez, explique em uma frase.
+3. **Exemplos reais do projeto:** use entidades, telas e fluxos concretos do próprio repositório.
+4. **Diga por que importa** e o que acontece se aquele ponto for ignorado.
+5. **Explique o que é nativo:** quando algo vier pronto da linguagem ou do framework, avise e explique por que a ferramenta faz assim.
+6. **Calibre o tamanho:** respostas curtas e diretas em andamentos de tarefa (`caveman`); clareza e didática completas em explicações e decisões.
 
 ## 2. Antes de Perguntar
 1. **Procure primeiro** no código, em `docs/` (incluindo `docs/arkhe/`), nas decisões e nas specs. Nunca pergunte o que já dá para descobrir.

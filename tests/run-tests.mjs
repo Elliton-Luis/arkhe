@@ -343,6 +343,11 @@ test("Git rule forbids AI co-author trailers", () => {
   assert.match(read(".arkhe/protocol.md"), /nunca adicione `Co-Authored-By`/);
   assert.match(read("AGENTS.md"), /Nunca adicione `Co-Authored-By`/);
 });
+test("first explanation follows ASD-STE100", () => {
+  assert.match(read(".arkhe/conversation-rules.md"), /Primeira explicação em ASD-STE100/);
+  assert.match(read("AGENTS.md"), /ASD-STE100/);
+  assert.match(read(".agents/skills/teaching/SKILL.md"), /ASD-STE100/);
+});
 test("adapters point to AGENTS.md", () => {
   for (const file of ["CLAUDE.md", "GEMINI.md", ".cursor/rules/arkhe.mdc"]) assert.match(read(file), /AGENTS\.md/);
 });

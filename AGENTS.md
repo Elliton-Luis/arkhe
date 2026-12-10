@@ -19,7 +19,7 @@ Este projeto utiliza o **Arkhe V1** (scaffolding de engenharia de software orien
 | Feature nova ou contexto desconhecido | `docs/arkhe/project.md`. |
 | Especificação e planejamento | `docs/arkhe/specs/` e `docs/arkhe/decisions.md` (só os trechos da feature). |
 | Escrever ou revisar código | `.arkhe/code-rules.md` e só os arquivos dos módulos afetados. |
-| Perguntar, explicar ou pedir decisão | `.arkhe/conversation-rules.md`. |
+| Perguntar, explicar ou pedir decisão | `.arkhe/conversation-rules.md` (a primeira explicação de cada assunto segue o ASD-STE100, §1). |
 | Cada etapa da pipeline | **somente** a skill da etapa em `.agents/skills/<nome>/SKILL.md`. |
 
 **Uma sessão = uma tarefa** (um `ARK-XXX`: tarefa única ou uma filha). Não encerre a sessão nem peça `/clear` no meio da tarefa: o custo de leitura acima é pago uma vez e reaproveitado até ela chegar a `concluido` (ou `bloqueado`). Só então atualize `docs/arkhe/state.md` com o ponto de retomada e recomende `/clear` antes da próxima. Se o contexto encher antes, salve o ponto de retomada no `state.md` primeiro.
